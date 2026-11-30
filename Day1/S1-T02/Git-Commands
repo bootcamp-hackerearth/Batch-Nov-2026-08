@@ -1,0 +1,74 @@
+## 1. Check Current Directory
+pwd
+ls
+
+## 2. Navigate Between Folders
+cd Day1
+ls
+cd ..
+
+## 3. View Files Including Hidden Files
+ls -la Day1/S1-T02
+
+## 4. Check Git Status
+git status
+
+## 5. Check Current Branch
+git branch
+
+## 6. View Commit History
+git log --oneline -5
+
+## 7. View Commit History Graph
+git log --oneline --graph --decorate --all -10
+
+## 8. View Latest Commit Details
+git show --stat --oneline HEAD
+
+## 9. Run Python Program
+python Day1/S1-T02/hello.py
+
+## 10. Add Files to Staging
+git add Day1/S1-T02/
+
+## 11. Commit Changes
+git commit -m "Add S1-T02 Git and GitHub fundamentals"
+
+## 12. Download Remote Updates
+git fetch origin
+
+## 13. Compare Local and Remote Commits
+git log --oneline origin/gokul-day-tasks..HEAD
+git log --oneline HEAD..origin/gokul-day-tasks
+
+## 14. Rebase Local Branch with Remote Branch
+git pull --rebase origin gokul-day-tasks
+
+
+## 15. Push Changes to GitHub
+git push origin gokul-day-tasks
+
+## 16. Verify Repository Status
+git status
+
+
+## Important Git Concepts Practised
+
+- Working directory
+- Staging area
+- Git commits
+- Local and remote branches
+- Git fetch
+- Git pull with rebase
+- Git push
+- Commit history
+- Resolving a non-fast-forward push rejection by updating the local branch before pushing
+
+## Final Result
+
+The S1-T02 files were committed and successfully pushed to the `gokul-day-tasks` branch.
+
+The final Git status showed:
+
+Your branch is up to date with 'origin/gokul-day-tasks'.
+nothing to commit, working tree clean.
