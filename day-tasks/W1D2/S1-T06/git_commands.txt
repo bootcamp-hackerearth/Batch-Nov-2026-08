@@ -1,0 +1,15 @@
+# Check branch status and verify new S1-T06 files
+# Show the working tree status
+git status
+
+# Pull latest remote commits before staging
+git pull --rebase origin kiruthihashree-day-tasks
+
+# Stage the RET-CP-02 user stories document and board screenshot
+git add day-tasks/W1D2/S1-T06/
+
+# Commit with a descriptive Sprint 1 W1D2 message
+git commit -m "docs(W1D2/S1-T06): add RET-CP-02 F-01 to F-09 user stories and acceptance criteria"
+
+# Push to your remote branch on GitHub
+git push -u origin kiruthihashree-day-tasks
