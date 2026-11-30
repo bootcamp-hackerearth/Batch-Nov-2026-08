@@ -1,0 +1,3 @@
+git add day-tasks/W1D3/S1-T08/
+git commit -m "feat(W1D3/S1-T08): add calculator, grade classifier, and unit tests"
+git push -u origin kiruthihashree-day-tasks
