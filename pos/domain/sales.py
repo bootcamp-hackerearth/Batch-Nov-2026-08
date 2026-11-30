@@ -1,0 +1,29 @@
+from pos.domain.models import Transaction
+from pos.domain.totals import calculate_totals
+from pos.domain.tenders import validate_tenders
+
+def create_sale(txn_id, store_id, till_id, cashier_id, business_date,
+                lines, tenders, offline=False):
+    """Build a completed sale, or return an error."""
+    if len(lines) < 1:
+        return {"valid": False, "error": "a sale needs at least one line", "transaction": None}
+    if len(tenders) < 1:
+        return {"valid": False, "error": "a sale needs at least one tender", "transaction": None}
+    for line in lines:
+        if line.qty < 1:
+            return {"valid": False, "error": "qty must be 1 or more", "transaction": None}
+
+    totals = calculate_totals(lines)
+
+    check = validate_tenders(tenders, totals["grand_total"])
+    if not check["valid"]:
+        return {"valid": False, "error": check["error"], "transaction": None}
+
+    txn = Transaction(txn_id, store_id, till_id, cashier_id, business_date,
+                      status="completed",
+                      subtotal=totals["subtotal"],
+                      discount_total=totals["discount_total"],
+                      tax_total=totals["tax_total"],
+                      grand_total=totals["grand_total"],
+                      offline=offline)
+    return {"valid": True, "error": None, "transaction": txn}
