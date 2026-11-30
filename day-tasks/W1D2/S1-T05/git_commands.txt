@@ -1,0 +1,14 @@
+# Verify you are on the kiruthihashree-day-tasks branch and check untracked/modified S1-T05 files
+git status
+
+# Pull any remote updates cleanly before committing
+git pull --rebase origin kiruthihashree-day-tasks
+
+# Stage all files inside the W1D2/S1-T05 folder (user stories, Python CLI, tests, and screenshots)
+git add day-tasks/W1D2/S1-T05/
+
+# Commit the staged S1-T05 files with a clear, descriptive message
+git commit -m "feat(W1D2/S1-T05): add CLI expense tracker user stories, implementation, and tests"
+
+# Push the commit to your remote kiruthihashree-day-tasks branch on GitHub
+git push -u origin kiruthihashree-day-tasks
