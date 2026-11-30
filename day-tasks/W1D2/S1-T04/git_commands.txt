@@ -1,0 +1,17 @@
+# Check current active branch and uncommitted files
+git status
+
+# List local branches to verify you are on kiruthihashree-day-tasks
+git branch
+
+# Fetch and sync remote changes cleanly on top of your local branch
+git pull --rebase origin kiruthihashree-day-tasks
+
+# Stage the Agile & Scrum Essentials notes file in W1D2/S1-T04
+git add day-tasks/W1D2/S1-T04/Agile_Scrum_Essentials.md
+
+# Commit the staged file with a descriptive message
+git commit -m "docs(W1D2/S1-T04): add Agile and Scrum Essentials notes with RET-CP-02 example"
+
+# Push the commit to your remote branch on GitHub
+git push -u origin kiruthihashree-day-tasks
