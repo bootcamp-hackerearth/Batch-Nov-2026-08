@@ -1,0 +1,19 @@
+1. add expense
+    as a user want to add a new expense with description , amount, date,etc
+    -accepts positive numeric amounts
+    -rejects 0, -ve amounts
+    -saved locally
+2. view expense list
+    to view expense he made 
+    -display in reverse order
+    -shows total amount
+3. filter by category of expenses
+    -user can filter expense by categories 
+    -can in put category name as input alon with expense
+4. delete expense
+    -as a user can delete an expense
+5. calculate monthly expense
+    -get the total expenses had monthly
+    -display total amount and number of transaction
+
+    
