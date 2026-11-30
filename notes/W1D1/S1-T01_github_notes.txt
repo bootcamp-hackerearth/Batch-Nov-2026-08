@@ -1,0 +1,49 @@
+github notes
+------------
+
+
+
+. i have created a github branch for updating the notes nad files , named it abel-day-tasks
+
+
+
+
+git : 	its a version control system
+		it tracks changes made by us over time
+		offline operation and simulation is possible
+
+github: its an online platform where we view the repositories and stores the 			commits we have done.
+		it allows team members or collaborators to contribute to a project or repo.
+		it also allows us to to do the pull request review and merging
+
+
+git commands
+------------
+
+git add : 	allows us to add repo files into the branch 
+			git add .  : add all changes unstaged ones(created , updated, or deleted)
+			git add -A : add entire repo changes including all changes
+			git add -u : only tracked files , no new files is staged
+
+git commit:	it saves the staged snapshot to commit history
+			-m arguement allows us to pass message for the snapshot or shanges we have made
+			-am arguement adds and commit the changes to the branch
+
+git branch: it shows us the branches in teh current repo
+			-d to delete a branch
+			-m to rename or move the branch
+
+git clone: 	to clone a remote repo
+git push : 	to push the changes to remote repo
+git pull: 	to download the changes made remotely and integrated it with local 				repo, after solving any merge conflict of rmote and local repo
+git merge: 	used to combine changes from different branches
+
+
+
+
+we will use the github adn git to collaborate on the pos application we have been assigned
+each member can create seperate branches to develop the modules and integrates them later after proper review and testing 
+
+
+
+ 

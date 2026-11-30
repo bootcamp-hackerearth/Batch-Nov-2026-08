@@ -1,0 +1,113 @@
+#prerequisites:
+   vscode 
+   git
+
+#configured my git identity using 
+    git config --global user.name "selfi123"
+    git config --global user.email "abelselfi12@gmail.com"
+
+
+
+#listed configured github configuration inlucding alias , username, and email
+    git config --global --list
+
+#Push to a practice GitHub repo (git remote add origin ... & git push -u origin main).
+#Create a feature branch (git checkout -b feature/sample-note), commit sample.txt, push the branch.
+
+
+        ni8stalker@fedora:~/SKILL_ASSIST/day1$ mkdir git-day1-practice
+        ni8stalker@fedora:~/SKILL_ASSIST/day1$ cd git-day1-practice/
+        ni8stalker@fedora:~/SKILL_ASSIST/day1/git-day1-practice$ ls
+        ni8stalker@fedora:~/SKILL_ASSIST/day1/git-day1-practice$ git init
+        hint: Using 'master' as the name for the initial branch. This default branch name
+        hint: will change to "main" in Git 3.0. To configure the initial branch name
+        hint: to use in all of your new repositories, which will suppress this warning,
+        hint: call:
+        hint:
+        hint:   git config --global init.defaultBranch <name>
+        hint:
+        hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+        hint: 'development'. The just-created branch can be renamed via this command:
+        hint:
+        hint:   git branch -m <name>
+        hint:
+        hint: Disable this message with "git config set advice.defaultBranchName false"
+        Initialized empty Git repository in /home/ni8stalker/SKILL_ASSIST/day1/git-day1-practice/.git/
+        ni8stalker@fedora:~/SKILL_ASSIST/day1/git-day1-practice$ cat > README.md 
+        # Git Day 1 Practice
+
+            ## Objective
+            Learn Git and GitHub fundamentals.
+
+            ## Topics
+            - Git configuration
+            - Repository creation
+            - Commits
+            - Branches
+            - Push and pull
+            - Pull requests
+
+            ## Developer
+            Abel Jorlin
+        ^C
+        ni8stalker@fedora:~/SKILL_ASSIST/day1/git-day1-practice$ cat > .gitignore
+            venv/
+            .env
+            .git
+            .DS_Store
+        ^C
+        ni8stalker@fedora:~/SKILL_ASSIST/day1/git-day1-practice$ ls
+        README.md
+        ni8stalker@fedora:~/SKILL_ASSIST/day1/git-day1-practice$ cat .gitignore 
+            venv/
+            .env
+            .git
+            .DS_Store
+        ni8stalker@fedora:~/SKILL_ASSIST/day1/git-day1-practice$ git add README.md .gitignore 
+        ni8stalker@fedora:~/SKILL_ASSIST/day1/git-day1-practice$ git commit -m " added README.md and .gitignore"
+        [master (root-commit) 3160a0c]  added README.md and .gitignore
+        2 files changed, 19 insertions(+)
+        create mode 100644 .gitignore
+        create mode 100644 README.md
+        ni8stalker@fedora:~/SKILL_ASSIST/day1/git-day1-practice$ git branch -M main
+        ni8stalker@fedora:~/SKILL_ASSIST/day1/git-day1-practice$ git remote add origin https://github.com/selfi123/day1-git-practice.git
+        ni8stalker@fedora:~/SKILL_ASSIST/day1/git-day1-practice$ git push origin main
+        Enumerating objects: 4, done.
+        Counting objects: 100% (4/4), done.
+        Delta compression using up to 16 threads
+        Compressing objects: 100% (3/3), done.
+        Writing objects: 100% (4/4), 460 bytes | 460.00 KiB/s, done.
+        Total 4 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)
+        To https://github.com/selfi123/day1-git-practice.git
+        * [new branch]      main -> main
+        ni8stalker@fedora:~/SKILL_ASSIST/day1/git-day1-practice$ git checkout -b feature/sample-note
+        Switched to a new branch 'feature/sample-note'
+        ni8stalker@fedora:~/SKILL_ASSIST/day1/git-day1-practice$ cat > sample.txt
+        this is sample file 
+        ^C
+        ni8stalker@fedora:~/SKILL_ASSIST/day1/git-day1-practice$ git add sample.txt 
+        ni8stalker@fedora:~/SKILL_ASSIST/day1/git-day1-practice$ git commit -m "added sample.txt in feature"
+        [feature/sample-note 0bb3c6d] added sample.txt in feature
+        1 file changed, 1 insertion(+)
+        create mode 100644 sample.txt
+        ni8stalker@fedora:~/SKILL_ASSIST/day1/git-day1-practice$ git push origin feature/sample-note 
+
+        Enumerating objects: 4, done.
+        Counting objects: 100% (4/4), done.
+        Delta compression using up to 16 threads
+        Compressing objects: 100% (2/2), done.
+        Writing objects: 100% (3/3), 339 bytes | 339.00 KiB/s, done.
+        Total 3 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)
+        remote: 
+        remote: Create a pull request for 'feature/sample-note' on GitHub by visiting:
+        remote:      https://github.com/selfi123/day1-git-practice/pull/new/feature/sample-note
+        remote: 
+        To https://github.com/selfi123/day1-git-practice.git
+        * [new branch]      feature/sample-note -> feature/sample-note
+
+
+#on github, pull request and merged adn deleted teh feature branch
+
+            ni8stalker@fedora:~/SKILL_ASSIST/day1/git-day1-practice$ git hist -r
+            * 0bb3c6d (HEAD -> feature/sample-note, origin/feature/sample-note) added sample.txt in feature
+            * 3160a0c (origin/main, main)  added README.md and .gitignore
