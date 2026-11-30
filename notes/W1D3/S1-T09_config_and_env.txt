@@ -1,1 +1,2 @@
-i have crreated ebn
+i have crreated  .env.example file with variables specifiied in teh capstone project documents, and imported those variables into config.py using dotenv
+

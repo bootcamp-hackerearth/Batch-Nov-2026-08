@@ -1,0 +1,27 @@
+loops & string 
+
+loops:
+- for x in seq:-> iterate list, string, range values
+- while cond: -> repeat until condition becomes False 
+- break exits loop early, continue skips to next iteration
+- nested loop: loop inside a loop 
+
+strings:
+- immutable (methods return a new string, don't modify original)
+- indexing s[0], s[-1], slicing s[start:end]
+- common methods:
+    .strip()        remove whitespace
+    .lower()
+    .upper()
+    .title()
+    .split(",")     string -> list
+     ",".join(lst)   list -> string
+     .replace(a, b)
+- f-strings: f"total: {amt / 100:.2f}" (clean formatting, 2 decimal places)
+
+where used in RET-CP-02:
+- loop over 'txn_line' items to calculate gross, discount, tax, grand_total
+- can be used to format total price accordance with decimal places needed
+-
+
+
