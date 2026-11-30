@@ -26,6 +26,7 @@ As a cashier, I want to apply discounts to products or transactions so that cust
 
 **F-03: Return With Receipt**
 As a cashier, I want to process returns using the original receipt so that customers can return eligible purchased products.
+
 **Acceptance Criteria:**
 
 -The system must identify the original transaction.
