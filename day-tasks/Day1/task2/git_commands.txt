@@ -1,0 +1,29 @@
+git --version
+git config --global user.name "kiruthiha2"
+git config --global user.email "your.email@example.com"
+git config --global init.defaultBranch main
+git config --list
+git init
+git status
+git add .gitignore README.md
+git commit -m "chore: initialize repository with README and .gitignore"
+git remote -v
+git remote add origin https://github.com/kiruthiha2/ret-cp-02-git-lab.git
+git branch -M main
+git push -u origin main
+git remote set-url origin https://github.com/kiruthihashree7/ret-cp-02-git-lab.git
+git pull origin main --allow-unrelated-histories
+git add README.md
+git commit -m "chore: resolve README merge conflict with remote"
+git push -u origin main
+git clone https://github.com/kiruthihashree7/ret-cp-02-git-lab.git ret-cp-02-clone-test
+git log --oneline
+git checkout -b feature/repo-setup
+git branch
+git add app.py
+git commit -m "feat: add setup verification script for S1-T02"
+git push -u origin feature/repo-setup
+git checkout main
+git pull origin main
+git branch -d feature/repo-setup
+git log --oneline --graph --all
