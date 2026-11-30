@@ -36,5 +36,30 @@ class TransactionLine:
         self.line_total = line_total                # paise, gross after discount
 
     def __str__(self):
-        return (f"Line {self.line_no}: {self.sku_id} x{self.qty} "
-                f"@ {self.unit_price}")
+        return (f"Line {self.line_no}: {self.sku_id} x{self.qty} @ {self.unit_price}")
+
+class Tender:
+    def __init__(self, txn_id, seq, method, amount, reference=None):
+        self.txn_id = txn_id
+        self.seq = seq
+        self.method = method       #cash, card, upi or gift card
+        self.amount =  amount
+        self.reference = reference #gateway token or gift card last 4 digits , never a full card number
+
+    def __str__(self):
+        return f"Tender {self.seq}: {self.method} {self.amount} "
+
+class ApprovalLog:
+    """A manager override or approval (table: approval_log)."""
+
+    def __init__(self, id, txn_id, action, manager_id, reason_code=None,
+                 created_at=None):
+        self.id = id                    # UUID
+        self.txn_id = txn_id
+        self.action = action            # discount_override, return_no_receipt or void
+        self.manager_id = manager_id
+        self.reason_code = reason_code  # e.g. price_match, damaged, loyalty_goodwill, other
+        self.created_at = created_at    # timestamp
+
+    def __str__(self):
+        return f"{self.action} on {self.txn_id} approved by {self.manager_id}"
