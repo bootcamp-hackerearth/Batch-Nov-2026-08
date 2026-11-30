@@ -64,7 +64,7 @@ class ApprovalLog:
     def __str__(self):
         return f"{self.action} on {self.txn_id} approved by {self.manager_id}"
 
-class return_line:
+class ReturnLine:
     """ Quantities returned per line (table: return_line)"""
     def __init__(self, return_id, original_txn_id, line_no, qty_returned,
                  refund_amount, created_at=None):
