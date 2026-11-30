@@ -5,8 +5,11 @@ As a cashier, I want to create a sales transaction with product details so that 
 
 **Acceptance Criteria:**
 -Each line must have sku_id, qty (greater than or equal to 1), unit_price (GST-inclusive, 2 decimal places), and optional line_discount_pct.
+
 -The system must calculate subtotal, discount_total, tax_total and grand_total according to the defined algorithm.
+
 -The transaction must be idempotent using txn_id.
+
 -Repeated requests with the same txn_id must return HTTP 200 without creating duplicate records.
 
 **F-02: Apply Discounts**
