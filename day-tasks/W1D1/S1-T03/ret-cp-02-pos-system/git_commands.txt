@@ -1,0 +1,15 @@
+cd /e/A_USt
+mkdir ret-cp-02-pos-system
+cd ret-cp-02-pos-system
+git init
+git branch -M main
+git add .gitignore
+git commit -m "chore: initialize RET-CP-02 pod repository with .gitignore"
+git remote add origin https://github.com/kiruthihashree7/ret-cp-02-pos-system.git
+git push -u origin main
+git checkout -b feature/repo-setup
+git branch
+git status
+git add .
+git commit -m "feat(repo): add TDD section 20 pos folder structure and problem statement README"
+git push -u origin feature/repo-setup
