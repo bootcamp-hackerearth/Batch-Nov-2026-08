@@ -47,3 +47,45 @@ class Txn_line:
             raise ValueError("tax rate must be 18")
 
 
+
+
+
+VALID_TENDER_METHODS= {'cash', 'card', 'upi', 'gift_card'}
+VALID_APPROVAL_ACTIONS= {'discount_override', 'return_no_receipt', 'void'}
+VALID_DISCOUNT_REASON={'price_match',"damaged", "loyalty_goodwill", "other"}
+
+
+@dataclass
+class Tender:
+    txn_id: str
+    seq: int
+    method: str
+    amount: int
+    reference: Optional[str] = None
+
+    def __post_init__(self):
+        if self.method not in VALID_TENDER_METHODS:
+            raise ValueError("update the method of the product")
+        if self.amount <= 0:
+            raise ValueError("amount must be >0")
+        if self.seq <1:
+            raise ValueError("seq no must be >=1")
+
+@dataclass
+class Approval_log:
+    id: str
+    txn_id: str
+    action: str
+    manager_id: str
+    reason_code: str
+    created_at: datetime
+
+    def __post_init__(self):
+        if self.action not in VALID_APPROVAL_ACTIONS:
+            raise ValueError("update the action of the product")
+        if self.reason_code not in VALID_DISCOUNT_REASON:
+            raise ValueError("update the reason code of the product")
+        if self.manager_id == "":
+            raise ValueError("update the manager id of the product")
+        if self.created_at is None:
+            self.created_at=datetime.now()
