@@ -10,6 +10,8 @@ Build a modular Python-based POS and in-store transaction management system supp
 - **Finance Journey:** Accurate daily sales summaries, tax breakdowns, and transaction audit trails.
 
 ## Repository Structure (TDD Section 20)
+
+```text
 pos/
 ├── till/
 ├── central/
