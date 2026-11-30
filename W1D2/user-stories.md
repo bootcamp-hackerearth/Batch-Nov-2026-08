@@ -2,6 +2,7 @@
 
 **F-01: Create Sale**
 As a cashier, I want to create a sales transaction with product details so that I can generate a bill for customers.
+
 **Acceptance Criteria:**
 -Each line must have sku_id, qty (greater than or equal to 1), unit_price (GST-inclusive, 2 decimal places), and optional line_discount_pct.
 -The system must calculate subtotal, discount_total, tax_total and grand_total according to the defined algorithm.
