@@ -1,9 +1,9 @@
 ## RET-CP-02/POS & In-Store Transaction Management
-    A Python-based Point of Sale (POS) system developed to manage retail billing, sales, payments, discounts, returns, and transactions.
+  A Python-based Point of Sale (POS) system developed to manage retail billing, sales, payments, discounts, returns, and transactions.
 
 ## Overview
-    This project aims to develop a simple and reliable POS system for retail stores. It supports billing operations, payment processing, and transaction management. It also handles offline transactions and synchronizes them when the internet connection is restored.
-    Developed as part of the UST Pod 08 training project.
+  This project aims to develop a simple and reliable POS system for retail stores. It supports billing operations, payment processing, and transaction management. It also handles offline transactions and synchronizes them when the internet connection is restored.
+  Developed as part of the UST Pod 08 training project.
 
 ## Key Features
 
@@ -39,8 +39,6 @@ RET-CP-02/
 └── .gitignore
 
 ## Conclusion
-    This project aims to provide a simple and reliable POS system for retail stores. It helps manage billing, payments, discounts, returns, and transactions efficiently. It also supports offline operations and ensures smooth transaction synchronization when the internet connection is restored.
+  This project aims to provide a simple and reliable POS system for retail stores. It helps manage billing, payments, discounts, returns, and transactions efficiently. It also supports offline operations and ensures smooth transaction synchronization when the internet connection is restored.
 
-## Project Status
 
-Under Development | Sprint 1
