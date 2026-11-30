@@ -17,13 +17,17 @@ reconciliation work and weaken loss control.
 Sale, return, discount and tender handling at the till; offline transaction
 queueing and end-of-day reconciliation.
 
-## Project Structure
+
+## Project structure
+
+```text
 pos/
- till/ till application and local queue (F-06)
- central/ central API (sections api)
- domain/ totals.py, tenders.py, discounts.py, returns.py (algorithms and rules)
- sync/ batch sync and deduplication (F-07)
- reports/ reconciliation.py (F-08)
- tests/unit/ T-01, T-02, T-04, T-05, T-07, T-08
- tests/integration/ T-03, T-06
- data/sample/ sample_sku.csv with 20 SKUs and 4 tax rates
+  till/                 till application and local queue (F-06)
+  central/              central API (sections api)
+  domain/               totals.py, tenders.py, discounts.py, returns.py (algorithms and rules)
+  sync/                 batch sync and deduplication (F-07)
+  reports/              reconciliation.py (F-08)
+  tests/unit/           T-01, T-02, T-04, T-05, T-07, T-08
+  tests/integration/    T-03, T-06
+  data/sample/          sample_sku.csv 
+```
