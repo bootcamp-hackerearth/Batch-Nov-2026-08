@@ -32,17 +32,17 @@ class Txn_line:
     sku_id : str # TEXT
     qty : int # INTEGER 1 or more
     unit_price : int #NUMERIC(10,2)
-    line_discount_pct : int #NUMERIC(5,2) 0 to 100
-    tax_rate : int # INTEGER 5, 12, 18 or 28
-    line_total : int# NUMERIC(12,2) gross after discount, per alg
+    line_discount_pct : float =0.0 #NUMERIC(5,2) 0 to 100
+    tax_rate : int =18 # INTEGER 5, 12, 18 or 28
+    line_total : int =0# NUMERIC(12,2) gross after discount, per alg
 
     def __post_init__(self):
         if self.qty <= 0:
             raise ValueError("qty must be >0")
         if self.line_no <1:
             raise ValueError("line no must be >=1")
-        if not (0 <=self.line_discount_pct<= 15):
-            raise ValueError("discount percent between 0 to 15")
+        if not (0 <=self.line_discount_pct<= 100):
+            raise ValueError("discount percent between 0 to 100")
         if self.tax_rate!=tax:
             raise ValueError("tax rate must be 18")
 

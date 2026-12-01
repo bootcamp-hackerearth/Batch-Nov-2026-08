@@ -1,0 +1,37 @@
+collections module & sorting
+
+1. what is collections module
+ans : 
+- it is used to work with different data structures
+- it is a built-in module
+- it is imported using 'from collections import *' or 'import collections'
+- it provides different data structures like Counter, defaultdict, namedtuple, deque, Counter, etc.
+
+
+
+2. Counter
+ans : 
+- its used to count hashable items
+- syntax : Counter("banana")
+- output : {'a': 3, 'n': 2, 'b': 1}
+- it is a fast way to count hashable items
+
+
+3. defaultdict(list)
+ans : 
+- auto creates default value ([]) if key missing, no KeyError
+- syntax : defaultdict(list)
+- output : defaultdict(<class 'list'>, {})
+- example : groups = defaultdict(list); groups[key].append(val)
+
+
+4. namedtuple
+ans : 
+- tuple with named fields (readable like an object, lightweight & immutable)
+- syntax : namedtuple("Player", ["name", "score"])
+- output : Player(name='player1', score=0)
+- example : 
+    p = Player("player1", 0)
+    p.name 
+    p.score
+    
