@@ -1,3 +1,4 @@
+
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
@@ -33,3 +34,38 @@ class TransactionLine:
     line_discount_pct: Decimal
     tax_rate: Decimal
     line_total: int
+
+
+@dataclass
+class Tender:
+    """Represents a payment made for a transaction."""
+
+    txn_id: str
+    seq: int
+    method: str
+    amount: int
+    reference: str | None = None
+
+
+@dataclass
+class ApprovalLog:
+    """Records manager approvals and transaction overrides."""
+
+    id: int
+    txn_id: str
+    action: str
+    manager_id: str
+    reason_code: str
+    created_at: datetime
+
+
+@dataclass
+class ReturnLine:
+    """Represents quantities returned from an original transaction."""
+
+    return_id: str
+    original_txn_id: str
+    line_no: int
+    qty_returned: int
+    refund_amount: int
+    created_at: datetime
