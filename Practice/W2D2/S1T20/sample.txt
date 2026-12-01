@@ -1,0 +1,4 @@
+Python is easy to learn.
+Python is useful for developers.
+Collections make Python programming easy.
+Python helps developers manage data.python word_frequency.py
