@@ -1,8 +1,13 @@
-from pos.domain.models import ReturnLine, Transaction, TransactionLine
+import re
 from datetime import datetime
 from decimal import Decimal, ROUND_HALF_UP
 
-from pos.domain.models import ReturnLine
+from pos.domain.models import (
+    NoReceiptReturn,
+    ReturnLine,
+    Transaction,
+    TransactionLine,
+)
 
 
 def calculate_refund_amount(
@@ -82,3 +87,43 @@ def validate_return_receipt(
     for line in original_lines:
         if line.txn_id != original_txn_id:
             raise ValueError("Return line does not belong to the original receipt.")
+
+def create_no_receipt_return(
+    return_id: str,
+    customer_mobile: str,
+    sku_id: str,
+    qty_returned: int,
+    refund_amount: int,
+) -> NoReceiptReturn:
+    """
+    Create a return without a receipt.
+
+    Customer identification through a valid mobile number is mandatory.
+    """
+
+    if not customer_mobile:
+        raise ValueError("Customer mobile number is required.")
+
+    mobile = customer_mobile.strip()
+
+    # Validate a 10-digit Indian mobile number.
+    if not re.fullmatch(r"[6-9]\d{9}", mobile):
+        raise ValueError("Enter a valid 10-digit mobile number.")
+
+    if not sku_id.strip():
+        raise ValueError("Product SKU is required.")
+
+    if qty_returned <= 0:
+        raise ValueError("Returned quantity must be greater than zero.")
+
+    if refund_amount < 0:
+        raise ValueError("Refund amount cannot be negative.")
+
+    return NoReceiptReturn(
+        return_id=return_id,
+        customer_mobile=mobile,
+        sku_id=sku_id,
+        qty_returned=qty_returned,
+        refund_amount=refund_amount,
+        created_at=datetime.now(),
+    )

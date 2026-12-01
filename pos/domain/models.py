@@ -69,3 +69,14 @@ class ReturnLine:
     qty_returned: int
     refund_amount: int
     created_at: datetime
+    
+@dataclass
+class NoReceiptReturn:
+    """Represents a return without a receipt, identified by customer mobile."""
+
+    return_id: str
+    customer_mobile: str
+    sku_id: str
+    qty_returned: int
+    refund_amount: int
+    created_at: datetime
