@@ -88,9 +88,10 @@ def validate_tenders(
         raise ValueError("Invalid tender amount.")
 
     return {
-        "sum_tenders": sum_tenders,
-        "cash_due": cash_due,
-        "change": change,
-        "grand_total": grand_total,
-        "valid": True,
+    "sum_tenders": sum_tenders,
+    "cash_due": cash_due,
+    "change": change,
+    "change_given": change,
+    "grand_total": grand_total,
+    "valid": True,
     }

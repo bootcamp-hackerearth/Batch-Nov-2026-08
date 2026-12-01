@@ -33,6 +33,7 @@ def store_offline_transaction(
     lines: list[TransactionLine],
     tenders: list[Tender],
     db_path=DEFAULT_DB_PATH,
+    
 ):
     """Store a completed transaction in the local offline queue."""
 
@@ -59,6 +60,7 @@ def store_offline_transaction(
         "discount_total": transaction.discount_total,
         "tax_total": transaction.tax_total,
         "grand_total": transaction.grand_total,
+        "change_given": transaction.change_given,
         "offline": True,
         "synced_at": (
             transaction.synced_at.isoformat()

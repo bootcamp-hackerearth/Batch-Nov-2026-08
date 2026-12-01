@@ -1,5 +1,5 @@
 import re
-from datetime import datetime
+from datetime import datetime,date
 from decimal import Decimal, ROUND_HALF_UP
 
 from pos.domain.models import (
@@ -94,6 +94,8 @@ def create_no_receipt_return(
     sku_id: str,
     qty_returned: int,
     refund_amount: int,
+    till_id: str | None = None,
+business_date: date | None = None,
 ) -> NoReceiptReturn:
     """
     Create a return without a receipt.
@@ -126,4 +128,6 @@ def create_no_receipt_return(
         qty_returned=qty_returned,
         refund_amount=refund_amount,
         created_at=datetime.now(),
+        till_id=till_id,
+        business_date=business_date
     )

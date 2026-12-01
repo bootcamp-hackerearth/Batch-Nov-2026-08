@@ -20,6 +20,7 @@ class Transaction:
     grand_total: int
     offline: bool
     synced_at: datetime | None = None
+    change_given: int = 0
 
 
 @dataclass
@@ -70,13 +71,15 @@ class ReturnLine:
     refund_amount: int
     created_at: datetime
     
+
 @dataclass
 class NoReceiptReturn:
-    """Represents a return without a receipt, identified by customer mobile."""
-
+    """Represents a return without a receipt."""
     return_id: str
     customer_mobile: str
     sku_id: str
     qty_returned: int
     refund_amount: int
     created_at: datetime
+    till_id: str | None = None
+    business_date: date | None = None

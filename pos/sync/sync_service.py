@@ -32,6 +32,7 @@ def convert_pending_transaction(row):
         discount_total=transaction_data["discount_total"],
         tax_total=transaction_data["tax_total"],
         grand_total=transaction_data["grand_total"],
+        change_given=transaction_data.get("change_given", 0),
         offline=transaction_data["offline"],
         synced_at=(
             datetime.fromisoformat(transaction_data["synced_at"])
