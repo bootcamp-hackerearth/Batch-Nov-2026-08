@@ -1,0 +1,89 @@
+COLLECTIONS MODULE & SORTING – PYTHON NOTES
+
+1. COLLECTIONS MODULE
+
+- Collections is a built-in Python module.
+- It provides special data structures to store and manage data easily.
+
+Import:
+import collections
+
+IMPORTANT TYPES:
+
+1. Counter
+- Counts the frequency of elements.
+- Useful for counting repeated values.
+
+
+2. defaultdict
+- Dictionary that provides a default value for missing keys.
+- Avoids KeyError.
+
+
+3. namedtuple
+- Creates a tuple with named fields.
+- Values can be accessed using field names.
+
+
+4. deque
+- Stands for Double Ended Queue.
+- Allows adding and removing elements from both ends.
+
+
+
+2. SORTING IN PYTHON
+
+- Sorting means arranging elements in a particular order.
+- Ascending: Small to large.
+- Descending: Large to small.
+
+1. sorted()
+
+- Returns a new sorted list.
+- Original data remains unchanged.
+
+
+2. sort()
+
+- Sorts the original list.
+- Does not create a new list.
+- Returns None.
+
+
+DIFFERENCE BETWEEN sort() AND sorted()
+
+sort():
+- List method.
+- Modifies original list.
+- Returns None.
+- Works only with lists.
+
+sorted():
+- Built-in function.
+- Creates a new sorted list.
+- Returns sorted data.
+- Works with different iterables.
+
+
+3. LAMBDA WITH SORTING
+
+- Lambda is an anonymous one-line function.
+- Used for custom sorting conditions.
+
+Example:
+students = [("Ram", 80), ("Sam", 60), ("John", 90)]
+
+result = sorted(students, key=lambda x: x[1])
+print(result)
+
+Output:
+[('Sam', 60), ('Ram', 80), ('John', 90)]
+
+
+4. REAL-TIME POS PROJECT EXAMPLES
+
+- Counter: Count repeated products in transactions.
+- defaultdict: Group transactions by store ID.
+- deque: Manage pending offline transactions.
+- sorted(): Sort products by price.
+- lambda: Sort transactions by date.

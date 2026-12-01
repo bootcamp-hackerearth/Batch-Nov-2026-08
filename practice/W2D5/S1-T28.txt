@@ -1,0 +1,54 @@
+## Python – OOP Pillars, Modules & Virtual Environments
+
+## 1. OOP Pillars
+
+OOP (Object-Oriented Programming) is a programming approach based on classes and objects.
+
+There are four main pillars:
+
+### 1. Encapsulation
+- Wrapping data and methods together inside a class.
+- Protects data from direct unwanted access.
+- Uses public, protected (`_`) and private (`__`) naming conventions.
+
+
+### 2. Inheritance
+- One class can reuse properties and methods of another class.
+- Parent class = Base class.
+- Child class = Derived class.
+
+
+### 3. Polymorphism
+- Means one method or operation can behave differently in different situations.
+- Commonly achieved through method overriding.
+
+
+### 4. Abstraction
+- Hides implementation details and shows only essential features.
+- Python supports abstraction using the `abc` module.
+
+## 2. Python Modules
+
+- A module is a Python file (`.py`) containing functions, classes or variables.
+- Modules help organize code and reuse it in different files.
+
+
+### Types of Modules
+1. Built-in modules – `math`, `random`, `os`
+2. User-defined modules – modules created by us
+3. Third-party modules – installed using pip, such as `requests`
+
+### Import methods
+```python
+import math
+from math import sqrt
+import math as m
+```
+
+## 3. Virtual Environments
+
+- A virtual environment is an isolated Python environment for a project.
+- It keeps project dependencies separate.
+- Different projects can use different package versions.
+- Helps avoid conflicts between packages.
+

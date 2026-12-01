@@ -1,0 +1,18 @@
+List: List is an ordered, changeable collection. A tuple is a fixed list. A set holds unique items. A dictionary maps keys to values.
+
+
+Why it is used:
+List: store many records, such as a cart or results.
+Tuple: data that shouldn't change, such as coordinates or fixed config.
+Set: remove duplicates and check membership quickly.
+Dictionary: look up data by a meaningful name, such as an ID.
+
+
+Where it applies in RET-CP-02: list of records, dict for one record or JSON-style data, set to remove duplicate IDs, tuple for fixed values
+
+
+
+Common mistakes to avoid:
+{} creates an empty dict, not a set. Use set() instead.
+Accessing a missing key with d["x"] raises KeyError. Use .get().
+Modifying a list while looping over it.

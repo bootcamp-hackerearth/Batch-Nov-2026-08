@@ -1,0 +1,115 @@
+CLASSES & OBJECTS – OOP INTRODUCTION 
+
+1. WHAT IS OOP?
+
+- OOP stands for Object-Oriented Programming.
+- It is a programming approach based on classes and objects.
+- It helps organize code and reuse it easily.
+- It makes programs easier to maintain.
+
+Main concepts of OOP:
+1. Class
+2. Object
+3. Encapsulation
+4. Inheritance
+5. Polymorphism
+6. Abstraction
+
+
+2. CLASS
+
+- A class is a blueprint or template for creating objects.
+- It defines attributes (data) and methods (functions).
+
+
+3. OBJECT
+
+- An object is an instance of a class.
+- Objects can access the attributes and methods of a class.
+
+
+4. __init__() METHOD
+
+- __init__() is a special method called a constructor.
+- It is automatically executed when an object is created.
+- It is used to initialize object attributes.
+
+5. SELF KEYWORD
+
+- self refers to the current object.
+- It is used to access the object's attributes and methods.
+- It must be the first parameter of normal instance methods.
+
+
+6. ATTRIBUTES
+
+Attributes are variables that store data inside a class or object.
+
+Types:
+
+1. Instance Attributes
+- Belong to individual objects.
+- Each object can have different values.
+
+Example:
+self.name = name
+
+2. Class Attributes
+- Shared by all objects of a class.
+- Defined directly inside the class.
+
+Example:
+
+class Student:
+    college = "ABC College"
+
+
+7. METHODS
+
+Methods are functions defined inside a class.
+
+Types:
+
+1. Instance Method
+- Works with object data.
+- Uses self as the first parameter.
+
+2. Class Method
+- Works with class-level data.
+- Uses cls as the first parameter.
+- Uses @classmethod.
+
+3. Static Method
+- Does not require self or cls.
+- Uses @staticmethod.
+
+
+8. ENCAPSULATION
+
+- Encapsulation means combining data and methods inside a class.
+- It helps control access to data.
+- Python uses naming conventions for access.
+
+Types:
+- Public: name
+- Protected: _name
+- Private: __name
+
+
+9. INHERITANCE
+
+- Inheritance allows one class to acquire properties and methods from another class.
+- It supports code reusability.
+
+
+10. POLYMORPHISM
+
+- Polymorphism means one name with different behaviours.
+- The same method can behave differently in different classes.
+
+
+11. ABSTRACTION
+
+- Abstraction means hiding implementation details and showing only essential features.
+- Python supports abstraction using the abc module and abstract classes.
+

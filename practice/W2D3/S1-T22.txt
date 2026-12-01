@@ -1,0 +1,81 @@
+DECORATORS & CLOSURES – PYTHON NOTES
+
+1. FUNCTIONS IN PYTHON
+
+- A function is a block of reusable code.
+- Functions can be stored in variables, passed as arguments and returned from other functions.
+- In Python, functions are first-class objects.
+
+2. CLOSURES
+
+- A closure is a function inside another function.
+- The inner function remembers the variables of the outer function even after the outer function finishes execution.
+- Closures are used to maintain data between function calls.
+
+Example:
+
+def outer():
+    message = "Hello Python"
+
+    def inner():
+        print(message)
+
+    return inner
+
+result = outer()
+result()
+
+Output:
+Hello Python
+
+3. NONLOCAL KEYWORD
+
+- nonlocal is used to modify a variable from the enclosing function.
+- It does not refer to local or global variables.
+
+
+4. DECORATORS
+
+- A decorator is a function that modifies or extends the behaviour of another function without changing its original code.
+- It uses another function as an argument.
+- Decorators are commonly used for logging, authentication and timing.
+
+
+
+5. DECORATOR WITHOUT @ SYMBOL
+
+A decorator can also be applied manually.
+
+
+6. FUNCTOOLS.WRAPS
+
+- wraps is available in the functools module.
+- It preserves the original function's name and documentation.
+- It is commonly used inside decorators.
+
+Example:
+
+from functools import wraps
+
+def decorator(func):
+
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        return func(*args, **kwargs)
+
+    return wrapper
+
+
+7. TYPES OF DECORATORS
+
+1. Function Decorator
+   - Modifies the behaviour of a function.
+
+2. Class Decorator
+   - Modifies or extends the behaviour of a class.
+
+3. Built-in Decorators
+   - @staticmethod
+   - @classmethod
+   - @property
+

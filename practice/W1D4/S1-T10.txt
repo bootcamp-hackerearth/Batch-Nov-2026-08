@@ -1,0 +1,56 @@
+
+## 1. Loops in Python
+
+A loop is used to execute a set of statements repeatedly. It helps us avoid writing the same code again and again.
+
+### Types of Loops
+
+**For Loop**
+- Used to iterate through a sequence like a list, tuple or string.
+- It executes once for each item in the sequence.
+
+**While Loop**
+- Used to execute statements as long as a condition is true.
+- It stops when the condition becomes false.
+
+## 2. Loop Control Statements
+
+
+- **break:** Stops the loop immediately.
+- **continue:** Skips the current iteration and moves to the next one.
+- **pass:** Does nothing. It is used as a placeholder.
+
+## 3. Nested Loops
+
+A nested loop means using one loop inside another loop. It is useful when we need to work with multiple sets of data.
+
+
+## 4. Strings in Python
+
+A string is a collection of characters enclosed within single quotes or double quotes.
+
+
+## 5. String Indexing
+
+Indexing is used to access individual characters in a string.
+
+- Positive indexing starts from 0.
+- Negative indexing starts from -1.
+
+
+## 6. String Formatting
+
+String formatting is used to combine text and variable values in a readable way.
+
+Python provides f-strings to insert variables directly inside a string.
+
+It can be used to display product names, prices and billing details.
+
+## 7. Application in RET-CP-02 (POS Project)
+
+- Loops are used to process multiple products in the cart.
+- For loops help iterate through transaction items.
+- While loops can be used to repeat the billing process.
+- String methods help clean and validate product names and SKU codes.
+- String formatting helps display billing details clearly.
+
