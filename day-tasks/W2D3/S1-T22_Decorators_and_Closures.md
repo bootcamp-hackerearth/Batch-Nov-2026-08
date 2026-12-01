@@ -171,12 +171,4 @@ Decorators and closures help developers write reusable, maintainable, and flexib
 
 In RET-CP-02, these concepts can be applied to logging, execution-time measurement, and retrying operations such as synchronization.
 
-## 10. Learning Outcome
 
-After studying this topic, I can:
-
-- Explain closures and decorators.
-- Create a closure using nested functions.
-- Apply a decorator using `@` syntax.
-- Understand logging, timing, and retry decorators.
-- Identify where these concepts can be useful in the RET-CP-02 project.

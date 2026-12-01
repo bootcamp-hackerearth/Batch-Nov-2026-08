@@ -72,8 +72,3 @@ Result:
 
 All 24 unit tests passed successfully.
 
-### 8. Learning Outcome
-
-Implemented transaction deduplication using Python functions, sets, list comprehensions, conditional statements, and existing business logic.
-
-Understood how to identify duplicate transactions and validate incoming offline transactions before database persistence.

@@ -1,4 +1,4 @@
-
+from pos.domain.models import ReturnLine, Transaction, TransactionLine
 from datetime import datetime
 from decimal import Decimal, ROUND_HALF_UP
 
@@ -57,3 +57,28 @@ def create_return_line(
         refund_amount=refund_amount,
         created_at=datetime.now(),
     )
+
+from pos.domain.models import Transaction, TransactionLine
+
+
+def validate_return_receipt(
+    original_transaction: Transaction | None,
+    original_txn_id: str,
+    original_lines: list[TransactionLine],
+) -> None:
+    """
+    Validate that a return references an existing original receipt.
+    """
+
+    if original_transaction is None:
+        raise ValueError("Original transaction receipt not found.")
+
+    if original_transaction.txn_id != original_txn_id:
+        raise ValueError("Transaction ID does not match the receipt.")
+
+    if not original_lines:
+        raise ValueError("Original receipt has no transaction lines.")
+
+    for line in original_lines:
+        if line.txn_id != original_txn_id:
+            raise ValueError("Return line does not belong to the original receipt.")
