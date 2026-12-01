@@ -1,0 +1,25 @@
+lists, tuples, sets & dictionaries
+
+
+lists: ordered, mutable, allows duplicates
+    methods :  .append(), .extend() ,  .pop() ,  .remove() , slicing  a[:]
+
+
+tuples: ordered, immutable, allows duplicates
+    methods: .count() , .index()
+
+
+
+sets: unordered, mutable, unique elements
+    methods:  .add() , .update() , .remove() , .discard() , .pop() 
+
+
+dictionaries: unordered, mutable, key-value pairs
+    methods : .get() , .keys() , .values() , .items() , .update() , .pop()
+
+
+
+copy() and deepcopy()
+
+copy() creates a new object but does not create a copy of nested objects
+deepcopy() creates a new object and creates a copy of nested objects    

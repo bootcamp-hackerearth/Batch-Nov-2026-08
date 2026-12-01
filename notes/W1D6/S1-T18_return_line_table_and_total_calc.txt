@@ -1,0 +1,3 @@
+this phase create a datamodel of returnline table in python dataclass 
+then we will implemeent the total line calcultatiion function in totals.py under domain
+

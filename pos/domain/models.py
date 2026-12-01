@@ -89,3 +89,26 @@ class Approval_log:
             raise ValueError("update the manager id of the product")
         if self.created_at is None:
             self.created_at=datetime.now()
+
+
+
+
+@dataclass
+class ReturnLine:
+    return_id : str #UUID PK
+    original_txn_id: str # UUID FK
+    line_no : int #INTEGER
+    qty_returned : int # INTEGER 1 or more
+    refund_amount : int #NUMERIC(12,2)
+    created_at : datetime # TIMESTAMP 
+
+    def __post_init__(self):
+        if self.created_at is None:
+            self.created_at=datetime.now()
+        if self.qty_returned<1:
+            raise ValueError("qty returned must be >0")
+        if self.refund_amount <1:
+            raise ValueError("refund amount cannnoet be negative")
+        
+
+
