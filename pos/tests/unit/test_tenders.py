@@ -60,3 +60,28 @@ def test_exact_card_payment():
 
     assert result["change"] == 0
     assert result["valid"] is True
+def test_multiple_non_cash_tenders():
+    tenders = [
+        Tender("TXN006", 1, "card", 4000),
+        Tender("TXN006", 2, "upi", 3000),
+        Tender("TXN006", 3, "cash", 3000),
+    ]
+
+    result = validate_tenders(10000, tenders)
+
+    assert result["sum_tenders"] == 10000
+    assert result["cash_due"] == 3000
+    assert result["change"] == 0
+    assert result["valid"] is True
+
+
+def test_tender_list_is_not_modified():
+    tenders = [
+        Tender("TXN007", 1, "cash", 12000)
+    ]
+
+    original_tenders = tenders.copy()
+
+    validate_tenders(10000, tenders)
+
+    assert tenders == original_tenders
