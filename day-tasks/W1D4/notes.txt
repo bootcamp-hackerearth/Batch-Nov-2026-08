@@ -1,0 +1,38 @@
+1. S1-T10 — Foundation & Learning Notes (day-tasks/W1D4/S1-T10/Loops_And_Strings.md)
+Documented core Python iteration constructs (for loops, while loops, nested loops, and enumerate(items, start=1) for 1-based line numbering).
+
+Covered essential string sanitization and formatting tools (.strip(), .upper(), .lower(), .title(), .split(), slicing [::-1], and f-string alignment/currency formatting).
+
+Mapped these concepts directly to RET-CP-02: iterating over txn_line entries to aggregate cart totals, cleaning scanned sku_id/store_id strings, and formatting aligned customer receipts.
+
+2. S1-T11 — Guided Hands-on Lab (day-tasks/W1D4/S1-T11/)
+Implemented four standalone Python exercises in loops_and_strings.py:
+
+Multiplication Table: Generated a structured grid using nested for loops.
+
+Number-Guessing Game: Built a loop-driven guessing game tracking user attempt counts.
+
+String Utilities: Created helper functions for alphanumeric palindrome checking, word counting, and title-case formatting.
+
+Price Table Formatter: Built an aligned tabular console report for sample SKUs, GST rates, and INR prices using f-strings.
+
+Verified all functions with automated unit tests in test_w1d4_guided.py (3 passed via pytest).
+
+3. S1-T12 — RET-CP-02 Data Modeling (day-tasks/W1D4/S1-T12/pos/domain/models.py)
+Modeled the two core TDD Section 13 transaction tables as validated Python dataclasses:
+
+Transaction (txn header): Implemented txn_id, store_id, till_id, cashier_id, business_date, status (open, completed, voided, partially_returned, returned), subtotal, discount_total, tax_total, grand_total, offline, and synced_at.
+
+TransactionLine (txn_line): Implemented txn_id, line_no (starting at 1), sku_id, qty (>= 1), unit_price, line_discount_pct (0–100), tax_rate (5, 12, 18, 28), and line_total.
+
+
+Retail Capstone Projects — UST.pdf
+Applied loop-based aggregation (recalculate_totals()) and string normalization/f-string receipt formatting (format_receipt()).
+
+Verified accuracy against Test Case T-01 (qty=2, unit_price=1180.00, discount=10%, tax_rate=18 → subtotal=2360.00, discount_total=236.00, grand_total=2124.00, tax_total=324.00) and input boundary rules in pos/tests/unit/test_models.py (2 passed via pytest).   
+Retail Capstone Projects — UST.pdf
+
+4. Git & Delivery Status
+Committed each sub-task atomically and pushed cleanly to the kiruthihashree-day-tasks branch in Batch-Nov-2026-08.
+
+Next Up (W1D5): Collections & Data Structures (lists, dicts, tuples, sets, and building pos/domain/totals.py and pos/domain/tenders.py).
