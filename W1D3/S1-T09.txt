@@ -1,7 +1,0 @@
-Created config.py for POS application configuration.
-Added store and till identification settings.
-Added offline transaction and duration limits.
-Added line-level and total discount limits.
-Added no-receipt return daily limit.
-Used environment variables for configurable settings.
-
