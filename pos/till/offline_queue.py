@@ -45,3 +45,15 @@ class OfflineQueue:
                 if tender.method in ("card", "upi"):
                     return OFFLINE_MESSAGE
         return None
+
+    def get_all(self):
+        """All queued sales as dicts, oldest first."""
+        rows = self.conn.execute(
+            "SELECT payload FROM queue ORDER BY queued_at").fetchall()
+        return [json.loads(row[0]) for row in rows]
+
+    def remove(self, txn_ids):
+        """Delete sales that the server has confirmed."""
+        for txn_id in txn_ids:
+            self.conn.execute("DELETE FROM queue WHERE txn_id = ?", (txn_id,))
+        self.conn.commit()
