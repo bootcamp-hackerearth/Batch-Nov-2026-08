@@ -3,7 +3,7 @@ from pos.domain.totals import calculate_totals
 from pos.domain.tenders import validate_tenders
 
 def create_sale(txn_id, store_id, till_id, cashier_id, business_date,
-                lines, tenders, offline=False):
+                lines, tenders, offline=False, gift_card_balance=None):
     """Build a completed sale, or return an error."""
     if len(lines) < 1:
         return {"valid": False, "error": "a sale needs at least one line", "transaction": None}
@@ -15,7 +15,7 @@ def create_sale(txn_id, store_id, till_id, cashier_id, business_date,
 
     totals = calculate_totals(lines)
 
-    check = validate_tenders(tenders, totals["grand_total"])
+    check = validate_tenders(tenders, totals["grand_total"], gift_card_balance)
     if not check["valid"]:
         return {"valid": False, "error": check["error"], "transaction": None}
 

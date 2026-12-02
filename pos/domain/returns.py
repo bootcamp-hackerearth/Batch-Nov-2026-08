@@ -1,8 +1,10 @@
-from pos.domain.models import ReturnLine
+import uuid
+from pos import config
+from pos.domain.models import ReturnLine, ApprovalLog
 from pos.domain.totals import calculate_line
 
 RETURN_WINDOW_DAYS = 30  
-
+NO_RECEIPT_APPROVAL_INR = 1000
 
 def create_return(original_txn, original_lines, already_returned,
                   return_request, return_date, return_id):
@@ -40,3 +42,47 @@ def create_return(original_txn, original_lines, already_returned,
                                        item["line_no"], item["qty"], refund))
 
     return {"valid": True, "error": None, "return_lines": return_lines}
+
+
+def create_return_no_receipt(mobile, lines, returned_today, return_id,
+                             manager_id=None, manager_pin=None):
+    """Check a return without receipt and work out the refund (paise).
+
+    lines: TransactionLine objects, where qty is the quantity being returned
+           and unit_price is today's price (line_discount_pct = 0)
+    returned_today: what this mobile number has already returned today
+    """
+    if not mobile:
+        return {"valid": False, "error": "mobile number required",
+                "refund_amount": 0, "return_lines": [], "approval": None}
+
+    if len(lines) < 1:
+        return {"valid": False, "error": "no lines to return",
+                "refund_amount": 0, "return_lines": [], "approval": None}
+
+    return_lines = []
+    refund_amount = 0
+    for line in lines:
+        if line.qty < 1:
+            return {"valid": False, "error": "qty must be 1 or more",
+                    "refund_amount": 0, "return_lines": [], "approval": None}
+        refund = calculate_line(line)[2]          # line_total
+        return_lines.append(ReturnLine(return_id, None, line.line_no,
+                                       line.qty, refund))
+        refund_amount += refund
+
+    daily_limit = config.NO_RECEIPT_DAILY_LIMIT_INR * 100
+    if returned_today + refund_amount > daily_limit:
+        return {"valid": False, "error": "daily limit reached",
+                "refund_amount": 0, "return_lines": [], "approval": None}
+
+    approval = None
+    if refund_amount > NO_RECEIPT_APPROVAL_INR * 100:
+        if not manager_id or not manager_pin:
+            return {"valid": False, "error": "manager approval required",
+                    "refund_amount": 0, "return_lines": [], "approval": None}
+        approval = ApprovalLog(str(uuid.uuid4()), return_id, "return_no_receipt",
+                               manager_id)
+
+    return {"valid": True, "error": None, "refund_amount": refund_amount,
+            "return_lines": return_lines, "approval": approval}

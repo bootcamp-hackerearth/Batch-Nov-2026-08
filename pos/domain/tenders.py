@@ -1,9 +1,35 @@
-def validate_tenders(tenders, grand_total):
+ALLOWED_METHODS = ("cash", "card", "upi", "gift_card")
+
+
+def check_tender_details(tenders, gift_card_balance=None):
+    """Return an error text if a tender is not allowed, else None."""
+    for tender in tenders:
+        if tender.method not in ALLOWED_METHODS:
+            return "method not allowed"
+        if tender.method in ("card", "upi", "gift_card") and not tender.reference:
+            return "reference required"
+        # card: only the gateway token is allowed, never a full card number (R-07)
+        if tender.method == "card" and tender.reference.isdigit() \
+                and 13 <= len(tender.reference) <= 16:
+            return "full card number not allowed"
+        if tender.method == "gift_card":
+            if gift_card_balance is None:
+                return "gift card balance check required"
+            if tender.amount > gift_card_balance:
+                return "insufficient gift card balance"
+    return None
+
+def validate_tenders(tenders, grand_total,gift_card_balance=None):
     """Check that the tenders match the grand total and work out the change.
 
     tenders: list of Tender objects
     Returns a dict: {"valid": True/False, "error": text or None, "change": paise}
     """
+    error = check_tender_details(tenders, gift_card_balance)
+    if error:
+        return {"valid": False, "error": error, "change": 0}
+
+    sum_tenders = 0
     sum_tenders = 0
     cash_total = 0
     non_cash_total = 0
