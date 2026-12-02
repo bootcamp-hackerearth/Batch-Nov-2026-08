@@ -36,6 +36,33 @@ class TestTenders(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_tenders(11000, tenders, gift_card_balances={"GC-1": 10000})
 
+    
+    def test_card_without_token(self):
+        tenders = [
+            Tender(txn_id="TXN-1", seq=1, method="card", amount=10000)
+        ]
+        with self.assertRaises(ValueError):
+            validate_tenders(10000, tenders)
+
+    def test_card_with_full_number(self):
+        tenders = [
+            Tender(
+                txn_id="TXN-1", seq=1,
+                method="card", amount=10000,
+                reference="4111222233334444"
+            )
+        ]
+        with self.assertRaises(ValueError):
+            validate_tenders(10000, tenders)
+
+    def test_upi_without_reference(self):
+        tenders = [
+            Tender(txn_id="TXN-1", seq=1, method="upi", amount=10000)
+        ]
+        with self.assertRaises(ValueError):
+            validate_tenders(10000, tenders)
+
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -35,9 +35,20 @@ def validate_tenders(grand_total, tenders, gift_card_balances=None):
         else:
             non_cash += tender.amount
 
+        if method == "card":
+            if not tender.reference:
+                raise ValueError("Card payment token required")
+
+            if tender.reference.isdigit() and len(tender.reference) >= 13:
+                raise ValueError("Full card number is not allowed")
+
+        if method == "upi":
+            if not tender.reference:
+                raise ValueError("UPI reference required")
+
         if method == "gift_card":
             if not tender.reference:
-                raise ValueError("Gift card reference required")
+                raise ValueError("Gift card number required")
 
             gift_card_usage[tender.reference] += tender.amount
 
