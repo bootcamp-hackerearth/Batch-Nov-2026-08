@@ -32,3 +32,39 @@ def validate_tender(grandtotal: int, tenders: List[Tender]):
     
     }
     
+
+
+
+def prepare_tender(
+    txn_id: str,
+    seq:int,
+    method: str,
+    amount:int,
+    reference: str=None,
+    gift_card_balance: dict=None,
+
+    ) -> Tender :
+
+    #this function is to validate the tender method rules like card token onlu , no full path
+
+    m=method.strip().lower()
+
+    if m=="cash":
+        return Tender(txn_id, seq, "cash", amount, None)
+
+    if m =="card":
+        if not reference or (reference.isdigit() and 13 <= len(reference) <=16):
+            raise ValueError("card reference is invalid")
+
+        return Tender(txn_id, seq, "card", amount, reference)
+
+    if m=="upi":
+        if not reference:
+            raise ValueError("upi reference is required")
+        return Tender(txn_id, seq, "upi", amount, reference)
+
+    if m=="gift_card":
+        if not gift_card_balance or gift_card_balance.get("balance",0)< amount:
+            raise ValueError("insufficient gift card balance")
+        return Tender(txn_id, seq, "gift_card", amount, reference)
+    
