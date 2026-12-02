@@ -77,3 +77,47 @@ def process_return_with_receipt(
         "refund_amount": sum(r.refund_amount for r in return_lines),
         "return_lines": return_lines
     }
+
+
+def process_return_without_receipt(
+    
+    mobile: str,
+    refund_amount: int,
+    daily_refunded_for_mobile:int,
+    manager_id: str,
+    manager_pin:str,
+    manager_pins: dict,
+
+
+    ):
+
+    if not mobile or len(mobile.strip())!=10:
+        raise ValueError("enter a valid mobile number")
+    if refund_amount<1:
+        raise ValueError("enter a valid refund amount")
+    
+    if daily_refunded_for_mobile+refund_amount>200000:
+        raise ValueError("daily refund limit exceeded")
+
+    if refund_amount > 100_000:
+        if not manager_pins or not manager_id or manager_pins.get(manager_id) != manager_pin:
+            raise PermissionError("Manager PIN required for no-receipt return above 1,000 INR")
+
+    return_id=str(uuid.uuid4())
+    line= ReturnLine(
+        return_id=return_id,
+        original_txn_id=None,
+        line_no=1,
+        qty_returned=1,
+        refund_amount=refund_amount,
+        created_at=datetime.now()
+
+        
+        
+    )
+
+    return {
+        "return_id" : return_id,
+        "refund_amount": refund_amount, 
+        "return_lines": [line]
+    }
