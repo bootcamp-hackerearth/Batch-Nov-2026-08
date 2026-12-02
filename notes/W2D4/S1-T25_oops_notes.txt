@@ -1,0 +1,33 @@
+classes & objects (OOP intro)
+
+
+
+classes: contains methods and attributes , functions
+            class = blueprint (attributes + methods)
+
+objects: instances of a class, we can create multiple objects from a class
+
+instance vs class attributes:
+- instance attr: belongs to each object (self.title)
+- class attr: shared across all instances of the class (Book.count)
+
+
+method types:
+
+1. instance method: recieves first param as self (instance ref)
+                    can access/modify instance state
+
+2. class method: recieves first param as cls (class ref)
+                    marked with @classmethod
+
+3. static method: no implicit first arg (self/cls)
+                    marked with @staticmethod
+
+
+
+where are we using it in our project:
+
+    domain classes -  Transaction, TransactionLine, Tender,
+                             ApprovalLog, ReturnLine
+
+
