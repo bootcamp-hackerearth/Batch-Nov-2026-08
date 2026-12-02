@@ -65,15 +65,15 @@ def process_return_with_receipt(
             )
         )
 
-        #Checking if all items are returned or not
-        fully_returned=all(projected.get(l.line_no,0)>=l.qty for l in original_lines)
-        #updating the original txn status if fully returned or partially
-        original_txn.status="returned" if fully_returned else "partially returned"
+    #Checking if all items are returned or not
+    fully_returned=all(projected.get(l.line_no,0)>=l.qty for l in original_lines)
+    #updating the original txn status if fully returned or partially
+    original_txn.status="returned" if fully_returned else "partially_returned"
 
 
-        #returning the return lines and refund amount
-        return {
-            "return_id" : return_id,
-            "refund_amount": sum(r.refund_amount for r in return_lines),
-            "return_lines": return_lines
-        }
+    #returning the return lines and refund amount
+    return {
+        "return_id" : return_id,
+        "refund_amount": sum(r.refund_amount for r in return_lines),
+        "return_lines": return_lines
+    }

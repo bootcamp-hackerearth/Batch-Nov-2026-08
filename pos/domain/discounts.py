@@ -19,7 +19,7 @@ def allow_discount(
     if not manager_pin or not manager_id:
         raise PermissionError("need manager id and pin for dicoutn override")
 
-    if not manager_pins.get(manager_id)!=manager_pin:
+    if manager_pins.get(manager_id)!=manager_pin:
 
         raise PermissionError("not valid manager creds")
     if not reason_code or reason_code not in VALID_DISCOUNT_REASON:
