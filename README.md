@@ -31,8 +31,15 @@ The system will also support synchronization between the store-level POS and the
 - Pytest (for testing)
 
 ## Project Structure
-
-The project follows the folder structure defined in Section 20 of the Technical Design Document.
+pos/
+  till/ 
+  central/
+  domain/ 
+  sync/ 
+  reports/ 
+  tests/unit/ 
+  tests/integration/ 
+  data/sample/
 
 ## Project Status
 
