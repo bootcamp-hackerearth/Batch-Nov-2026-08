@@ -1,0 +1,13 @@
+testing with pytest
+-------------------
+
+pytest basics:
+- test files start with 'test_<some name >.py', test functions start with 'def test_*():'
+- use plain 'assert a == b' (pytest gives detailed failure diffs automatically)
+- '@pytest.fixture': reusable setup data passed into tests as a parameter
+- '@pytest.mark.parametrize("a,b,expected", [...])': run the same test with multiple inputs
+- 'with pytest.raises(ValueError):': verify that an invalid call raises the expected exception
+
+where used in RET-CP-02:
+- automate all acceptance test cases T-01 to T-08 from TDD Sec 17
+- test F-01 to F-09 (totals, discounts, tenders, returns, offline queue, sync dedup, reconciliation, void)
