@@ -1,0 +1,21 @@
+sku_id,name,category,unit_price_inr,tax_rate
+SKU-001,Cotton Crew T-Shirt,Apparel,1180.00,18
+SKU-002,Basmati Rice 1kg,Grocery,149.00,5
+SKU-003,Organic Honey 500g,Grocery,399.00,5
+SKU-004,Filter Coffee 250g,Grocery,275.00,5
+SKU-005,Stainless Flask 1L,Home,899.00,12
+SKU-006,Ceramic Dinner Set,Home,2499.00,12
+SKU-007,Cotton Bedsheet Queen,Home,1499.00,12
+SKU-008,Desk Lamp LED,Electronics,1299.00,18
+SKU-009,Wireless Mouse,Electronics,799.00,18
+SKU-010,USB-C Fast Charger,Electronics,1599.00,18
+SKU-011,Bluetooth Earbuds,Electronics,2999.00,18
+SKU-012,Denim Jeans Slim,Apparel,1999.00,12
+SKU-013,Running Socks 3-Pack,Apparel,299.00,5
+SKU-014,Sports Hoodie,Apparel,2299.00,12
+SKU-015,Leather Wallet,Accessories,999.00,18
+SKU-016,Travel Backpack 30L,Accessories,3499.00,18
+SKU-017,Sunglasses Polarized,Accessories,1899.00,18
+SKU-018,Smartwatch Band,Electronics,499.00,18
+SKU-019,Instant Espresso Maker,Home,4999.00,28
+SKU-020,Dark Chocolate Bar,Grocery,99.00,18
