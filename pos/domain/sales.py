@@ -2,6 +2,7 @@ from pos.domain.models import Transaction
 from pos.domain.totals import calculate_totals
 from pos.domain.tenders import validate_tenders
 from pos.domain.discounts import check_discounts
+from pos.domain.money import is_paise
 
 def create_sale(txn_id, store_id, till_id, cashier_id, business_date,
                 lines, tenders, offline=False, gift_card_balance=None, manager_id=None, manager_pin=None, reason_code=None):
@@ -13,6 +14,8 @@ def create_sale(txn_id, store_id, till_id, cashier_id, business_date,
     for line in lines:
         if line.qty < 1:
             return {"valid": False, "error": "qty must be 1 or more", "transaction": None}
+        if not is_paise(line.unit_price):
+            return {"valid": False, "error": "unit_price must be whole paise (integer)", "transaction": None}
 
     totals = calculate_totals(lines)
 

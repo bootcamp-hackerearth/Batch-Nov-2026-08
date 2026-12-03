@@ -1,4 +1,5 @@
 # Python models for the txn and txn_line tables (TDD section 13)-day 4 task
+from pos.domain.money import format_paise
 
 class Transaction:
     def __init__(self, txn_id, store_id, till_id, cashier_id, business_date,
@@ -19,7 +20,7 @@ class Transaction:
 
     def __str__(self):
         return (f"Transaction {self.txn_id} | {self.status} | "
-                f"total {self.grand_total}")
+                f"total {format_paise(self.grand_total)}")
 
 
 class TransactionLine:
@@ -36,7 +37,7 @@ class TransactionLine:
         self.line_total = line_total                # paise, gross after discount
 
     def __str__(self):
-        return (f"Line {self.line_no}: {self.sku_id} x{self.qty} @ {self.unit_price}")
+        return (f"Line {self.line_no}: {self.sku_id} x{self.qty} @ {format_paise(self.unit_price)}")
 
 class Tender:
     def __init__(self, txn_id, seq, method, amount, reference=None):
@@ -47,7 +48,7 @@ class Tender:
         self.reference = reference #gateway token or gift card last 4 digits , never a full card number
 
     def __str__(self):
-        return f"Tender {self.seq}: {self.method} {self.amount} "
+        return f"Tender {self.seq}: {self.method} {format_paise(self.amount)} "
 
 class ApprovalLog:
     """A manager override or approval (table: approval_log)."""
@@ -77,4 +78,4 @@ class ReturnLine:
 
     def __str__(self):
         return (f"Return {self.return_id}: line {self.line_no} "
-                f"x{self.qty_returned} refund {self.refund_amount}")
+                f"x{self.qty_returned} refund {format_paise(self.refund_amount)}")

@@ -1,3 +1,4 @@
+from pos.domain.money import is_paise
 ALLOWED_METHODS = ("cash", "card", "upi", "gift_card")
 
 
@@ -6,12 +7,20 @@ def check_tender_details(tenders, gift_card_balance=None):
     for tender in tenders:
         if tender.method not in ALLOWED_METHODS:
             return "method not allowed"
+
+        # R-06 / R-08: amounts must be positive whole paise
+        if not is_paise(tender.amount) or tender.amount <= 0:
+            return "amount must be a positive whole number of paise"
+        
         if tender.method in ("card", "upi", "gift_card") and not tender.reference:
             return "reference required"
-        # card: only the gateway token is allowed, never a full card number (R-07)
-        if tender.method == "card" and tender.reference.isdigit() \
-                and 13 <= len(tender.reference) <= 16:
-            return "full card number not allowed"
+
+        # R-07: never accept a full card number, even with spaces or dashes
+        if tender.reference:
+            digits = tender.reference.replace(" ", "").replace("-", "")
+            if digits.isdigit() and 13 <= len(digits) <= 16:
+                return "full card number not allowed"
+            
         if tender.method == "gift_card":
             if gift_card_balance is None:
                 return "gift card balance check required"
