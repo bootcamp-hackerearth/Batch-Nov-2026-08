@@ -1,8 +1,18 @@
 
 import pytest # type: ignore
+import sqlite3
+import pytest
+from datetime import datetime, timedelta
 
 from pos.till.offline_queue import OfflineQueue
+import pytest
+from pos.till.offline_queue import OfflineQueue
 
+
+@pytest.fixture
+def queue(tmp_path):
+    db_path = tmp_path / "test_offline_queue.db"
+    return OfflineQueue(db_path)
 
 def test_add_completed_transaction(tmp_path):
 
@@ -84,4 +94,53 @@ def test_incomplete_transaction_rejected(tmp_path):
     }
 
     with pytest.raises(ValueError):
+        queue.add_transaction(transaction)
+
+
+
+from datetime import datetime, timedelta
+
+
+def test_offline_transaction_limit(queue):
+
+    now = datetime.now().isoformat()
+
+    with sqlite3.connect(queue.db_path) as conn:
+        conn.executemany("""
+            INSERT INTO offline_transactions
+            (txn_id, transaction_data, status, created_at)
+            VALUES (?, ?, 'pending', ?)
+        """, [
+            (f"TXN{i}", '{"txn_id": "test"}', now)
+            for i in range(5000)
+        ])
+
+    transaction = {
+        "txn_id": "TXN5001",
+        "status": "completed"
+    }
+
+    with pytest.raises(ValueError, match="5000"):
+        queue.add_transaction(transaction)
+
+
+def test_offline_time_limit(queue):
+
+    old_time = (
+        datetime.now() - timedelta(hours=4, minutes=1)
+    ).isoformat()
+
+    with sqlite3.connect(queue.db_path) as conn:
+        conn.execute("""
+            INSERT INTO offline_transactions
+            (txn_id, transaction_data, status, created_at)
+            VALUES (?, ?, 'pending', ?)
+        """, ("TXN_OLD", '{"txn_id": "TXN_OLD"}', old_time))
+
+    transaction = {
+        "txn_id": "TXN_NEW",
+        "status": "completed"
+    }
+
+    with pytest.raises(ValueError, match="4 hours"):
         queue.add_transaction(transaction)

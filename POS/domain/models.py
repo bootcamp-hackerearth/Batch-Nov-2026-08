@@ -3,6 +3,13 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Optional
 
+def validate_paise(value, field_name):
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError(f"{field_name} must be an integer amount in paise")
+
+    if value < 0:
+        raise ValueError(f"{field_name} cannot be negative")
+
 # Transaction header
 @dataclass
 class Transaction:
@@ -12,12 +19,18 @@ class Transaction:
     cashier_id: str
     business_date: date
     status: str
-    subtotal: float
-    discount_total: float
-    tax_total: float
-    grand_total: float
+    subtotal: int
+    discount_total: int
+    tax_total: int
+    grand_total: int
     offline: bool
     synced_at: datetime = None
+
+    def __post_init__(self):
+        validate_paise(self.subtotal, "Subtotal")
+        validate_paise(self.discount_total, "Discount total")
+        validate_paise(self.tax_total, "Tax total")
+        validate_paise(self.grand_total, "Grand total")
 
 
 # Transaction lines
@@ -27,10 +40,14 @@ class TransactionLine:
     line_no: int
     sku_id: str
     qty: int
-    unit_price: float
+    unit_price: int
     line_discount_pct: float
     tax_rate: float
-    line_total: float
+    line_total: int
+
+    def __post_init__(self):
+        validate_paise(self.unit_price, "Unit price")
+        validate_paise(self.line_total, "Line total")
 
 
 VALID_TENDER_METHODS = {"cash", "card", "upi", "gift_card"}
@@ -55,8 +72,9 @@ class Tender:
     txn_id: str
     seq: int
     method: str
-    amount: float
+    amount: int
     reference: Optional[str] = None
+    gateway_token: Optional[str] = None
 
     def __post_init__(self):
         if self.method not in VALID_TENDER_METHODS:
@@ -65,8 +83,21 @@ class Tender:
         if self.seq < 1:
             raise ValueError("Sequence number must be at least 1")
 
+        validate_paise(self.amount, "Tender amount")
+
         if self.amount <= 0:
             raise ValueError("Payment amount must be greater than 0")
+
+        if self.method == "card":
+            if not self.gateway_token or not self.gateway_token.strip():
+                raise ValueError("Card gateway token is required")
+
+            if self.reference is not None:
+                raise ValueError("Use gateway_token for card payments")
+
+        elif self.gateway_token is not None:
+            raise ValueError("Gateway token is only allowed for card payments")
+
 
 
 # Records manager approvals and overrides
