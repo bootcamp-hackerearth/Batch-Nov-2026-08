@@ -22,7 +22,7 @@ def calculate_transaction_totals(
 
     for line in lines:
         gross =line.qty * line.unit_price
-        discount =round(gross * line.line_discount_limit_pct /100 )
+        discount =round(gross * line.line_discount_pct /100 )
         line_total =gross - discount
         tax_component= round(line_total*line.tax_rate/(line.tax_rate+100))
 
