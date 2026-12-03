@@ -74,6 +74,8 @@ class OfflineQueue:
             for row in rows
         ]
 
+    
+
     def mark_as_synced(self, txn_id):
 
         with sqlite3.connect(self.db_path) as conn:
@@ -84,3 +86,28 @@ class OfflineQueue:
             """, (datetime.now().isoformat(), txn_id))
 
         return cursor.rowcount == 1
+
+    
+    def get_pending_batch(self, limit=500):
+
+        if limit < 1 or limit > 500:
+            raise ValueError("Batch size must be between 1 and 500")
+
+        with sqlite3.connect(self.db_path) as conn:
+            rows = conn.execute("""
+                SELECT txn_id, transaction_data
+                FROM offline_transactions
+                WHERE status = 'pending'
+                ORDER BY created_at, txn_id
+                LIMIT ?
+            """, (limit,)).fetchall()
+
+        return [
+            {
+                "txn_id": row[0],
+                "transaction": json.loads(row[1])
+            }
+            for row in rows
+        ]
+
+
