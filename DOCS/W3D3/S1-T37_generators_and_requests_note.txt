@@ -1,0 +1,25 @@
+generators and request library
+
+
+
+generators:
+    -functions using yield instead of return - produces one item at a time , ( lazy evaluation)
+    - saves huge amount of memory on large files and list b ecause it doesnt load everything into memory at once
+
+request libraries:
+
+    module : requests
+
+    resp=requests.get(url)
+    resp=requests.post(url, json=data)
+
+
+
+where do we use in our project, 
+
+    generators are used in teh syncing of offline queues of 500 per batch from offline queues
+    requests post method are used in updating central db with this 500 queued items
+
+
+
+

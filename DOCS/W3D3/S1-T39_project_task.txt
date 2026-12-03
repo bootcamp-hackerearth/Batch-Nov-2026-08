@@ -1,0 +1,11 @@
+how void is taken place
+
+customer  get some products
+geenrated txn-id and bill 
+he pays for that
+on same say he cahnges his mind
+he comes to the till and ask for void of the product
+till agent will ask for reason of void
+
+if transaction id  is old one,  then this void will not be taken place
+the void will only be taken place if the transaction id is of same day
