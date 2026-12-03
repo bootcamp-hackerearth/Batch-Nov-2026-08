@@ -17,6 +17,8 @@ To implement transaction synchronisation and end-of-day reconciliation using bas
 - Stores offline transactions using SQLite.
 
 ### F-08: End-of-Day Reconciliation
+
+
 - Calculates the total completed sales.
 - Subtracts refunds from completed sales.
 - Calculates payment amounts after deducting change.

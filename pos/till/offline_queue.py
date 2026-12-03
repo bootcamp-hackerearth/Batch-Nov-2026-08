@@ -79,7 +79,6 @@ def get_transactions():
 def get_pending_transactions():
 
     connection = sqlite3.connect("offline.db")
-
     cursor = connection.cursor()
 
     cursor.execute("""
@@ -88,10 +87,28 @@ def get_pending_transactions():
     """)
 
     records = cursor.fetchall()
-
     connection.close()
 
-    return records
+    transactions = []
+
+    for record in records:
+        txn = {
+            "txn_id": record[0],
+            "store_id": record[1],
+            "till_id": record[2],
+            "cashier_id": record[3],
+            "business_date": record[4],
+            "status": record[5],
+            "subtotal": record[6],
+            "discount_total": record[7],
+            "tax_total": record[8],
+            "grand_total": record[9],
+            "offline": bool(record[10])
+        }
+
+        transactions.append(txn)
+
+    return transactions
 
 def mark_as_synced(txn_id):
 
@@ -110,9 +127,9 @@ def mark_as_synced(txn_id):
 
     print("Transaction marked as synced")
 
-mark_as_synced("T101")
+# mark_as_synced("T101")
 
-print("Pending transactions:", get_pending_transactions())
+# print("Pending transactions:", get_pending_transactions())
 
 # test_txn = Transaction(
 #     "T101",
