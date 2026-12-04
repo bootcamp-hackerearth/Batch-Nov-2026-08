@@ -46,11 +46,17 @@ class OfflineQueue:
                     return OFFLINE_MESSAGE
         return None
 
+    def __len__(self):
+        return self.count()
+
+    def __iter__(self):
+        """Generator: stream queued sales one at a time, oldest first."""
+        cursor = self.conn.execute("SELECT payload FROM queue ORDER BY queued_at")
+        for row in cursor:
+            yield json.loads(row[0])
+
     def get_all(self):
-        """All queued sales as dicts, oldest first."""
-        rows = self.conn.execute(
-            "SELECT payload FROM queue ORDER BY queued_at").fetchall()
-        return [json.loads(row[0]) for row in rows]
+        return list(self)
 
     def remove(self, txn_ids):
         """Delete sales that the server has confirmed."""

@@ -17,7 +17,19 @@ reconciliation work and weaken loss control.
 Sale, return, discount and tender handling at the till; offline transaction
 queueing and end-of-day reconciliation.
 
+## Setup
+    git clone <repo-url>
+    cd <repo>
+    git checkout <your-branch>
+    python -m venv venv && source venv/bin/activate   # Windows: venv\Scripts\activate
+    pip install -r requirements.txt
 
+## Run the tests
+    python -m pytest -q
+
+## Demo
+    python -m pytest -v -k test_t0     # acceptance tests T-01 to T-08
+    
 ## Project structure
 
 ```text

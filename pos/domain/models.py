@@ -1,5 +1,6 @@
 # Python models for the txn and txn_line tables (TDD section 13)-day 4 task
 from pos.domain.money import format_paise
+from pos.domain.money import is_paise
 
 class Transaction:
     def __init__(self, txn_id, store_id, till_id, cashier_id, business_date,
@@ -22,6 +23,16 @@ class Transaction:
         return (f"Transaction {self.txn_id} | {self.status} | "
                 f"total {format_paise(self.grand_total)}")
 
+    def __repr__(self):
+        return (f"Transaction(txn_id={self.txn_id!r}, status={self.status!r}, "
+                f"grand_total={self.grand_total})")
+
+    def __eq__(self, other):
+        return isinstance(other, Transaction) and self.txn_id == other.txn_id
+
+    def __hash__(self):
+        return hash(self.txn_id)
+
 
 class TransactionLine:
 
@@ -40,6 +51,7 @@ class TransactionLine:
         return (f"Line {self.line_no}: {self.sku_id} x{self.qty} @ {format_paise(self.unit_price)}")
 
 class Tender:
+    METHOD = None
     def __init__(self, txn_id, seq, method, amount, reference=None):
         self.txn_id = txn_id
         self.seq = seq
@@ -49,6 +61,83 @@ class Tender:
 
     def __str__(self):
         return f"Tender {self.seq}: {self.method} {format_paise(self.amount)} "
+
+    def __repr__(self):
+        return f"Tender(seq={self.seq!r}, method={self.method!r}, amount={self.amount})"
+
+    def validate(self, gift_card_balance=None):
+        """Return an error text, or None if the tender is fine."""
+        if self.METHOD is None:
+            return "method not allowed"
+        if not is_paise(self.amount) or self.amount <= 0:
+            return "amount must be a positive whole number of paise"
+        if self.reference:                                   # R-07
+            digits = self.reference.replace(" ", "").replace("-", "")
+            if digits.isdigit() and 13 <= len(digits) <= 16:
+                return "full card number not allowed"
+        return None
+
+
+class CashTender(Tender):
+    METHOD = "cash"
+
+    def __init__(self, txn_id, seq, amount, reference=None):
+        super().__init__(txn_id, seq, "cash", amount, reference)
+
+
+class ReferenceTender(Tender):
+    """Tenders that must carry a gateway reference."""
+
+    def validate(self, gift_card_balance=None):
+        error = super().validate(gift_card_balance)
+        if error:
+            return error
+        if not self.reference:
+            return "reference required"
+        return None
+
+
+class CardTender(ReferenceTender):
+    METHOD = "card"
+
+    def __init__(self, txn_id, seq, amount, reference=None):
+        super().__init__(txn_id, seq, "card", amount, reference)
+
+
+class UpiTender(ReferenceTender):
+    METHOD = "upi"
+
+    def __init__(self, txn_id, seq, amount, reference=None):
+        super().__init__(txn_id, seq, "upi", amount, reference)
+
+
+class GiftCardTender(ReferenceTender):
+    METHOD = "gift_card"
+
+    def __init__(self, txn_id, seq, amount, reference=None):
+        super().__init__(txn_id, seq, "gift_card", amount, reference)
+
+    def validate(self, gift_card_balance=None):
+        error = super().validate(gift_card_balance)
+        if error:
+            return error
+        if gift_card_balance is None:
+            return "gift card balance check required"
+        if self.amount > gift_card_balance:
+            return "insufficient gift card balance"
+        return None
+
+
+TENDER_CLASSES = {"cash": CashTender, "card": CardTender,
+                  "upi": UpiTender, "gift_card": GiftCardTender}
+
+
+def make_tender(txn_id, seq, method, amount, reference=None):
+    """Build the right Tender subclass for a method name."""
+    tender_class = TENDER_CLASSES.get(method, Tender)
+    if tender_class is Tender:
+        return Tender(txn_id, seq, method, amount, reference)  # validate() says not allowed
+    return tender_class(txn_id, seq, amount, reference)
 
 class ApprovalLog:
     """A manager override or approval (table: approval_log)."""
