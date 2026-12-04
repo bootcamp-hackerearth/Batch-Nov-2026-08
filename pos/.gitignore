@@ -1,7 +1,10 @@
-pycache/
-*.pyc
-.env
-.venv/
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Virtual environments
 venv/
-.vscode/
-.pytest_cache/
+.venv/
+
+# Runtime database
+offline.db
