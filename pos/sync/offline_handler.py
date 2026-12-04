@@ -1,8 +1,8 @@
-
 from pos.domain.models import Transaction, TransactionLine, Tender
 from pos.sync.offline_queue import (
     create_offline_queue,
     store_offline_transaction,
+    close_offline_session,
 )
 
 
@@ -21,6 +21,12 @@ def process_completed_transaction(
 
     if central_service_available:
         send_to_central(transaction, lines, tenders)
+
+        if db_path is None:
+            close_offline_session()
+        else:
+            close_offline_session(db_path)
+
         return "sent_to_central"
 
     if db_path is None:
@@ -33,5 +39,3 @@ def process_completed_transaction(
         )
 
     return "stored_offline"
-
-    

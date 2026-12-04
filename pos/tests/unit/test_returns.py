@@ -1,11 +1,16 @@
-
 import pytest
+from datetime import date
 
 from pos.domain.returns import (
     calculate_refund_amount,
     create_return_line,
+    validate_return_window,
 )
 
+
+# -------------------------------
+# Refund calculation tests
+# -------------------------------
 
 def test_calculate_full_refund():
     result = calculate_refund_amount(
@@ -37,6 +42,10 @@ def test_return_quantity_must_be_positive():
         calculate_refund_amount(20000, 2, 0)
 
 
+# -------------------------------
+# Return line creation tests
+# -------------------------------
+
 def test_create_return_line():
     return_line = create_return_line(
         return_id="RET001",
@@ -51,3 +60,37 @@ def test_create_return_line():
     assert return_line.original_txn_id == "TXN001"
     assert return_line.qty_returned == 1
     assert return_line.refund_amount == 10000
+
+
+# -------------------------------
+# 30-day return window tests
+# -------------------------------
+
+def test_return_on_sale_date_is_allowed():
+    validate_return_window(
+        date(2026, 12, 1),
+        date(2026, 12, 1),
+    )
+
+
+def test_return_within_30_days_is_allowed():
+    validate_return_window(
+        date(2026, 12, 1),
+        date(2026, 12, 31),
+    )
+
+
+def test_return_after_30_days_is_rejected():
+    with pytest.raises(ValueError, match="30 days"):
+        validate_return_window(
+            date(2026, 12, 1),
+            date(2027, 1, 1),
+        )
+
+
+def test_return_before_sale_date_is_rejected():
+    with pytest.raises(ValueError, match="before the sale date"):
+        validate_return_window(
+            date(2026, 12, 1),
+            date(2026, 11, 30),
+        )

@@ -1,6 +1,6 @@
-sku_id,product_name,price,stock_quantity
-SKU001,Rice,60.00,100
-SKU002,Sugar,45.00,80
-SKU003,Milk,30.00,50
-SKU004,Bread,40.00,60
-SKU005,Oil,150.00,40
+sku_id,product_name,price,stock_quantity,tax_rate
+SKU001,Rice,60.00,100,5
+SKU002,Sugar,45.00,80,5
+SKU003,Milk,30.00,50,5
+SKU004,Bread,40.00,60,5
+SKU005,Oil,150.00,40,5

@@ -2,6 +2,10 @@
 import sqlite3
 from datetime import date
 from decimal import Decimal
+from dataclasses import replace
+from datetime import date, datetime, timedelta
+
+import pos.sync.offline_queue as offline_queue
 
 import pytest
 
@@ -163,3 +167,95 @@ def test_reject_mismatched_line_transaction_id(
         store_offline_transaction(
             sample_transaction, wrong_lines, sample_tenders, db_path
         )
+
+def test_5000th_transaction_is_allowed(
+    db_path, sample_transaction, sample_lines, sample_tenders
+):
+    store_offline_transaction(
+        sample_transaction, sample_lines, sample_tenders, db_path
+    )
+
+    with sqlite3.connect(db_path) as connection:
+        connection.execute(
+            "UPDATE offline_session SET transaction_count = 4999"
+        )
+
+    transaction = replace(sample_transaction, txn_id="TXN002")
+    lines = [replace(sample_lines[0], txn_id="TXN002")]
+    tenders = [replace(sample_tenders[0], txn_id="TXN002")]
+
+    store_offline_transaction(transaction, lines, tenders, db_path)
+
+    with sqlite3.connect(db_path) as connection:
+        count = connection.execute(
+            "SELECT transaction_count FROM offline_session"
+        ).fetchone()[0]
+
+    assert count == 5000
+
+
+def test_5001st_transaction_is_rejected(
+    db_path, sample_transaction, sample_lines, sample_tenders
+):
+    store_offline_transaction(
+        sample_transaction, sample_lines, sample_tenders, db_path
+    )
+
+    with sqlite3.connect(db_path) as connection:
+        connection.execute(
+            "UPDATE offline_session SET transaction_count = 5000"
+        )
+
+    transaction = replace(sample_transaction, txn_id="TXN002")
+    lines = [replace(sample_lines[0], txn_id="TXN002")]
+    tenders = [replace(sample_tenders[0], txn_id="TXN002")]
+
+    with pytest.raises(ValueError):
+        store_offline_transaction(transaction, lines, tenders, db_path)
+
+
+def test_transaction_is_rejected_at_exactly_4_hours(
+    db_path, sample_transaction, sample_lines, sample_tenders
+):
+    start_time = datetime(2026, 12, 2, 8, 0, 0)
+
+    store_offline_transaction(
+        sample_transaction,
+        sample_lines,
+        sample_tenders,
+        db_path,
+        now=start_time,
+    )
+
+    transaction = replace(sample_transaction, txn_id="TXN002")
+    lines = [replace(sample_lines[0], txn_id="TXN002")]
+    tenders = [replace(sample_tenders[0], txn_id="TXN002")]
+
+    with pytest.raises(ValueError):
+        store_offline_transaction(
+            transaction,
+            lines,
+            tenders,
+            db_path,
+            now=start_time + timedelta(hours=4),
+        )
+
+
+def test_offline_session_persists_after_queue_reinitialization(
+    db_path, sample_transaction, sample_lines, sample_tenders
+):
+    store_offline_transaction(
+        sample_transaction, sample_lines, sample_tenders, db_path
+    )
+
+    create_offline_queue(db_path)
+
+    with sqlite3.connect(db_path) as connection:
+        session = connection.execute(
+            """
+            SELECT transaction_count, active
+            FROM offline_session
+            """
+        ).fetchone()
+
+    assert session == (1, 1)

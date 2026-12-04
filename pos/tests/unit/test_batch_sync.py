@@ -1,4 +1,3 @@
-
 import pytest
 
 from pos.sync.batch_sync import create_sync_batches
