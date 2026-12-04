@@ -1,5 +1,24 @@
-from collections import defaultdict
+
 from pos.domain.models import Tender
+
+class Payment:
+    def process(self):
+        return "Payment processed"
+
+
+class Cash(Payment):
+    def process(self):
+        return "Cash payment processed"
+
+
+class Card(Payment):
+    def process(self):
+        return "Card payment processed"
+
+
+class UPI(Payment):
+    def process(self):
+        return "UPI payment processed"
 
 
 def validate_tenders(grand_total, tenders, gift_card_balances=None):
@@ -15,7 +34,7 @@ def validate_tenders(grand_total, tenders, gift_card_balances=None):
     if total < grand_total:
         raise ValueError("Tender short")
 
-    gift_card_usage = defaultdict(int)
+    gift_card_usage = {}
 
     cash = 0
     non_cash = 0
@@ -37,10 +56,13 @@ def validate_tenders(grand_total, tenders, gift_card_balances=None):
 
         if method == "card":
             if not tender.reference:
-                raise ValueError("Card payment token required")
+                raise ValueError("Card payment gateway token required")
 
             if tender.reference.isdigit() and len(tender.reference) >= 13:
                 raise ValueError("Full card number is not allowed")
+
+            if tender.reference.startswith("CVV"):
+                raise ValueError("CVV data cannot be stored")
 
         if method == "upi":
             if not tender.reference:
@@ -49,6 +71,9 @@ def validate_tenders(grand_total, tenders, gift_card_balances=None):
         if method == "gift_card":
             if not tender.reference:
                 raise ValueError("Gift card number required")
+
+            if tender.reference not in gift_card_usage:
+                gift_card_usage[tender.reference] = 0
 
             gift_card_usage[tender.reference] += tender.amount
 

@@ -1,5 +1,7 @@
 import unittest
 from pos.domain.returns import create_no_receipt_return
+from datetime import date, timedelta
+from pos.domain.returns import validate_return_window
 
 
 class TestReturns(unittest.TestCase):
@@ -26,6 +28,20 @@ class TestReturns(unittest.TestCase):
     def test_missing_manager_approval(self):
         with self.assertRaises(ValueError):
             create_no_receipt_return("9876543210", 150000, 0)
+
+    def test_return_within_30_days(self):
+        sale_date = date.today() - timedelta(days=20)
+        self.assertTrue(validate_return_window(sale_date))
+
+    def test_return_on_30th_day(self):
+        sale_date = date.today() - timedelta(days=30)
+        self.assertTrue(validate_return_window(sale_date))
+
+    def test_return_after_30_days(self):
+        sale_date = date.today() - timedelta(days=31)
+
+        with self.assertRaises(ValueError):
+            validate_return_window(sale_date)
 
 
 if __name__ == "__main__":

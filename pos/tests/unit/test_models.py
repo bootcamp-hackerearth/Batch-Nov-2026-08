@@ -25,9 +25,18 @@ class TestTransactionModels(unittest.TestCase):
 
     def test_invalid_transaction_status_and_negative_money(self):
         with self.assertRaises(ValueError):
-            Transaction("TXN-002", "S001", "T01", "C01", "2026-12-01", status="invalid")
+            Transaction(
+                "TXN-002", "S001", "T01", "C01",
+                "2026-12-01", "invalid",
+                10000, 0, 0, 10000, False
+            )
+
         with self.assertRaises(ValueError):
-            Transaction("TXN-002", "S001", "T01", "C01", "2026-12-01", grand_total=-100)
+            Transaction(
+                "TXN-002", "S001", "T01", "C01",
+                "2026-12-01", "open",
+                -100, 0, 0, 10000, False
+            )
 
     def test_transaction_line_creation(self):
         line = TransactionLine(
@@ -78,9 +87,22 @@ class TestTransactionModels(unittest.TestCase):
         self.assertIsNotNone(log.created_at)
 
         with self.assertRaises(ValueError):
-            ApprovalLog(id="APR-002", txn_id="TXN-001", action="unknown_action", manager_id="MGR-01")
+            ApprovalLog(
+                id="APR-002",
+                txn_id="TXN-001",
+                action="unknown_action",
+                manager_id="MGR-01",
+                reason_code="other"
+            )
+
         with self.assertRaises(ValueError):
-            ApprovalLog(id="APR-003", txn_id="TXN-001", action="discount_override", manager_id="MGR-01", reason_code="invalid_reason")
+            ApprovalLog(
+                id="APR-003",
+                txn_id="TXN-001",
+                action="discount_override",
+                manager_id="MGR-01",
+                reason_code="invalid_reason"
+            )
 
 
 if __name__ == "__main__":

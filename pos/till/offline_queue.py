@@ -1,8 +1,19 @@
-import sqlite3
 
+import sqlite3
+from datetime import datetime, timedelta
+from typing import Optional
+from contextlib import closing
+from pathlib import Path
+
+
+from pos.config import OFFLINE_MAX_TXNS, OFFLINE_MAX_HOURS
+from pos.domain.models import Transaction
+
+
+DB_PATH = Path(__file__).resolve().parents[2] / "offline.db"
 
 def create_database():
-    connection = sqlite3.connect("offline.db")
+    connection = sqlite3.connect(DB_PATH)
 
     cursor = connection.cursor()
 
@@ -28,43 +39,42 @@ def create_database():
 
 create_database()
 
-def save_transaction(txn):
 
-    connection = sqlite3.connect("offline.db")
-    cursor = connection.cursor()
+def save_transaction(txn: Transaction) -> None:
 
-    try:
-        cursor.execute("""
-            INSERT INTO offline_transactions
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """, (
-            txn.txn_id,
-            txn.store_id,
-            txn.till_id,
-            txn.cashier_id,
-            str(txn.business_date),
-            txn.status,
-            txn.subtotal,
-            txn.discount_total,
-            txn.tax_total,
-            txn.grand_total,
-            1 if txn.offline else 0
-        ))
+    with closing(sqlite3.connect(DB_PATH)) as connection:
 
-        connection.commit()
-        print("Transaction saved in offline queue")
+        try:
+            with connection:
+                cursor = connection.cursor()
 
-    except sqlite3.IntegrityError:
-        print("Transaction already exists")
+                cursor.execute("""
+                    INSERT INTO offline_transactions
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """, (
+                    txn.txn_id,
+                    txn.store_id,
+                    txn.till_id,
+                    txn.cashier_id,
+                    str(txn.business_date),
+                    txn.status,
+                    txn.subtotal,
+                    txn.discount_total,
+                    txn.tax_total,
+                    txn.grand_total,
+                    1 if txn.offline else 0
+                ))
 
-    connection.close()
+            print("Transaction saved in offline queue")
 
-from datetime import date
-from pos.domain.models import Transaction
+        except sqlite3.IntegrityError:
+            print("Transaction already exists")
+
+
 
 def get_transactions():
 
-    connection = sqlite3.connect("offline.db")
+    connection = sqlite3.connect(DB_PATH)
 
     cursor = connection.cursor()
 
@@ -78,7 +88,7 @@ def get_transactions():
 
 def get_pending_transactions():
 
-    connection = sqlite3.connect("offline.db")
+    connection = sqlite3.connect(DB_PATH)
     cursor = connection.cursor()
 
     cursor.execute("""
@@ -112,7 +122,7 @@ def get_pending_transactions():
 
 def mark_as_synced(txn_id):
 
-    connection = sqlite3.connect("offline.db")
+    connection = sqlite3.connect(DB_PATH)
 
     cursor = connection.cursor()
 
@@ -126,6 +136,28 @@ def mark_as_synced(txn_id):
     connection.close()
 
     print("Transaction marked as synced")
+
+def check_offline_limit(
+    transaction_count: int,
+    offline_started_at: datetime,
+    current_time: Optional[datetime] = None
+) -> bool:
+
+    if current_time is None:
+        current_time = datetime.now()
+
+    if transaction_count >= OFFLINE_MAX_TXNS:
+        raise ValueError("Offline transaction limit reached")
+
+    elapsed_time = current_time - offline_started_at
+
+    if elapsed_time < timedelta(0):
+        raise ValueError("Invalid offline start time")
+
+    if elapsed_time >= timedelta(hours=OFFLINE_MAX_HOURS):
+        raise ValueError("Offline time limit reached")
+
+    return True
 
 # mark_as_synced("T101")
 
