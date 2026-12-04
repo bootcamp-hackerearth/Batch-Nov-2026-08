@@ -7,7 +7,6 @@ from pos.domain.totals import calculate_transaction_totals
 MAX_CASHIER_DISCOUNT = Decimal("10")
 MAX_TOTAL_DISCOUNT = Decimal("15")
 
-
 def validate_cashier_discount(discount_pct: Decimal) -> None:
     """
     Validate that a cashier's line discount is between 0% and 10%.
@@ -19,16 +18,11 @@ def validate_cashier_discount(discount_pct: Decimal) -> None:
     if discount_pct > MAX_CASHIER_DISCOUNT:
         raise ValueError("Cashier discount cannot exceed 10%.")
 
-
 def calculate_line_discount(
     line_amount: int,
     discount_pct: Decimal,
 ) -> int:
-    """
-    Calculate a line discount in paise.
-    Uses ROUND_HALF_UP for monetary rounding.
-    """
-
+    
     if line_amount < 0:
         raise ValueError("Line amount cannot be negative.")
 

@@ -1,8 +1,5 @@
 import pytest
-from pos.till.cli import collect_sale_lines
-from pos.till.cli import collect_sale_lines
-
-
+from pos.till.cli import collect_sale_lines, parse_quantity
 def test_collect_sale_lines_valid_product(monkeypatch):
     inputs = iter(["SKU001", "2", "done"])
     monkeypatch.setattr("builtins.input", lambda _: next(inputs))
@@ -33,6 +30,8 @@ def test_collect_sale_lines_insufficient_stock(monkeypatch):
     lines = collect_sale_lines("TXN003")
 
     assert lines == []
+
+
 @pytest.mark.parametrize(
     "sku_id, quantity, expected_price",
     [
@@ -53,3 +52,24 @@ def test_collect_sale_lines_parametrized(
     assert lines[0].sku_id == sku_id
     assert lines[0].qty == int(quantity)
     assert lines[0].unit_price == expected_price
+
+
+# pytest.raises tests for quantity validation
+
+def test_parse_quantity_invalid_text():
+    with pytest.raises(ValueError):
+        parse_quantity("abc")
+
+
+def test_parse_quantity_zero():
+    with pytest.raises(ValueError):
+        parse_quantity("0")
+
+
+def test_parse_quantity_negative():
+    with pytest.raises(ValueError):
+        parse_quantity("-5")
+
+
+def test_parse_quantity_valid():
+    assert parse_quantity("2") == 2

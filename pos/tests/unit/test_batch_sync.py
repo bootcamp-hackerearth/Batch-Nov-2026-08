@@ -2,6 +2,9 @@ import pytest
 
 from pos.sync.batch_sync import create_sync_batches
 
+from pos.sync.batch_sync import synchronize_in_batches
+
+
 
 def test_empty_transactions():
     assert create_sync_batches([]) == []
@@ -35,9 +38,6 @@ def test_batch_size_cannot_exceed_500():
 def test_invalid_batch_size():
     with pytest.raises(ValueError):
         create_sync_batches(list(range(100)), 0)
-
-
-from pos.sync.batch_sync import synchronize_in_batches
 
 
 def test_synchronize_in_batches():

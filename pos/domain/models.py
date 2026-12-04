@@ -1,8 +1,6 @@
-
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
-
 
 @dataclass
 class Transaction:

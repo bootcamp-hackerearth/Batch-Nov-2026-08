@@ -2,7 +2,6 @@ import sqlite3
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from uuid import uuid4
-
 from pos.config import STORE_ID, TILL_ID
 from pos.domain.models import Transaction, TransactionLine, Tender
 from pos.domain.totals import calculate_transaction_totals
@@ -82,6 +81,17 @@ def display_products():
 
     print("=" * 52)
 
+def parse_quantity(quantity):
+    """Convert quantity to a positive integer."""
+    try:
+        qty = int(quantity)
+    except ValueError:
+        raise ValueError("Quantity must be a valid number.")
+
+    if qty <= 0:
+        raise ValueError("Quantity must be greater than zero.")
+
+    return qty
 
 def collect_sale_lines(txn_id):
     """Collect sale products and quantities."""
@@ -102,7 +112,12 @@ def collect_sale_lines(txn_id):
             continue
 
         product = products[sku_id]
-        qty = get_integer("Enter quantity: ")
+
+        try:
+            qty = parse_quantity(input("Enter quantity: "))
+        except ValueError as error:
+            print(error)
+            continue
 
         if qty > product["stock_quantity"]:
             print("Insufficient stock.")
@@ -124,6 +139,7 @@ def collect_sale_lines(txn_id):
         print(f"Added {qty} x {product['product_name']}.")
 
     return lines
+
 
 
 def collect_line_discounts(lines):

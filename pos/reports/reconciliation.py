@@ -65,12 +65,20 @@ def reconcile_end_of_day(
 
         summaries[key]["refund_total"] += return_item.refund_amount
 
-    # Calculate and compare net sales and net tenders.
+    # Calculate net sales and net tenders.
     results = []
 
     for (till_id, business_date), totals in summaries.items():
+
         net_sales = totals["sales_total"] - totals["refund_total"]
-        net_tenders = totals["tender_total"] - totals["change_given"]
+
+        net_tenders = (
+            totals["tender_total"]
+            - totals["change_given"]
+            - totals["refund_total"]
+        )
+
+        difference = net_sales - net_tenders
 
         results.append({
             "till_id": till_id,
@@ -78,8 +86,9 @@ def reconcile_end_of_day(
             **totals,
             "net_sales": net_sales,
             "net_tenders": net_tenders,
-            "difference": net_sales - net_tenders,
-            "balanced": net_sales == net_tenders,
+            "difference": difference,
+            "balanced": difference == 0,
         })
 
     return results
+

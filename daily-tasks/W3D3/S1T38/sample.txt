@@ -1,0 +1,5 @@
+Python is a programming language.
+Generators save memory.
+Yield produces values one at a time.
+Requests library connects to APIs.
+Python supports exception handling.
