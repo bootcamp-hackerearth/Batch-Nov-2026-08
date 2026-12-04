@@ -1,0 +1,49 @@
+INHERITANCE & METHOD OVERRIDING – SHORT NOTES
+
+1.  INHERITANCE
+
+-   Inheritance is an OOP concept where one class acquires the
+    properties and methods of another class.
+-   It helps in code reusability.
+-   Parent class is also called Base class.
+-   Child class is also called Derived class.
+
+Example: class Parent: def display(self): print(“Parent class”)
+
+class Child(Parent): pass
+
+obj = Child() obj.display()
+
+2.  TYPES OF INHERITANCE
+
+    1. Single Inheritance – One child inherits from one parent.
+
+    2. Multiple Inheritance – One child inherits from multiple parents.
+
+    3. Multilevel Inheritance – A class inherits from a derived class.
+
+    4. Hierarchical Inheritance – Multiple child classes inherit from one
+    parent.
+
+    5. Hybrid Inheritance – Combination of two or more inheritance types.
+
+3.  METHOD OVERRIDING
+
+-   Method overriding occurs when a child class defines a method with
+    the same name as a method in the parent class.
+-   The child class method is executed when called through the child
+    object.
+-   It helps achieve runtime polymorphism.
+
+
+4.  super() FUNCTION
+
+-   super() is used to access parent class methods and constructors.
+-   It avoids directly referring to the parent class.
+
+
+5.  CONSTRUCTOR IN INHERITANCE
+
+-   init() is a constructor used to initialize objects.
+-   A child class can have its own constructor.
+-   super().__init__() calls the parent class constructor.

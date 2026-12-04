@@ -1,0 +1,4 @@
+Python is easy.
+Generators save memory.
+We are learning Python.
+Requests library is useful.

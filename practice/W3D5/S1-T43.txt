@@ -1,0 +1,18 @@
+Testing with pytest
+
+
+1. Testing with pytest
+    - Pytest is a Python testing framework.
+    - It is used to test whether our code works correctly.
+    - It helps find bugs and errors early.
+    - Test files usually start with test_.
+    - Test functions also start with test_.
+
+
+Important Concepts:
+    1. Test Function: A function used to test a particular feature.
+    2. assert: Checks whether the actual result matches the expected result.
+    3. Fixtures: Reusable setup code for tests.
+    4. Parametrize: Runs the same test with multiple inputs.
+    5. Mocking: Replaces real objects or functions with fake ones during testing.
+    6. Coverage: Measures how much code is tested.

@@ -1,0 +1,41 @@
+Dunder (Magic) Methods 
+
+1. What are Dunder Methods?
+- Dunder means Double Underscore.
+- Special methods that start and end with double underscores.
+- Also called Magic Methods.
+- They help objects work with built-in operations like +, ==, print() and len().
+
+2. __init__()
+- Called automatically when an object is created.
+- Used to initialize object attributes.
+
+
+3. __str__()
+- Returns a readable string representation of an object.
+- Called when we use print(object).
+
+
+4. __repr__()
+- Returns a developer-friendly representation of an object.
+- Mainly used for debugging.
+
+
+5. __len__()
+- Defines the behaviour of len(object).
+- Must return an integer.
+
+
+6. Operator Overloading
+- Giving special meaning to operators when used with user-defined objects.
+- Achieved using dunder methods.
+
+
+Common methods:
+Method	   Operator
+__add__()	 +
+__sub__()	 -
+__mul__()	 *
+__eq__()	 ==
+__lt__()	 <
+__gt__()	 >
