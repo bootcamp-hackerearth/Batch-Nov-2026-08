@@ -1,4 +1,5 @@
 # Python models for the txn and txn_line tables (TDD section 13)-day 4 task
+from __future__ import annotations
 from pos.domain.money import format_paise
 from pos.domain.money import is_paise
 
@@ -51,7 +52,7 @@ class TransactionLine:
         return (f"Line {self.line_no}: {self.sku_id} x{self.qty} @ {format_paise(self.unit_price)}")
 
 class Tender:
-    METHOD = None
+    METHOD: str | None = None
     def __init__(self, txn_id, seq, method, amount, reference=None):
         self.txn_id = txn_id
         self.seq = seq

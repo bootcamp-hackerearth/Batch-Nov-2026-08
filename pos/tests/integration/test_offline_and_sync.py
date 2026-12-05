@@ -158,3 +158,15 @@ def test_sync_stops_when_network_fails(queue):
     result = sync_queue(queue, broken_post)
     assert result["remaining"] == 3                           # nothing lost
     assert len(calls) == 3                                    # retried 3 times, then gave up
+
+
+# ---- with statement -------------------------------------------------------
+
+def test_queue_works_as_a_context_manager_and_closes():
+    from pos.till.offline_queue import OfflineQueue
+
+    with OfflineQueue(':memory:') as q:
+        q.add('a', {"txn_id": "a"}, START)
+        assert len(q) == 1
+    with pytest.raises(sqlite3.ProgrammingError):    # connection is closed
+        q.add('b', {}, START)

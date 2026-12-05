@@ -2,8 +2,9 @@ import uuid
 from pos import config
 from pos.domain.models import ReturnLine, ApprovalLog
 from pos.domain.totals import calculate_line
+from pos.domain.rules import RETURN_WINDOW_DAYS, ensure_return_window
+from pos.exceptions import ReturnWindowExpired
 
-RETURN_WINDOW_DAYS = 30  
 NO_RECEIPT_APPROVAL_INR = 1000
 
 def create_return(original_txn, original_lines, already_returned,
@@ -15,8 +16,11 @@ def create_return(original_txn, original_lines, already_returned,
     return_request: list like [{"line_no": 1, "qty": 2}]
     return_date / original_txn.business_date: datetime.date objects
     """
-    if (return_date - original_txn.business_date).days > RETURN_WINDOW_DAYS:
-        return {"valid": False, "error": "older than 30 days", "return_lines": []}
+    try:
+        ensure_return_window(original_txn.business_date, return_date)   # R-03
+    except ReturnWindowExpired as error:
+        return {"valid": False, "error": "older than 30 days",
+                "detail": str(error), "return_lines": []}
 
     if len(return_request) < 1:
         return {"valid": False, "error": "no lines to return", "return_lines": []}

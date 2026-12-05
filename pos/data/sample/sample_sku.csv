@@ -1,0 +1,21 @@
+sku_id,name,unit_price,tax_rate
+SKU001,Desk Lamp,1180.00,18
+SKU002,Notebook A5,99.00,12
+SKU003,Ballpoint Pen Pack,149.00,12
+SKU004,Basmati Rice 5kg,499.00,5
+SKU005,Cotton T-Shirt,599.00,12
+SKU006,Steel Water Bottle,699.00,18
+SKU007,Wireless Mouse,799.00,18
+SKU008,Olive Oil 1L,899.00,5
+SKU009,Running Shoes,2499.00,18
+SKU010,Bluetooth Speaker,1999.00,18
+SKU011,Mixer Grinder,3499.00,28
+SKU012,Air Fryer,4999.00,28
+SKU013,Tea Powder 500g,249.00,5
+SKU014,Hair Dryer,1299.00,18
+SKU015,Backpack,1499.00,12
+SKU016,Cookware Set,2999.00,18
+SKU017,Chocolate Box,399.00,18
+SKU018,Jeans,1799.00,12
+SKU019,Wall Clock,649.00,18
+SKU020,LED Bulb Pack,349.00,12

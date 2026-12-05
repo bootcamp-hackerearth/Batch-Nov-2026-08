@@ -58,6 +58,15 @@ class OfflineQueue:
     def get_all(self):
         return list(self)
 
+    def close(self):
+        self.conn.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        self.close()
+
     def remove(self, txn_ids):
         """Delete sales that the server has confirmed."""
         for txn_id in txn_ids:
