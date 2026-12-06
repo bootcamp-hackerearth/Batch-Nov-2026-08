@@ -1,93 +1,51 @@
-from functools import wraps
 import json
 from pathlib import Path
-from typing import Any, Callable, Iterator, List, Optional, Set, TypeVar
 import requests
 
-from pos.config import Config
 from pos.domain.exceptions import SyncError
-from pos.sync.dedup import dedup_batch
-from pos.till.offline_queue import OfflineQueue
-
-F = TypeVar("F", bound=Callable[..., Any])
 
 
-# Concept 1 & 4 helper: decorator that retries failed requests up to max_attempts
-def retry(max_attempts: int = 3) -> Callable[[F], F]:
-    def decorator(fn: F) -> F:
-        @wraps(fn)
-        def wrapper(*args: Any, **kwargs: Any) -> Any:
-            last_err: Optional[Exception] = None
-            for _ in range(max_attempts):
-                try:
-                    return fn(*args, **kwargs)
-                except SyncError as err:
-                    last_err = err
-            assert last_err is not None
-            raise last_err
+def post_batch(batch, url, timeout=5.0, tries=3):# sends batch over http, tries 3 times if net drops
 
-        return wrapper  # type: ignore[return-value]
+    if len(batch)>500:
+        raise SyncError("batch size cant exceed 500")  # max 500 allowed in 1 sync
 
-    return decorator
+    for attempt in range(tries):
+        try:
+            resp=requests.post(url, json={"transactions": batch}, timeout=timeout)
+            resp.raise_for_status()  # fail if server sends 4xx/5xx error
+            return dict(resp.json())
+        except requests.RequestException as err:
+            if attempt==tries-1:
+                raise SyncError(f"sync failed after {tries} tries: {err}") from err
 
 
-# Generator (W3D3): yields chunks of 500 bills without loading huge lists at once
-def iter_batches(items: List[dict[str, Any]], size: int = 500) -> Iterator[List[dict[str, Any]]]:
-    for i in range(0, len(items), size):
-        yield items[i : i + size]
+# jsut for saving what accpected or what rejected like logs  
+def write_sync_log(log_path, log_data):
+    path=Path(log_path)
+    path.parent.mkdir(parents=True, exist_ok=True)  # make folder if missing
+    with open(path, "a", encoding="utf-8") as f:  # "a" adds 1 json line at end each time
+        f.write(json.dumps(log_data)+"\n")
 
 
-# Concept 4 (Resilient Requests Client) + Concept 1 (Custom Domain Exception) + Concept 3 (Type Hints)
-@retry(max_attempts=3)
-def post_batch(
-    batch: List[dict[str, Any]],
-    url: str = Config.SYNC_URL,
-    timeout: float = 5.0,
-) -> dict[str, Any]:
-    if len(batch) > 500:
-        raise SyncError("batch size cant exceed 500")
-    try:
-        resp = requests.post(url, json={"transactions": batch}, timeout=timeout)
-        resp.raise_for_status()
-        data: dict[str, Any] = resp.json()
-        return data
-    except requests.RequestException as err:
-        # wrap raw requests error into our custom domain exception
-        raise SyncError(f"sync request failed after retries: {err}") from err
+def sync_offline(queue, url, log_path=None):
+    summary={
+        "accepted": [], "duplicates": [], "rejected": []
+    }
+    
+    for batch in queue.iter_batches(limit=500):
+        result=post_batch(batch, url=url) # take upto 500 waiting bills from json
 
+        accepted=result.get("accepted",[])
+        duplicates=result.get("duplicates",[])
+        rejected=result.get("rejected",[])
 
-# Concept 2 (Context Managers & File I/O): safely append sync result to a log file
-def write_sync_log(log_path: str, summary: dict[str, Any]) -> None:
-    path = Path(log_path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "a", encoding="utf-8") as f:
-        f.write(json.dumps(summary) + "\n")
+        # delete only accpected + duplicate bills from local file (keep rejected ones)
+        queue.remove_synced(accepted + duplicates)
+        summary["accepted"].extend(accepted)
+        summary["duplicates"].extend(duplicates)
+        summary["rejected"].extend(rejected)
 
-
-def sync_offline(
-    queue: OfflineQueue,
-    existing_txn_ids: Optional[Set[str]] = None,
-    process_fn: Optional[Callable[[dict[str, Any]], None]] = None,
-    url: Optional[str] = None,
-    log_path: Optional[str] = None,
-) -> dict[str, Any]:
-    # grab up to 500 queued bills from json file
-    batch = queue.get_batch(limit=500)
-    if not batch:
-        return {"accepted": [], "duplicates": [], "rejected": []}
-
-    # if url is given, send over HTTP using resilient requests client; else run local dedup
-    if url is not None:
-        result = post_batch(batch, url=url)
-    else:
-        if existing_txn_ids is None or process_fn is None:
-            raise SyncError("need existing_txn_ids and process_fn for local sync")
-        result = dedup_batch(batch, existing_txn_ids, process_fn)
-
-    # remove synced + duplicate bills from local offline json queue
-    queue.remove_synced(result.get("accepted", []) + result.get("duplicates", []))
-
-    if log_path:
-        write_sync_log(log_path, result)
-
-    return result
+        if log_path:
+            write_sync_log(log_path, result)  
+    return summary# save sync log if path was given

@@ -1,30 +1,25 @@
-from datetime import date, datetime, timezone
-from typing import Dict
+from datetime import datetime, timezone
 import uuid
 
+from pos.config import Config
 from pos.domain.exceptions import ApprovalRequiredError, ReturnRuleError
-from pos.domain.models import Approval_log, Txn
+from pos.domain.models import Approval_log
 
 
-def void_sale(
-    txn: Txn,
-    today: date,
-    manager_id: str,
-    manager_pin: str,
-    reason_code: str,
-    manager_pins: Dict[str, str],
-) -> Approval_log:
-    # only manager can void a bill (F-09)
-    if not manager_pins or manager_pins.get(manager_id) != manager_pin:
+def void_sale(txn, today, manager_id, manager_pin, reason_code):
+    # only manager can void a bill
+    if Config.MANAGER_PINS.get(manager_id)!=manager_pin:
         raise ApprovalRequiredError("wrong manager pin, cant void")
 
-    if txn.status != "completed":
+    # cant void open or already returned/voided bills
+    if txn.status!="completed":
         raise ReturnRuleError("only completed bills can be voided")
-    # cant void yesterday or older bills (T-08)
-    if txn.business_date != today:
+    # cant void older bills, only same day
+    if txn.business_date!=today:
         raise ReturnRuleError("cant void transaction from another day")
 
-    txn.status = "voided"
+    txn.status="voided"  # change bill status to voided
+    # save proof of which manager voided it
     return Approval_log(
         id=str(uuid.uuid4()),
         txn_id=txn.txn_id,

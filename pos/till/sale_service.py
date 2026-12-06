@@ -1,91 +1,66 @@
 from datetime import date
-from typing import Any, Dict, List, Optional
 import uuid
 
 from pos.config import Config
 from pos.domain.discounts import allow_discount
-from pos.domain.models import Approval_log, Tender, Txn, Txn_line
+from pos.domain.models import Txn
 from pos.domain.tenders import validate_tender
 from pos.domain.totals import calc_totals
 
 
 class SalesStore:
-    # simple memory store to hold sales before connecting a real db
-    def __init__(self) -> None:
-        self.transactions: Dict[str, Txn] = {}
-        self.lines: Dict[str, List[Txn_line]] = {}
-        self.tenders: Dict[str, List[Tender]] = {}
-        self.changes: Dict[str, int] = {}
-        self.approvals: List[Approval_log] = []
+    # keeping bills in dict rn before adding real db
+    def __init__(self):
+        self.transactions={}  # txn_id -> Txn bill obj
+        self.changes={}  # txn_id -> cash change in paise
 
     def create_sale(
         self,
-        cashier_id: str,
-        lines: List[Txn_line],
-        tenders: List[Tender],
-        txn_id: Optional[str] = None,
-        business_date: Optional[date] = None,
-        offline: bool = False,
-        manager_id: Optional[str] = None,
-        manager_pin: Optional[str] = None,
-        reason_code: Optional[str] = None,
-        manager_pins: Optional[Dict[str, str]] = None,
-    ) -> dict[str, Any]:
-        resolved_id = txn_id or str(uuid.uuid4())
+        cashier_id,
+        lines,
+        tenders,
+        txn_id=None,
+        business_date=None,
+        offline=False,
+        manager_id=None,
+        manager_pin=None,
+        reason_code=None,
+    ):
+        bill_id=txn_id or str(uuid.uuid4())  # use passed txn_id or make random uuid
 
-        # idempotency check: if same bill sent twice, return old one
-        if resolved_id in self.transactions:
+        # if till retried same txn_id jsut give back old bill (no duplicate)
+        if bill_id in self.transactions:
             return {
-                "txn": self.transactions[resolved_id],
-                "change": self.changes.get(resolved_id, 0),
+                "txn": self.transactions[bill_id],
+                "change": self.changes.get(bill_id, 0),
                 "approval_log": None,
                 "created": False,
             }
 
-        if not lines:
-            raise ValueError("sale needs atleast 1 item")
-        if not tenders:
-            raise ValueError("sale needs atleast 1 tender")
-
-        # step 1: calc totals + check discount limits (F-01, F-02)
-        totals = calc_totals(lines)
-        approval_log = allow_discount(
-            resolved_id,
-            bool(totals["needs_manager_approval"]),
-            manager_id,
-            manager_pin,
-            reason_code,
-            manager_pins,
+        totals=calc_totals(lines)  # get subtotal, disc, gst, grand total (also checks empty lines)
+        approval=allow_discount(  # ask manager pin if disc >10%/15%
+            bill_id, totals["needs_approval"],
+            manager_id, manager_pin, reason_code,
         )
+        pay_info=validate_tender(totals["grand_total"], tenders)  # check paid enough & calc change
 
-        # step 2: check payments cover bill (F-05)
-        tender_res = validate_tender(int(totals["grand_total"]), tenders)
-
-        # step 3: save completed transaction
-        txn = Txn(
-            txn_id=resolved_id,
+        # build completed bill obj
+        txn=Txn(
+            txn_id=bill_id,
             store_id=Config.STORE_ID,
             till_id=Config.TILL_ID,
             cashier_id=cashier_id,
             business_date=business_date or date.today(),
             status="completed",
-            subtotal=int(totals["subtotal"]),
-            discount_total=int(totals["discount_total"]),
-            tax_total=int(totals["tax_total"]),
-            grand_total=int(totals["grand_total"]),
+            subtotal=totals["subtotal"],
+            discount_total=totals["discount_total"],
+            tax_total=totals["tax_total"],
+            grand_total=totals["grand_total"],
             offline=offline,
         )
 
-        self.transactions[resolved_id] = txn
-        self.lines[resolved_id] = lines
-        self.tenders[resolved_id] = tenders
-        self.changes[resolved_id] = tender_res["change"]
-        if approval_log is not None:
-            self.approvals.append(approval_log)
+        # save bill and cash change
+        self.transactions[bill_id]=txn
+        self.changes[bill_id]=pay_info["change"]
 
-        return {
-            "txn": txn,
-            "change": tender_res["change"],
-            "approval_log": approval_log,
-            "created": True,
-        }
+        return {"txn": txn, "change": pay_info["change"], "approval_log": approval, "created": True}

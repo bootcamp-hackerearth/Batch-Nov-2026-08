@@ -1,36 +1,36 @@
-# custom errors for our pos app so we know exactly what broke
+#custom pos errors so we know exact reason when smthing fails
 
 
 class PosError(Exception):
-    # base error for everything in pos
+    #parent error so we can catch all pos errors together
     pass
 
 
-class TenderShortError(PosError, ValueError):
-    # customer didnt pay enough money (R-08)
+class TenderShortError(PosError):
+    #customer didnt pay full amt
     pass
 
 
-class OfflineLimitError(PosError, PermissionError):
-    # till stayed offline past 5000 txns or 4 hrs (R-05)
+class OfflineLimitError(PosError):
+    #offline too long or too many bills queued
     pass
 
 
-class ApprovalRequiredError(PosError, PermissionError):
-    # need manager pin for discount or return > 1000 or void
+class ApprovalRequiredError(PosError):
+    #need manager pin for this
     pass
 
 
-class PciViolationError(PosError, ValueError):
-    # someone tried passing a real 16 digit card num instead of token (R-07)
+class PciViolationError(PosError):
+    #cant take real 16 digit card num, only token
     pass
 
 
-class ReturnRuleError(PosError, ValueError):
-    # return qty too big, expired 30 days, or voided bill (R-03)
+class ReturnRuleError(PosError):
+    #return qty wrong, >30 days, or voided bill
     pass
 
 
-class SyncError(PosError, RuntimeError):
-    # network down or server rejected offline batch upload (F-07)
+class SyncError(PosError):
+    #net down or server rejected the batch
     pass

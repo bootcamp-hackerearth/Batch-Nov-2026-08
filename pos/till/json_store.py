@@ -1,20 +1,19 @@
 import json
 from pathlib import Path
-from typing import Any
 
 
-def save_json(file_path: str, data: Any) -> None:
-    # context manager closes file automatically even if error happens
-    path = Path(file_path)
-    path.parent.mkdir(parents=True, exist_ok=True)
+def save_json(file_path, data):
+
+    path=Path(file_path)
+    path.parent.mkdir(parents=True, exist_ok=True)  # make folder if not there
     with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, default=str)
+        json.dump(data, f, indent=2, default=str)  # default=str converts dates to text so json doesnt break
 
 
-def load_json(file_path: str, default: Any = None) -> Any:
-    # read json safely using with block
-    path = Path(file_path)
+def load_json(file_path):
+    # if file doesnt exist yet jsut return empty list
+    path=Path(file_path)
     if not path.exists():
-        return [] if default is None else default
+        return []
     with open(path, "r", encoding="utf-8") as f:
-        return json.load(f)
+        return list(json.load(f))  # read json text back as list
