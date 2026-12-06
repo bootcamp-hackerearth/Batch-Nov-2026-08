@@ -17,7 +17,7 @@ def reconcile_end_of_day(
 
     # Initialize totals for each till and business date.
     for transaction in transaction_map.values():
-        key = (transaction.till_id, transaction.business_date)
+        key = (transaction.till_id, transaction.business_date) #tuple usage
 
         if key not in summaries:
             summaries[key] = {

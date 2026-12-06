@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
 
+
 @dataclass
 class Transaction:
     """Represents the header of a POS transaction."""
@@ -33,6 +34,7 @@ class TransactionLine:
     line_discount_pct: Decimal
     tax_rate: Decimal
     line_total: int
+    discount_reason: str | None = None
 
 
 @dataclass
@@ -68,11 +70,12 @@ class ReturnLine:
     qty_returned: int
     refund_amount: int
     created_at: datetime
-    
+
 
 @dataclass
 class NoReceiptReturn:
     """Represents a return without a receipt."""
+
     return_id: str
     customer_mobile: str
     sku_id: str

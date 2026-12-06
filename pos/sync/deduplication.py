@@ -62,7 +62,7 @@ def deduplicate_sync_batch(
             or totals["tax_total"] != transaction.tax_total
             or totals["grand_total"] != transaction.grand_total
         ):
-            rejected.append({
+            rejected.append({                           #dictionary with txn_id and reason
                 "txn_id": txn_id,
                 "reason": "Transaction totals do not match calculated totals."
             })

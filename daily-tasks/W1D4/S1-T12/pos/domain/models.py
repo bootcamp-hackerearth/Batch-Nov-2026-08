@@ -24,6 +24,7 @@ class TransactionLine:
     line_discount_pct: Decimal = Decimal("0.00")
     tax_rate: int = 18
     line_total: Decimal = field(init=False)
+    discount_reason: str | None = None
 
     def __post_init__(self) -> None:
         if self.line_no < 1:

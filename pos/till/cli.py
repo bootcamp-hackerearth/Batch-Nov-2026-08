@@ -16,15 +16,20 @@ from pos.domain.returns import (
 from pos.domain.voids import void_transaction
 from pos.till.product_loader import load_products
 from pos.sync.offline_queue import (
+    DEFAULT_DB_PATH,
     create_offline_queue,
+    store_completed_transaction,
     store_offline_transaction,
+    get_completed_transaction,
     get_pending_transactions,
+    get_total_returned_quantity,
+    store_receipt_return,
     get_customer_no_receipt_returns,
     store_no_receipt_return,
-    DEFAULT_DB_PATH,
 )
 from pos.sync.sync_service import synchronize_pending_transactions
 from pos.reports.reconciliation import reconcile_end_of_day
+from pos.promotions.promotion_engine import apply_automatic_promotions
 
 
 # Demonstration credentials only. Replace with secure manager authentication
@@ -143,32 +148,99 @@ def collect_sale_lines(txn_id):
 
 
 def collect_line_discounts(lines):
-    """Collect an optional discount percentage for each sale line."""
-    for line in lines:
-        while True:
-            try:
-                discount = Decimal(
-                    input(
-                        f"Enter line discount percentage for {line.sku_id} "
-                        "(0-100, press Enter for 0): "
-                    ).strip()
-                    or "0"
-                )
+    """Allow cashier to apply manual discounts only when needed."""
 
-                if not discount.is_finite() or discount < 0 or discount > 100:
-                    print("Discount must be a valid number from 0 to 100.")
-                    continue
+    choice = input(
+        "\nDo you want to apply a manual discount? (y/n): "
+    ).strip().lower()
 
-                line.line_discount_pct = discount
-                break
-            except (InvalidOperation, ValueError):
-                print("Please enter a valid discount percentage.")
+    if choice != "y":
+        print("No additional manual discount applied.")
+        return lines
+
+    sku_map = {line.sku_id: line for line in lines}
+
+    while True:
+        sku_id = input(
+            "Enter SKU for manual discount (DONE to finish): "
+        ).strip().upper()
+
+        if sku_id == "DONE":
+            break
+
+        if sku_id not in sku_map:
+            print("Invalid SKU. Please enter a product in this sale.")
+            continue
+
+        line = sku_map[sku_id]
+
+        try:
+            discount = Decimal(
+                input("Enter manual discount percentage: ").strip()
+            )
+
+            if (
+                not discount.is_finite()
+                or discount < 0
+                or discount > 100 - line.line_discount_pct
+            ):
+                print("Invalid discount percentage.")
+                continue
+
+            if discount == 0:
+                continue
+
+            reason = collect_discount_reason()
+
+            line.line_discount_pct += discount
+
+            if line.discount_reason:
+                line.discount_reason += f" + {reason}"
+            else:
+                line.discount_reason = reason
+
+            print(f"Manual discount applied to {sku_id}.")
+
+        except (InvalidOperation, ValueError):
+            print("Please enter a valid discount percentage.")
 
     return lines
 
+def collect_discount_reason():
+    """Collect the reason for applying a discount."""
 
+    reasons = {
+        "1": "promotional_offer",
+        "2": "damaged_packaging",
+        "3": "near_expiry",
+        "4": "customer_loyalty",
+        "5": "other",
+    }
+
+    print("\n========== DISCOUNT REASON ==========")
+    print("1. Promotional Offer")
+    print("2. Damaged Packaging")
+    print("3. Near Expiry Product")
+    print("4. Customer Loyalty")
+    print("5. Other")
+
+    while True:
+        choice = input("Select discount reason: ").strip()
+
+        if choice in reasons:
+            if choice == "5":
+                explanation = input("Enter reason: ").strip()
+                if not explanation:
+                    print("Please enter an explanation.")
+                    continue
+                return f"other: {explanation}"
+
+            return reasons[choice]
+
+        print("Invalid choice. Please select 1-5.")
 def calculate_sale_bill(lines):
     """Calculate and display transaction totals."""
+
     totals = calculate_transaction_totals(lines)
 
     print("\n========== SALE BILL ==========")
@@ -176,6 +248,8 @@ def calculate_sale_bill(lines):
     for line, result in zip(lines, totals["line_results"]):
         print(
             f"{line.sku_id} | Qty: {line.qty} | "
+            f"Discount: {line.line_discount_pct}% | "
+            f"Reason: {line.discount_reason or 'None'} | "
             f"Amount: {money(result['line_total'])}"
         )
 
@@ -250,7 +324,7 @@ def collect_tenders(txn_id, grand_total):
 
 
 def create_sale(state):
-    """Complete a sale and save it in the appropriate location."""
+    """Complete a sale and save it permanently and, if offline, to the queue."""
     print("\n========== NEW SALE ==========")
 
     txn_id = str(uuid4())
@@ -260,7 +334,22 @@ def create_sale(state):
         print("No products added. Sale cancelled.")
         return
 
+    lines = apply_automatic_promotions(lines)
+
+    print("\n========== AUTOMATIC PROMOTIONS ==========")
+    for line in lines:
+        if line.line_discount_pct > 0:
+            print(
+                f"{line.sku_id}: "
+                f"{line.line_discount_pct}% automatic discount applied "
+                f"({line.discount_reason})"
+            )
+        else:
+            print(f"{line.sku_id}: No automatic promotion applied.")
+
+    print("\n========== MANUAL DISCOUNT ==========")
     lines = collect_line_discounts(lines)
+
     totals = calculate_sale_bill(lines)
 
     if totals["manager_approval_required"]:
@@ -294,21 +383,49 @@ def create_sale(state):
         change_given=payment["change"],
     )
 
-    offline = input(
-        "Is the central service unavailable? (y/n): "
-    ).strip().lower() == "y"
+    offline = (
+        input("Is the central service unavailable? (y/n): ")
+        .strip()
+        .lower()
+        == "y"
+    )
 
     if offline:
         transaction.offline = True
-        create_offline_queue()
-        store_offline_transaction(transaction, lines, tenders)
-        print("Transaction saved to the local SQLite offline queue.")
-    else:
-        print(
-            "Central service is simulated in this Sprint 1 CLI. "
-            "Transaction is retained in this session."
+
+    try:
+        # Save every completed sale to permanent transaction history.
+        store_completed_transaction(
+            transaction,
+            lines,
+            tenders,
+            db_path=DEFAULT_DB_PATH,
         )
 
+        # Save offline sales additionally to the synchronization queue.
+        if offline:
+            store_offline_transaction(
+                transaction,
+                lines,
+                tenders,
+                db_path=DEFAULT_DB_PATH,
+            )
+            print(
+                "Transaction saved to permanent history "
+                "and offline queue."
+            )
+        else:
+            print("Transaction saved to permanent local history.")
+            print(
+                "Central service integration is not yet available. "
+                "No central synchronization was performed."
+            )
+
+    except (ValueError, OSError, sqlite3.Error) as error:
+        print(f"Unable to save transaction: {error}")
+        return
+
+    # Retain the transaction in current CLI session state.
     state["transactions"][txn_id] = transaction
     state["lines"][txn_id] = lines
     state["tenders"].extend(tenders)
@@ -321,9 +438,9 @@ def create_sale(state):
     print(f"Grand total: {money(transaction.grand_total)}")
     print(f"Change: {money(payment['change'])}")
 
-
 def process_return(state):
     """Process receipt-based or no-receipt returns."""
+
     print("\n========== PROCESS RETURN ==========")
     print("1. Return with receipt")
     print("2. Return without receipt")
@@ -334,21 +451,55 @@ def process_return(state):
 
     if choice == "1":
         txn_id = input("Enter original transaction ID: ").strip()
-        transaction = state["transactions"].get(txn_id)
-        lines = state["lines"].get(txn_id, [])
 
         try:
+            # First retrieve the original sale from permanent storage.
+            record = get_completed_transaction(
+                txn_id,
+                db_path=DEFAULT_DB_PATH,
+            )
+
+            if record is not None:
+                transaction = record["transaction"]
+                lines = record["lines"]
+                persistent_transaction = True
+            else:
+                # Fallback for older transactions in the current session.
+                transaction = state["transactions"].get(txn_id)
+                lines = state["lines"].get(txn_id, [])
+                persistent_transaction = False
+
             validate_return_receipt(transaction, txn_id, lines)
 
             if transaction.status != "completed":
-                raise ValueError("Returns are not allowed for this transaction.")
+                raise ValueError(
+                    "Returns are not allowed for this transaction."
+                )
 
-            validate_return_window(transaction.business_date, today)
+            validate_return_window(
+                transaction.business_date,
+                today,
+            )
+
+            print("\nAvailable receipt lines:")
 
             for line in lines:
-                remaining = state["sold_quantities"].get(
-                    (txn_id, line.line_no), 0
-                )
+                if persistent_transaction:
+                    already_returned = get_total_returned_quantity(
+                        txn_id,
+                        line.line_no,
+                        db_path=DEFAULT_DB_PATH,
+                    )
+                else:
+                    already_returned = sum(
+                        item.qty_returned
+                        for item in state["receipt_returns"]
+                        if item.original_txn_id == txn_id
+                        and item.line_no == line.line_no
+                    )
+
+                remaining = line.qty - already_returned
+
                 if remaining > 0:
                     print(
                         f"Line {line.line_no}: {line.sku_id} "
@@ -356,19 +507,42 @@ def process_return(state):
                     )
 
             line_no = get_integer("Enter receipt line number: ")
+
             original = next(
-                (line for line in lines if line.line_no == line_no),
+                (
+                    line
+                    for line in lines
+                    if line.line_no == line_no
+                ),
                 None,
             )
 
             if original is None:
                 raise ValueError("Invalid receipt line number.")
 
-            remaining = state["sold_quantities"].get((txn_id, line_no), 0)
+            if persistent_transaction:
+                already_returned = get_total_returned_quantity(
+                    txn_id,
+                    line_no,
+                    db_path=DEFAULT_DB_PATH,
+                )
+            else:
+                already_returned = sum(
+                    item.qty_returned
+                    for item in state["receipt_returns"]
+                    if item.original_txn_id == txn_id
+                    and item.line_no == line_no
+                )
+
+            remaining = original.qty - already_returned
+
             if remaining <= 0:
-                raise ValueError("No quantity remains for return.")
+                raise ValueError(
+                    "No quantity remains for return."
+                )
 
             qty = get_integer("Enter return quantity: ")
+
             if qty > remaining:
                 raise ValueError(
                     "Return quantity exceeds remaining sold quantity."
@@ -386,29 +560,42 @@ def process_return(state):
                 qty_returned=qty,
             )
 
-            state["receipt_returns"].append(return_line)
-            state["sold_quantities"][(txn_id, line_no)] -= qty
-            print(
-                f"Return processed. Refund: {money(return_line.refund_amount)}"
+            # Persist the return in SQLite.
+            store_receipt_return(
+                return_line,
+                db_path=DEFAULT_DB_PATH,
             )
 
-        except (ValueError, StopIteration) as error:
+            # Also retain it in current session for EOD reconciliation.
+            state["receipt_returns"].append(return_line)
+
+            # Update the session quantity if it exists.
+            state["sold_quantities"][(txn_id, line_no)] = remaining - qty
+
+            print(
+                f"Return processed successfully. "
+                f"Refund: {money(return_line.refund_amount)}"
+            )
+
+        except (ValueError, StopIteration, sqlite3.Error, OSError) as error:
             print(f"Return failed: {error}")
 
     elif choice == "2":
         try:
             mobile = input("Customer mobile number: ").strip()
             sku_id = input("Enter product SKU: ").strip().upper()
+
             products = load_products()
 
             if sku_id not in products:
                 raise ValueError("Unknown product SKU.")
 
             qty = get_integer("Enter return quantity: ")
-            refund = int(Decimal(products[sku_id]["price"]) * qty)
 
-            # Create the return first to validate the mobile number,
-            # SKU, quantity, and refund amount.
+            refund = int(
+                Decimal(products[sku_id]["price"]) * qty
+            )
+
             return_item = create_no_receipt_return(
                 return_id=return_id,
                 customer_mobile=mobile,
@@ -419,8 +606,7 @@ def process_return(state):
                 business_date=today,
             )
 
-            # Retrieve previous returns from SQLite, including records
-            # created during earlier CLI sessions.
+            # Read previous returns from persistent SQLite storage.
             previous_returns = get_customer_no_receipt_returns(
                 customer_mobile=mobile,
                 business_date=today,
@@ -430,10 +616,16 @@ def process_return(state):
             manager_approved = False
 
             if refund > 100000:
-                print("Manager approval required for refund above ₹1,000.")
+                print(
+                    "Manager approval required for refund above ₹1,000."
+                )
                 manager_approved = get_manager_approval() is not None
 
-            # Validate the daily ₹2,000 limit using persistent history.
+                if not manager_approved:
+                    raise ValueError(
+                        "Manager approval is required for this return."
+                    )
+
             validate_no_receipt_return_limits(
                 mobile,
                 refund,
@@ -448,19 +640,18 @@ def process_return(state):
                 db_path=DEFAULT_DB_PATH,
             )
 
-            # Keep the current session list for EOD reconciliation.
             state["no_receipt_returns"].append(return_item)
 
             print(
-                f"No-receipt return processed. Refund: {money(refund)}"
+                "No-receipt return processed successfully. "
+                f"Refund: {money(refund)}"
             )
 
-        except (ValueError, sqlite3.Error) as error:
+        except (ValueError, sqlite3.Error, OSError) as error:
             print(f"Return failed: {error}")
 
     else:
         print("Invalid return option.")
-
 
 def void_sale(state):
     """Void a completed transaction using manager approval."""
@@ -506,13 +697,38 @@ def void_sale(state):
 
 
 def display_transaction_details(state):
-    """Display a transaction and its payment details."""
-    txn_id = input("Enter transaction ID: ").strip()
-    transaction = state["transactions"].get(txn_id)
+    """Display transaction details from permanent SQLite storage."""
 
-    if transaction is None:
-        print("Transaction not found in this CLI session.")
+    txn_id = input("Enter transaction ID: ").strip()
+
+    try:
+        record = get_completed_transaction(
+            txn_id,
+            db_path=DEFAULT_DB_PATH,
+        )
+    except (ValueError, sqlite3.Error, OSError) as error:
+        print(f"Unable to retrieve transaction: {error}")
         return
+
+    if record is not None:
+        transaction = record["transaction"]
+        lines = record["lines"]
+        tenders = record["tenders"]
+
+    else:
+        # Fallback for transactions stored only in the current session.
+        transaction = state["transactions"].get(txn_id)
+
+        if transaction is None:
+            print("Transaction not found.")
+            return
+
+        lines = state["lines"].get(txn_id, [])
+        tenders = [
+            tender
+            for tender in state["tenders"]
+            if tender.txn_id == txn_id
+        ]
 
     print("\n========== TRANSACTION DETAILS ==========")
     print(f"Transaction ID: {transaction.txn_id}")
@@ -522,23 +738,28 @@ def display_transaction_details(state):
     print(f"Discount: {money(transaction.discount_total)}")
     print(f"Tax: {money(transaction.tax_total)}")
     print(f"Grand total: {money(transaction.grand_total)}")
+    print(f"Change: {money(transaction.change_given)}")
     print(f"Offline: {transaction.offline}")
 
     print("\nItems:")
-    for line in state["lines"].get(txn_id, []):
+
+    for line in lines:
         print(
-            f"{line.sku_id} | Quantity: {line.qty} | "
-            f"Unit price: {money(line.unit_price)}"
+            f"{line.sku_id} | "
+            f"Quantity: {line.qty} | "
+            f"Unit price: {money(line.unit_price)} | "
+            f"Discount: {line.line_discount_pct}% | "
+            f"Reason: {line.discount_reason or 'No discount'}"
         )
 
     print("\nPayments:")
-    for tender in state["tenders"]:
-        if tender.txn_id == txn_id:
-            print(
-                f"{tender.method} | {money(tender.amount)} | "
-                f"Reference: {tender.reference or '-'}"
-            )
 
+    for tender in tenders:
+        print(
+            f"{tender.method} | "
+            f"{money(tender.amount)} | "
+            f"Reference: {tender.reference or '-'}"
+        )
 
 def display_offline_queue():
     """Display pending offline transaction information."""
