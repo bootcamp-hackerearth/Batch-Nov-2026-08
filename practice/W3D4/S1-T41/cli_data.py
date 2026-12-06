@@ -1,4 +1,3 @@
-
 import json
 from pathlib import Path
 from typing import Any
@@ -43,21 +42,28 @@ def read_data() -> None:
     print("Balance:", saved_data["balance"])
 
 
-try:
-    user_data: dict[str, Any] = get_user_data()
+def main() -> None:
+    try:
+        user_data: dict[str, Any] = get_user_data()
 
-    save_data(user_data)
+        save_data(user_data)
 
-    read_data()
+        read_data()
 
-except ValueError:
-    print("Invalid input. Please enter valid numbers.")
+    # JSONDecodeError is a subclass of ValueError, so it must be caught
+    # first or this handler is unreachable.
+    except json.JSONDecodeError as e:
+        print("JSON error:", e)
 
-except OSError as e:
-    print("File error:", e)
+    except ValueError:
+        print("Invalid input. Please enter valid numbers.")
 
-except json.JSONDecodeError as e:
-    print("JSON error:", e)
+    except OSError as e:
+        print("File error:", e)
 
-finally:
-    print("Program execution completed.")
+    finally:
+        print("Program execution completed.")
+
+
+if __name__ == "__main__":
+    main()
