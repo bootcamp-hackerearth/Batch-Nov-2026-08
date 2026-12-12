@@ -13,6 +13,7 @@ from pos.domain.returns import (
     create_no_receipt_return,
     validate_no_receipt_return_limits,
 )
+from pos.sync.offline_queue import update_stored_transaction
 from pos.domain.voids import void_transaction
 from pos.till.product_loader import load_products
 from pos.sync.offline_queue import (
@@ -26,6 +27,7 @@ from pos.sync.offline_queue import (
     store_receipt_return,
     get_customer_no_receipt_returns,
     store_no_receipt_return,
+    is_offline_session_expired,
 )
 from pos.sync.sync_service import synchronize_pending_transactions
 from pos.reports.reconciliation import reconcile_end_of_day
@@ -263,13 +265,17 @@ def calculate_sale_bill(lines):
     return totals
 
 
-def collect_tenders(txn_id, grand_total):
+
+def collect_tenders(txn_id, grand_total, cash_only=False):
     """Collect one or more payment methods."""
     tenders = []
     sequence = 1
 
     print("\n========== PAYMENT ==========")
     print(f"Amount payable: {money(grand_total)}")
+
+    if cash_only:
+        print("OFFLINE TIME LIMIT EXCEEDED: Cash payments only.")
 
     while True:
         method = input(
@@ -280,20 +286,32 @@ def collect_tenders(txn_id, grand_total):
             print("Invalid payment method.")
             continue
 
+        # Restrict payment methods after the offline time limit.
+        if cash_only and method != "cash":
+            print(
+                "Payment rejected. Only cash is allowed "
+                "after the offline time limit."
+            )
+            continue
+
         amount_rupees = input("Enter payment amount in rupees: ").strip()
 
         try:
             amount_decimal = Decimal(amount_rupees)
+
             if not amount_decimal.is_finite() or amount_decimal <= 0:
                 raise ValueError
+
             amount = int(
                 (amount_decimal * 100).quantize(Decimal("1"))
             )
+
         except (InvalidOperation, ValueError):
             print("Invalid payment amount.")
             continue
 
         reference = None
+
         if method != "cash":
             reference = input(
                 "Enter payment reference/token: "
@@ -308,19 +326,24 @@ def collect_tenders(txn_id, grand_total):
                 reference=reference,
             )
         )
+
         sequence += 1
 
         try:
             result = validate_tenders(grand_total, tenders)
             return tenders, result
+
         except ValueError as error:
             print(f"Payment not complete: {error}")
+
             another = input(
                 "Add another payment? (y/n): "
             ).strip().lower()
 
             if another != "y":
                 return None, None
+
+
 
 
 def create_sale(state):
@@ -362,7 +385,31 @@ def create_sale(state):
 
         print(f"Discount approved by {manager_id} (demo verification).")
 
-    tenders, payment = collect_tenders(txn_id, totals["grand_total"])
+    # Check whether the central service is unavailable.
+    offline = (
+        input("Is the central service unavailable? (y/n): ")
+        .strip()
+        .lower()
+        == "y"
+    )
+
+    # Check whether the offline session exceeded four hours.
+    cash_only = (
+        offline
+        and is_offline_session_expired(DEFAULT_DB_PATH)
+    )
+
+    if cash_only:
+        print(
+            "Offline session time limit exceeded. "
+            "Only cash payments are allowed."
+        )
+
+    tenders, payment = collect_tenders(
+        txn_id,
+        totals["grand_total"],
+        cash_only=cash_only,
+    )
 
     if tenders is None:
         print("Sale cancelled because payment was not completed.")
@@ -379,19 +426,9 @@ def create_sale(state):
         discount_total=totals["discount_total"],
         tax_total=totals["tax_total"],
         grand_total=totals["grand_total"],
-        offline=False,
+        offline=offline,
         change_given=payment["change"],
     )
-
-    offline = (
-        input("Is the central service unavailable? (y/n): ")
-        .strip()
-        .lower()
-        == "y"
-    )
-
-    if offline:
-        transaction.offline = True
 
     try:
         # Save every completed sale to permanent transaction history.
@@ -437,6 +474,7 @@ def create_sale(state):
     print(f"Transaction ID: {txn_id}")
     print(f"Grand total: {money(transaction.grand_total)}")
     print(f"Change: {money(payment['change'])}")
+
 
 def process_return(state):
     """Process receipt-based or no-receipt returns."""
@@ -653,6 +691,7 @@ def process_return(state):
     else:
         print("Invalid return option.")
 
+
 def void_sale(state):
     """Void a completed transaction using manager approval."""
     print("\n========== VOID TRANSACTION ==========")
@@ -677,6 +716,8 @@ def void_sale(state):
     manager_pin = input("Manager PIN: ").strip()
     reason = input("Reason for void: ").strip()
 
+    previous_status = transaction.status
+
     try:
         approval = void_transaction(
             transaction=transaction,
@@ -689,46 +730,57 @@ def void_sale(state):
                 user == DEMO_MANAGER_ID and pin == DEMO_MANAGER_PIN
             ),
         )
+
+        # Save the updated voided status in SQLite.
+        update_stored_transaction(
+            transaction,
+            db_path=DEFAULT_DB_PATH,
+        )
+
         state["approval_logs"].append(approval)
+
         print(f"Transaction {txn_id} successfully voided.")
 
-    except ValueError as error:
+    except (ValueError, sqlite3.Error, OSError) as error:
+        # Restore the original status if database saving fails.
+        transaction.status = previous_status
         print(f"Void failed: {error}")
 
 
 def display_transaction_details(state):
-    """Display transaction details from permanent SQLite storage."""
+    """Display transaction details from session or SQLite storage."""
 
     txn_id = input("Enter transaction ID: ").strip()
 
-    try:
-        record = get_completed_transaction(
-            txn_id,
-            db_path=DEFAULT_DB_PATH,
-        )
-    except (ValueError, sqlite3.Error, OSError) as error:
-        print(f"Unable to retrieve transaction: {error}")
-        return
+    # First check the current session.
+    transaction = state["transactions"].get(txn_id)
 
-    if record is not None:
-        transaction = record["transaction"]
-        lines = record["lines"]
-        tenders = record["tenders"]
-
-    else:
-        # Fallback for transactions stored only in the current session.
-        transaction = state["transactions"].get(txn_id)
-
-        if transaction is None:
-            print("Transaction not found.")
-            return
-
+    if transaction is not None:
         lines = state["lines"].get(txn_id, [])
         tenders = [
             tender
             for tender in state["tenders"]
             if tender.txn_id == txn_id
         ]
+
+    else:
+        # If not in the current session, retrieve from SQLite.
+        try:
+            record = get_completed_transaction(
+                txn_id,
+                db_path=DEFAULT_DB_PATH,
+            )
+        except (ValueError, sqlite3.Error, OSError) as error:
+            print(f"Unable to retrieve transaction: {error}")
+            return
+
+        if record is None:
+            print("Transaction not found.")
+            return
+
+        transaction = record["transaction"]
+        lines = record["lines"]
+        tenders = record["tenders"]
 
     print("\n========== TRANSACTION DETAILS ==========")
     print(f"Transaction ID: {transaction.txn_id}")
@@ -760,7 +812,6 @@ def display_transaction_details(state):
             f"{money(tender.amount)} | "
             f"Reference: {tender.reference or '-'}"
         )
-
 def display_offline_queue():
     """Display pending offline transaction information."""
     try:

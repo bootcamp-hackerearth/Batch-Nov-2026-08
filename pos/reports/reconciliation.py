@@ -10,7 +10,11 @@ def reconcile_end_of_day(
     transaction_map = {
         transaction.txn_id: transaction
         for transaction in transactions
-        if transaction.status == "completed"
+        if transaction.status in (
+    "completed",
+    "partially_returned",
+    "returned",
+     )
     }
 
     summaries = {}
@@ -28,7 +32,11 @@ def reconcile_end_of_day(
             }
 
         summaries[key]["sales_total"] += transaction.grand_total
-        summaries[key]["change_given"] += transaction.change_given
+        summaries[key]["change_given"] += getattr(
+    transaction,
+    "change_given",
+    0
+   )
 
     # Add tender amounts.
     for tender in tenders:

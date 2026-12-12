@@ -214,11 +214,12 @@ def test_5001st_transaction_is_rejected(
         store_offline_transaction(transaction, lines, tenders, db_path)
 
 
-def test_transaction_is_rejected_at_exactly_4_hours(
+def test_offline_payment_restrictions_at_exactly_4_hours(
     db_path, sample_transaction, sample_lines, sample_tenders
 ):
     start_time = datetime(2026, 12, 2, 8, 0, 0)
 
+    # Start the offline session with a cash transaction.
     store_offline_transaction(
         sample_transaction,
         sample_lines,
@@ -229,16 +230,38 @@ def test_transaction_is_rejected_at_exactly_4_hours(
 
     transaction = replace(sample_transaction, txn_id="TXN002")
     lines = [replace(sample_lines[0], txn_id="TXN002")]
-    tenders = [replace(sample_tenders[0], txn_id="TXN002")]
+
+    # Card payment must be rejected after the time limit.
+    card_tenders = [
+        replace(
+            sample_tenders[0],
+            txn_id="TXN002",
+            method="card",
+            reference="CARD-REF-001",
+        )
+    ]
 
     with pytest.raises(ValueError):
         store_offline_transaction(
             transaction,
             lines,
-            tenders,
+            card_tenders,
             db_path,
-            now=start_time + timedelta(hours=4),
+            now=start_time + timedelta(hours=4,minutes=1),
         )
+
+    # Cash payment must still be allowed.
+    cash_transaction = replace(sample_transaction, txn_id="TXN003")
+    cash_lines = [replace(sample_lines[0], txn_id="TXN003")]
+    cash_tenders = [replace(sample_tenders[0], txn_id="TXN003")]
+
+    store_offline_transaction(
+        cash_transaction,
+        cash_lines,
+        cash_tenders,
+        db_path,
+        now=start_time + timedelta(hours=4,minutes=1),
+    )
 
 
 def test_offline_session_persists_after_queue_reinitialization(

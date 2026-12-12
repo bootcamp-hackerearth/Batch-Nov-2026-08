@@ -291,6 +291,39 @@ def store_completed_transaction(
         )
 
 
+def update_stored_transaction(
+    transaction: Transaction,
+    db_path=DEFAULT_DB_PATH,
+):
+    """
+    Update an existing transaction in permanent SQLite storage.
+
+    Used when a completed transaction is voided.
+    """
+    create_offline_queue(db_path)
+
+    transaction_data = _transaction_to_dict(transaction)
+
+    with sqlite3.connect(db_path) as connection:
+        cursor = connection.execute(
+            """
+            UPDATE pos_transactions
+            SET transaction_data = ?
+            WHERE txn_id = ?
+            """,
+            (
+                json.dumps(transaction_data),
+                transaction.txn_id,
+            ),
+        )
+
+        if cursor.rowcount == 0:
+            raise ValueError(
+                "Transaction not found in permanent storage."
+            )
+
+
+
 def get_completed_transaction(
     txn_id: str,
     db_path=DEFAULT_DB_PATH,
@@ -489,7 +522,27 @@ def get_offline_session(db_path=DEFAULT_DB_PATH):
         ).fetchone()
 
     return dict(row) if row else None
+def is_offline_session_expired(db_path=DEFAULT_DB_PATH, now=None):
+    """Check whether the active offline session reached its time limit."""
 
+    session = get_offline_session(db_path)
+
+    if not session or not session["active"]:
+        return False
+
+    started_at = datetime.fromisoformat(session["started_at"])
+
+    if started_at.tzinfo is None:
+        started_at = started_at.replace(tzinfo=timezone.utc)
+
+    current_time = now or datetime.now(timezone.utc)
+
+    if current_time.tzinfo is None:
+        current_time = current_time.replace(tzinfo=timezone.utc)
+
+    elapsed = current_time - started_at
+
+    return elapsed >= timedelta(hours=OFFLINE_MAX_HOURS)
 
 # ---------------------------------------------------------
 # OFFLINE TRANSACTION QUEUE
@@ -563,9 +616,13 @@ def store_offline_transaction(
         elapsed = current_time - started_at
 
         if elapsed >= timedelta(hours=OFFLINE_MAX_HOURS):
-            raise ValueError(
-                "Offline time limit exceeded. Reconnect to continue sales."
-            )
+            if any(
+                tender.method.strip().lower() != "cash"
+                for tender in tenders
+            ):
+                raise ValueError(
+                    "After the offline time limit, only cash payments are allowed."
+                )
 
         if transaction_count >= OFFLINE_MAX_TXNS:
             raise ValueError(

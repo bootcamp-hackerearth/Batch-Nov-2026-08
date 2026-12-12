@@ -11,9 +11,6 @@ from pos.domain.discounts import (
 )
 
 
-# --------------------------------
-# Existing cashier discount tests
-# --------------------------------
 
 def test_valid_discount():
     validate_cashier_discount(Decimal("10"))
