@@ -21,3 +21,8 @@ class Config:
     NO_RECEIPT_DAILY_LIMIT_INR=int(os.getenv("NO_RECEIPT_DAILY_LIMIT_INR", "2000"))
     # manager id -> pin dict
     MANAGER_PINS={"M01": os.getenv("MANAGER_PIN", "1234")}
+
+    DATABASE_URL=os.getenv("DATABASE_URL","mysql+pymysql://root@localhost:3306/pos_db")
+
+
+
