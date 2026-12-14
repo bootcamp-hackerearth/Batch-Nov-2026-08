@@ -44,8 +44,7 @@ class SalesStore:
         )
         pay_info=validate_tender(totals["grand_total"], tenders)  # check paid enough & calc change
 
-        # build completed bill obj
-        txn=Txn(
+        txn=Txn(    #txn object of purchase total
             txn_id=bill_id,
             store_id=Config.STORE_ID,
             till_id=Config.TILL_ID,

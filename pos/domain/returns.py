@@ -28,6 +28,7 @@ def return_with_receipt(
     counts=dict(old_returns)  # copy old counts so original dict stays safe
 
     for item in items:
+        #get the lineno and qty from returning items dictionary
         line_no, qty=item["line_no"], item["qty"]
         if qty<1:
             raise ReturnRuleError("return qty must be positive")

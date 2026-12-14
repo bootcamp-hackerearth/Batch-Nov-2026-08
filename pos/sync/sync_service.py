@@ -14,7 +14,7 @@ def post_batch(batch, url, timeout=5.0, tries=3):# sends batch over http, tries 
         try:
             resp=requests.post(url, json={"transactions": batch}, timeout=timeout)
             resp.raise_for_status()  # fail if server sends 4xx/5xx error
-            return dict(resp.json())
+            return dict(resp.json())    
         except requests.RequestException as err:
             if attempt==tries-1:
                 raise SyncError(f"sync failed after {tries} tries: {err}") from err

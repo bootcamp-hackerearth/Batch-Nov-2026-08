@@ -6,6 +6,9 @@ def make_multiplier(factor: int):
         return x*factor
     return multiply
 
+times3 = make_multiplier(3)
+print("Closure times3(7):", times3(7))
+
 
 def log_xall(fn):
     @wraps(fn)
@@ -13,8 +16,7 @@ def log_xall(fn):
         print(f"[LOG] calling {fn.__name__} with args={args}, kwargs={kwargs}")
         return fn(*args,**kwargs)
     return wrapper
-
-
+    
 def timed(fn):
     @wraps(fn)
     def wrapper(*args, **kwargs):
@@ -24,6 +26,16 @@ def timed(fn):
         print(f"[TIMED] {fn.__name__} took {elapsed:.6f}s")
         return result
     return wrapper
+
+@timed
+@log_xall
+def add(a,b):
+    return a+b
+print("Add result:", add(10, 20))
+
+
+
+
 
 def retry(max_attempts: int=3):
     def decorator(fn):
@@ -40,10 +52,7 @@ def retry(max_attempts: int=3):
     return decorator
 
 
-@log_xall
-@timed
-def add(a,b):
-    return a+b
+
 
 attempts_seen=0
 @retry(max_attempts=3)
@@ -56,7 +65,5 @@ def flaky_sync():
 
 
 if __name__ == "__main__":
-    times3 = make_multiplier(3)
-    print("Closure times3(7):", times3(7))
-    print("Add result:", add(10, 20))
+
     print("Flaky sync:", flaky_sync())

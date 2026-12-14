@@ -89,11 +89,11 @@ def main():
                 sale_object=store.create_sale("C01", lines, [tender], bill_id, date.today(), offline, mgr_id, mgr_pin, reason)
                 if offline:
                     queue.enqueue(bill_id, {"txn_id": bill_id, "grand_total": sale_object["txn"].grand_total}, [tender.method])
-                print(sale_object)
+                print(f"sale_object is {sale_object}")
                 bill_lines[bill_id]=lines
-                print(bill_lines)
+                print(f"bill_lines is {bill_lines}")
                 bill_tenders[bill_id]=tender.amount
-                print(bill_tenders)
+                print(f"billtender is {bill_tenders}")
                 print("Bill saved:", bill_id, "| Total: Rs."+to_rupees(sale_object["txn"].grand_total), "| Change: Rs."+to_rupees(sale_object["change"]))
 
             elif choice=="3":

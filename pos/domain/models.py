@@ -76,7 +76,7 @@ class Tender:
     reference: str|None=None  # gateway token or last 4 digits only (no real card num)
 
     def __post_init__(self)-> None:
-        if self.method not in VALID_TENDER_METHODS:
+        if self.method not in VALID_TENDER_METHODS: 
             raise ValueError("unknown tender method")
         if self.amount<=0:
             raise ValueError("tender amount cant be 0 or negative")
