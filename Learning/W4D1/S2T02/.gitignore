@@ -1,0 +1,12 @@
+cat > .gitignore << 'EOF'
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+venv/
+.venv/
+
+# Pytest cache
+.pytest_cache/
+EOF
