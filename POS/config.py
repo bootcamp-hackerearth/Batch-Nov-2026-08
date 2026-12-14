@@ -15,3 +15,11 @@ TOTAL_DISCOUNT_LIMIT_PCT = float(os.getenv("TOTAL_DISCOUNT_LIMIT_PCT", 15))
 
 
 NO_RECEIPT_DAILY_LIMIT_INR = float(os.getenv("NO_RECEIPT_DAILY_LIMIT_INR", 2000))
+
+
+
+# MySQL Database Configuration
+DATABASE_URL = os.getenv(
+    "DATABASE_URL",
+    "mysql+pymysql://root:Amir%404114@localhost:3306/retail_pos_db"
+)
