@@ -1,58 +1,70 @@
 POD NO: 08
 POD MEMBER : ABEL JORLIN
 
-
-
 # RET-CP-02 | POS & In-Store Transaction Management
 
-A Python-based Point of Sale (POS) system designed to manage retail sales, payments, discounts, returns, and offline transactions.
+This is our store POS project for UST Pod 08. It handles billing, discounts, payments, returns, offline bills, and end-of-day cash checks.
 
-## Overview
+## What is Done (Sprint 1)
 
-This project focuses on building a reliable POS solution that supports in-store transactions and maintains business continuity during network interruptions.
+- Bill totals, GST calculation, and discount limit checks (with manager PIN override)
+- Cash, card token, UPI, and gift card payments (blocks full 16-digit card numbers)
+- Returns with receipt (within 30 days) and without receipt (daily mobile limit)
+- Same-day manager void
+- Offline bill queue saved in JSON and sync batch check
+- End-of-day till check
+- Simple menu app in `pos/main.py` and unit tests in `pos/tests/unit/test_1.py`
 
-Developed as part of the UST Pod 08 training project.
+## Sprint 2 (Currently Working On)
 
-## Key Features
+Connecting the project to a Flask API and MySQL database:
 
-- Sales and transaction management
-- Discount calculation and approval
-- Receipt-based and no-receipt returns
-- Multiple payment methods
-- Offline transaction handling
-- Transaction synchronisation
-- End-of-day reconciliation
-- Transaction voiding and audit tracking
+- Creating MySQL tables (`txn`, `txn_line`, `tender`, `approval_log`, `return_line`)
+- Building the `/api/v1` endpoints in `pos/central/`
+- Adding input validation, error handling, and CORS
+- Setting up Flask-Migrate and testing all endpoints
 
-## Technology Stack
+## Stack
 
-- **Language:** Python
-- **Version Control:** Git & GitHub
-- **Database:** SQLite (local storage)
-- **Testing:** Python testing framework
+- Python
+- Flask, SQLAlchemy, PyMySQL, Flask-Migrate
+- MySQL and JSON files
+- pytest and mypy
 
-## Project Structure
+## Project Layout
 
 ```text
-RET-CP-02/
+Batch-Nov-2026-08/
 ├── pos/
-│   ├── till/
-│   ├── central/
 │   ├── domain/
+│   ├── till/
 │   ├── sync/
-│   └── reports/
-├── tests/
-├── docs/
-├── config.py
-├── README.md
-└── .gitignore
+│   ├── reports/
+│   ├── central/
+│   ├── tests/
+│   ├── data/
+│   ├── config.py
+│   └── main.py
+├── DOCS/
+├── requirements.txt
+└── README.md
 ```
 
-## Team
+## How to Run
 
-UST | Pod 08
+```bash
+source env/bin/activate
 
-## Project Status
+# run unit tests
+pytest -v pos
 
-Under development | Sprint 1
+# run type check
+mypy pos --ignore-missing-imports
 
+# run console menu
+python -m pos.main
+```
+
+## Status
+
+Working on Sprint 2 (Week 4)
