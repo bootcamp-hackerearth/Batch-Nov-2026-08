@@ -204,3 +204,4 @@ The full pytest suite was also executed successfully during development.
 - Database credentials and manager PIN are stored in environment variables.
 - Secret values must not be committed to Git.
 - Manager approval is validated by the central API.
+
