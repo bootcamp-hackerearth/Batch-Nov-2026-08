@@ -74,3 +74,52 @@ CREATE TABLE IF NOT EXISTS tender (
     CONSTRAINT chk_tender_no_card_number
         CHECK (reference IS NULL OR reference NOT REGEXP '^([0-9][ -]?){13,16}$')
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+
+CREATE TABLE IF NOT EXISTS approval_log (
+    id           CHAR(36)     NOT NULL,                           -- UUID
+    txn_id       CHAR(36)     NULL,                               -- the sale; empty only for a no-receipt return
+    action       VARCHAR(30)  NOT NULL,                           -- discount_override, return_no_receipt, void
+    manager_id   VARCHAR(50)  NOT NULL,                           -- who approved
+    reason_code  VARCHAR(30)  NULL,
+    created_at   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (id),
+
+    CONSTRAINT fk_approval_log_txn
+        FOREIGN KEY (txn_id) REFERENCES txn (txn_id) ON DELETE RESTRICT,
+
+    CONSTRAINT chk_approval_action
+        CHECK (action IN ('discount_override', 'return_no_receipt', 'void')),
+    -- discounts and voids belong to a sale; only a no-receipt return has none
+    CONSTRAINT chk_approval_txn_needed
+        CHECK (action = 'return_no_receipt' OR txn_id IS NOT NULL),
+    -- F-02: a discount override needs one of the four reason codes
+    CONSTRAINT chk_approval_reason_code
+        CHECK (action <> 'discount_override'
+               OR (reason_code IS NOT NULL
+                   AND reason_code IN ('price_match', 'damaged', 'loyalty_goodwill', 'other'))),
+
+    -- the manager's override report looks up one kind of action over a period
+    INDEX idx_approval_action_date (action, created_at)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+
+
+CREATE TABLE IF NOT EXISTS return_line (
+    return_id        CHAR(36)       NOT NULL,                     -- UUID of the return
+    line_no          INT            NOT NULL,                     -- line of the original sale
+    original_txn_id  CHAR(36)       NULL,                         -- the sale; empty for a no-receipt return
+    qty_returned     INT            NOT NULL,                     -- 1 or more
+    refund_amount    DECIMAL(12,2)  NOT NULL,
+    created_at       TIMESTAMP      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (return_id, line_no),
+
+    -- a return can only point at a line that exists on the original sale
+    CONSTRAINT fk_return_line_original_line
+        FOREIGN KEY (original_txn_id, line_no) REFERENCES txn_line (txn_id, line_no)
+        ON DELETE RESTRICT,
+
+    CONSTRAINT chk_return_line_line_no  CHECK (line_no >= 1),
+    CONSTRAINT chk_return_line_qty      CHECK (qty_returned >= 1),
+    CONSTRAINT chk_return_line_refund   CHECK (refund_amount >= 0)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;

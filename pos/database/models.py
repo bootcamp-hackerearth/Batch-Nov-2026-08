@@ -1,8 +1,8 @@
 """SQLAlchemy models: one class for each table in the database."""
 import datetime as dt
 from decimal import Decimal
-from sqlalchemy import (Boolean, CheckConstraint, Date, ForeignKey, Index, Integer,
-                        Numeric, String, TIMESTAMP, false, text)
+from sqlalchemy import (Boolean, CheckConstraint, Date, ForeignKey, ForeignKeyConstraint,
+                        Index, Integer, Numeric, String, TIMESTAMP, false, text)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from pos.database import db
@@ -100,3 +100,61 @@ class Tender(db.Model):
     def __repr__(self) -> str:
         return (f"Tender(txn_id={self.txn_id!r}, seq={self.seq}, "
                 f"method={self.method!r}, amount={self.amount})")
+
+class ApprovalLog(db.Model):
+    """A manager override or approval (table: approval_log)."""
+
+    __tablename__ = "approval_log"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)        # UUID
+    txn_id: Mapped[str | None] = mapped_column(
+        String(36), ForeignKey("txn.txn_id", name="fk_approval_log_txn", ondelete="RESTRICT"),
+        nullable=True)
+    action: Mapped[str] = mapped_column(String(30))
+    manager_id: Mapped[str] = mapped_column(String(50))
+    reason_code: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    created_at: Mapped[dt.datetime] = mapped_column(
+        TIMESTAMP, server_default=text("CURRENT_TIMESTAMP"))
+
+    __table_args__ = (
+        CheckConstraint("action IN ('discount_override', 'return_no_receipt', 'void')",
+                        name="chk_approval_action"),
+        CheckConstraint("action = 'return_no_receipt' OR txn_id IS NOT NULL",
+                        name="chk_approval_txn_needed"),
+        CheckConstraint(
+            "action <> 'discount_override' OR (reason_code IS NOT NULL "
+            "AND reason_code IN ('price_match', 'damaged', 'loyalty_goodwill', 'other'))",
+            name="chk_approval_reason_code"),
+        Index("idx_approval_action_date", "action", "created_at"),
+    )
+
+    def __repr__(self) -> str:
+        return (f"ApprovalLog(action={self.action!r}, txn_id={self.txn_id!r}, "
+                f"manager_id={self.manager_id!r})")
+
+
+class ReturnLine(db.Model):
+    """Quantity returned for one line of a sale (table: return_line)."""
+
+    __tablename__ = "return_line"
+
+    return_id: Mapped[str] = mapped_column(String(36), primary_key=True)    # UUID of the return
+    line_no: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
+    original_txn_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    qty_returned: Mapped[int] = mapped_column(Integer)
+    refund_amount: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+    created_at: Mapped[dt.datetime] = mapped_column(
+        TIMESTAMP, server_default=text("CURRENT_TIMESTAMP"))
+
+    __table_args__ = (
+        ForeignKeyConstraint(["original_txn_id", "line_no"],
+                             ["txn_line.txn_id", "txn_line.line_no"],
+                             name="fk_return_line_original_line", ondelete="RESTRICT"),
+        CheckConstraint("line_no >= 1", name="chk_return_line_line_no"),
+        CheckConstraint("qty_returned >= 1", name="chk_return_line_qty"),
+        CheckConstraint("refund_amount >= 0", name="chk_return_line_refund"),
+    )
+
+    def __repr__(self) -> str:
+        return (f"ReturnLine(return_id={self.return_id!r}, line_no={self.line_no}, "
+                f"qty_returned={self.qty_returned})")
