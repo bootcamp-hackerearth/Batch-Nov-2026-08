@@ -27,3 +27,50 @@ CREATE TABLE IF NOT EXISTS txn (
     -- the end-of-day reconciliation looks up one till on one business date
     INDEX idx_txn_till_date (store_id, till_id, business_date)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+
+CREATE TABLE IF NOT EXISTS txn_line (
+    txn_id             CHAR(36)       NOT NULL,                   -- the sale this line belongs to
+    line_no            INT            NOT NULL,                   -- starts at 1
+    sku_id             VARCHAR(30)    NOT NULL,
+    qty                INT            NOT NULL,                   -- 1 or more
+    unit_price         DECIMAL(10,2)  NOT NULL,                   -- GST-inclusive, INR
+    line_discount_pct  DECIMAL(5,2)   NOT NULL DEFAULT 0.00,      -- 0 to 100
+    tax_rate           INT            NOT NULL,                   -- 5, 12, 18 or 28
+    line_total         DECIMAL(12,2)  NOT NULL,                   -- gross after discount
+
+    PRIMARY KEY (txn_id, line_no),
+
+    CONSTRAINT fk_txn_line_txn
+        FOREIGN KEY (txn_id) REFERENCES txn (txn_id) ON DELETE RESTRICT,
+
+    CONSTRAINT chk_txn_line_line_no   CHECK (line_no >= 1),
+    CONSTRAINT chk_txn_line_qty       CHECK (qty >= 1),
+    CONSTRAINT chk_txn_line_price     CHECK (unit_price >= 0),
+    CONSTRAINT chk_txn_line_discount  CHECK (line_discount_pct BETWEEN 0 AND 100),
+    CONSTRAINT chk_txn_line_tax_rate  CHECK (tax_rate IN (5, 12, 18, 28)),
+    CONSTRAINT chk_txn_line_total     CHECK (line_total >= 0 AND line_total <= qty * unit_price)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+
+
+CREATE TABLE IF NOT EXISTS tender (
+    txn_id     CHAR(36)       NOT NULL,                           -- the sale this payment belongs to
+    seq        INT            NOT NULL,                           -- 1, 2, 3 ... within the sale
+    method     VARCHAR(20)    NOT NULL,                           -- cash, card, upi, gift_card
+    amount     DECIMAL(12,2)  NOT NULL,
+    reference  VARCHAR(100)   NULL,                               -- gateway token or gift card last 4 digits
+
+    PRIMARY KEY (txn_id, seq),
+
+    CONSTRAINT fk_tender_txn
+        FOREIGN KEY (txn_id) REFERENCES txn (txn_id) ON DELETE RESTRICT,
+
+    CONSTRAINT chk_tender_seq     CHECK (seq >= 1),
+    CONSTRAINT chk_tender_method  CHECK (method IN ('cash', 'card', 'upi', 'gift_card')),
+    CONSTRAINT chk_tender_amount  CHECK (amount > 0),
+    -- everything except cash needs a reference
+    CONSTRAINT chk_tender_reference_needed
+        CHECK (method = 'cash' OR reference IS NOT NULL),
+    -- R-07: a full card number (13 to 16 digits, spaces or dashes allowed) is never stored
+    CONSTRAINT chk_tender_no_card_number
+        CHECK (reference IS NULL OR reference NOT REGEXP '^([0-9][ -]?){13,16}$')
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;

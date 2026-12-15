@@ -1,6 +1,6 @@
 import pytest
 from decimal import Decimal
-from pos.domain.money import format_paise, is_paise
+from pos.domain.money import format_paise, is_paise,paise_to_decimal, decimal_to_paise
 from pos.domain.models import (Transaction, TransactionLine, ApprovalLog, ReturnLine,
                                Tender, CardTender, ReferenceTender, make_tender)
 
