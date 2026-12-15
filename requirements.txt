@@ -2,3 +2,9 @@ pytest
 requests
 mypy
 types-requests
+flask
+flask-sqlalchemy
+sqlalchemy
+pymysql
+cryptography
+python-dotenv

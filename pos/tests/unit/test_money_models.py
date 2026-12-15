@@ -1,5 +1,5 @@
 import pytest
-
+from decimal import Decimal
 from pos.domain.money import format_paise, is_paise
 from pos.domain.models import (Transaction, TransactionLine, ApprovalLog, ReturnLine,
                                Tender, CardTender, ReferenceTender, make_tender)
@@ -52,3 +52,15 @@ def test_make_tender_sets_method(method):
 
 def test_unknown_method_gives_plain_tender():
     assert type(make_tender('a', 1, 'cheque', 100)) is Tender
+
+@pytest.mark.parametrize("paise, value", [(212400, Decimal("2124.00")),
+                                          (5, Decimal("0.05")), (0, Decimal("0.00"))])
+def test_paise_to_decimal(paise, value):
+    result = paise_to_decimal(paise)
+    assert result == value
+    assert result.as_tuple().exponent == -2          # always 2 decimals
+
+
+@pytest.mark.parametrize("paise", [0, 5, 212400, 99999999])
+def test_decimal_round_trip(paise):
+    assert decimal_to_paise(paise_to_decimal(paise)) == paise
