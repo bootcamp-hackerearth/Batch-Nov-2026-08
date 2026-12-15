@@ -57,6 +57,7 @@ class Txn(Base):
         nullable=True,
     )
 
+
 class TxnLine(Base):
     __tablename__ = "txn_line"
 
@@ -109,3 +110,22 @@ class Tender(Base):
     method: Mapped[str] = mapped_column(String(20), nullable=False)
     amount: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     reference: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
+class ApprovalRecord(Base):
+    __tablename__ = "approval_log"
+
+    id: Mapped[str] = mapped_column(String(50), primary_key=True)
+    txn_id: Mapped[str] = mapped_column(
+        Uuid(as_uuid=False),
+        ForeignKey("txn.txn_id"),
+        nullable=False,
+    )
+    action: Mapped[str] = mapped_column(String(50), nullable=False)
+    manager_id: Mapped[str] = mapped_column(String(50), nullable=False)
+    reason_code: Mapped[str] = mapped_column(String(50), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        nullable=False,
+        default=datetime.now,
+    )

@@ -1,4 +1,3 @@
-
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import Decimal
@@ -86,10 +85,16 @@ class ApprovalLog:
     created_at: datetime = field(default_factory=datetime.now)
 
     def __post_init__(self):
-        if self.action not in ["discount_override", "void", "return_override", "no_receipt_return"]:
+        if self.action not in [
+            "discount_override", "void",
+            "return_override", "no_receipt_return"
+        ]:
             raise ValueError("Invalid approval action")
 
-        if self.reason_code not in ["price_match", "damaged", "customer_request", "other"]:
+        if self.reason_code not in [
+            "price_match", "damaged",
+            "loyalty_goodwill", "customer_request", "other"
+        ]:
             raise ValueError("Invalid reason code")
 
     def __str__(self):
