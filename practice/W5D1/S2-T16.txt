@@ -1,0 +1,48 @@
+1. Aggregate Functions
+Aggregate functions perform calculations on multiple rows and return a single result.
+
+Function	Meaning	             Example
+COUNT()	  Counts rows	         COUNT(*)
+SUM()	  Adds values	        SUM(price)
+AVG()     Calculates average	AVG(price)
+MIN()	  Finds smallest value	MIN(price)
+MAX()	  Finds largest value	MAX(price)
+
+
+2. GROUP BY
+GROUP BY groups rows that have the same value in a column.
+
+It is commonly used with aggregate functions.
+
+Example:
+SELECT status, COUNT(*)
+FROM loans
+GROUP BY status;
+
+
+3. HAVING Clause
+HAVING filters grouped results.
+
+Example:
+SELECT status, COUNT(*) AS total
+FROM loans
+GROUP BY status
+HAVING COUNT(*) > 1;
+
+4. ORDER BY with Aggregates
+ORDER BY sorts query results.
+
+Example:
+SELECT status, COUNT(*) AS total
+FROM loans
+GROUP BY status
+ORDER BY total DESC;
+
+5. GROUP BY with Multiple Columns
+You can group using more than one column.
+
+Example:
+SELECT member_id, status, COUNT(*) AS total
+FROM loans
+GROUP BY member_id, status;
+

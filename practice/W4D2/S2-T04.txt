@@ -1,0 +1,26 @@
+1. What is a Blueprint?
+- A Blueprint is used to organize Flask applications into smaller modules.
+- It helps separate different parts of an application.
+- It makes code reusable and easy to maintain.
+
+
+2. What is App Factory?
+- App Factory is a function that creates and returns a Flask application.
+- It is commonly named create_app().
+- It helps configure the application in one place.
+
+
+3. Registering Blueprints
+- Blueprints must be registered with the Flask application.
+- We use register_blueprint() to connect them.
+
+
+4. URL Prefix
+- A URL prefix adds a common path to all routes in a Blueprint.
+- It helps organize API endpoints.
+
+
+5. Application Configuration
+- Configuration stores application settings.
+- Examples include secret keys, database URLs and debug settings.
+- We can use app.config to access configuration values.

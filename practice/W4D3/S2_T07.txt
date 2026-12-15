@@ -1,0 +1,45 @@
+1. What is CRUD?
+- CRUD stands for Create, Read, Update and Delete.
+- It represents the four basic operations performed on data.
+- It is commonly used in REST APIs.
+
+2. CRUD Operations
+Operation	HTTP Method 	Purpose
+Create  	POST    	  Add new data
+Read    	GET 	      Retrieve data
+Update  	PUT 	      Update existing data
+Delete  	DELETE  	  Remove data
+
+3. What is a CRUD API?
+- A CRUD API allows users to manage data through HTTP requests.
+- It connects the client and server.
+Example: Student Management API.
+
+
+4. What is Validation?
+- Validation checks whether the input data is correct.
+- It prevents invalid or incomplete data from being stored.
+Example: Checking whether a student's name and email are provided.
+
+5. Types of Validation
+- Required validation: Checks whether a field is provided.
+- Type validation: Checks the data type.
+- Length validation: Checks minimum and maximum length.
+- Format validation: Checks email or phone number format.
+- Range validation: Checks whether a number is within an allowed range.
+
+
+6. Handling Validation Errors
+- If input data is invalid, the API should return an appropriate error message.
+- HTTP 400 (Bad Request) is commonly used for invalid input.
+
+
+7. What is CORS?
+- CORS stands for Cross-Origin Resource Sharing.
+- It allows a web application from one origin to access resources from another origin.
+- It is mainly used when frontend and backend run on different origins.
+
+
+8. What is an API Endpoint?
+- An endpoint is a specific URL used to access an API resource.
+- Each endpoint performs a particular operation.

@@ -1,0 +1,79 @@
+1. What is Flask?
+
+- Flask is a lightweight Python web framework.
+- It is used to build web applications and REST APIs.
+- It is simple, flexible and easy to learn.
+
+2. What is a Web Framework?
+- A web framework provides tools to develop web applications.
+- It handles requests, responses and routing.
+
+3. What is HTTP?
+
+- HTTP stands for Hypertext Transfer Protocol.
+- It is used for communication between clients and servers.
+Example: A browser sends a request, and the server sends a response.
+
+4. HTTP Request
+- A request is sent by the client to the server.
+- It contains a method, URL, headers and sometimes a body.
+Example: Requesting student details from an API.
+
+5. HTTP Response
+- A response is sent by the server to the client.
+- It contains a status code, headers and response body.
+
+6. HTTP Methods
+
+Method	Purpose
+GET	    Retrieve data
+POST	Create new data
+PUT   	Update existing data
+PATCH	Partially update data
+DELETE	Delete data
+
+7. HTTP Status Codes
+
+Code	Meaning
+200 	OK
+201 	Created
+400 	Bad Request
+401	    Unauthorized
+403 	Forbidden
+404 	Not Found
+500 	Internal Server Error
+
+8. What is Routing in Flask?
+- Routing connects a URL to a Python function.
+- The function executes when the user accesses that URL.
+Example:
+@app.route("/")def home():  
+  return "Welcome to Flask"
+
+
+
+9. What is a REST API?
+- REST stands for Representational State Transfer.
+- It allows applications to communicate using HTTP.
+- It commonly exchanges data in JSON format.
+
+10. What is JSON?
+- JSON stands for JavaScript Object Notation.
+- It is a lightweight format used to exchange data.
+- It stores data in key-value pairs.
+Example:
+{
+    "name": "Arun",
+    "age": 22
+}
+
+
+11. What is a Flask Development Server?
+- Flask provides a built-in server for testing applications.
+- It helps developers run and test Flask applications locally.
+
+
+12. What is Debug Mode?
+- Debug mode helps identify errors during development.
+- It automatically reloads the application when code changes.
+app.run(debug=True)
