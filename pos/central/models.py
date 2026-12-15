@@ -1,8 +1,9 @@
 
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import CheckConstraint
+from typing import Any
 
-db=SQLAlchemy()
+db: Any=SQLAlchemy()
 
 class TxnModel(db.Model):
     __tablename__="txn"
@@ -63,7 +64,7 @@ class TenderModel(db.Model):
 class ApprovalLogModel(db.Model):
     __tablename__="approval_log"
     __table_args__=(
-        CheckConstraint("action in ('discount_override','return_no_receipt','void')", name="check_ap")
+        CheckConstraint("action in ('discount_override','return_no_receipt','void')", name="check_ap"),
     )
     
     id= db.Column(db.String(36), primary_key=True)

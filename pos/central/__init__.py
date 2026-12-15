@@ -26,7 +26,7 @@ def create_app():
         if isinstance(err,ApprovalRequiredError):
             code=403
         elif isinstance(err, (TenderShortError, ReturnRuleError, PciViolationError, OfflineLimitError)):
-            code=242
+            code=422
         else:
             code=400
 
