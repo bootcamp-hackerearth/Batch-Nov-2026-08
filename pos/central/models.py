@@ -47,7 +47,7 @@ class TxnLineModel(db.Model):
     line_total=db.Column(db.Numeric(12,2), nullable=False)
 
 
-    class TenderModel(db.Model):
+class TenderModel(db.Model):
         __tablename__="tender"
         __table_args__=(
             CheckConstraint("method in ('cash','card','upi','gift_card')", name="check_tender_method"),
@@ -58,3 +58,31 @@ class TxnLineModel(db.Model):
         method=db.Column(db.String(20), nullable=False)
         amount=db.Column(db.Numeric(12, 2), nullable=False)
         reference=db.Column(db.String(64), nullable=True)
+
+
+class ApprovalLogModel(db.Model):
+    __tablename__="approval_log"
+    __table_args__=(
+        CheckConstraint("action in ('discount_override','return_no_receipt','void')", name="check_ap")
+    )
+    
+    id= db.Column(db.String(36), primary_key=True)
+    txn_id=db.Column(db.String(36), nullable=False)
+    action=db.Column(db.String(30), nullable=False)
+    manager_id=db.Column(db.String(30), nullable=False)
+    reason_code=db.Column(db.String(50), nullable=False)
+    created_at=db.Column(db.DateTime, nullable=False)
+
+class ReturnLineModel(db.Model):
+    __tablename__="return_line"
+    __table_args__=(
+        CheckConstraint("qty_returned>=1", name="check_return_qty"),
+        CheckConstraint("refund_amount>=0",name="check_refund_amount"),
+    )
+    return_id=db.Column(db.String(36), primary_key=True)
+    original_txn_id=db.Column(db.String(36), db.ForeignKey("txn.txn_id"), nullable=True)
+    line_no=db.Column(db.Integer, nullable=False)
+    qty_returned=db.Column(db.Integer, nullable=False)
+    refund_amount=db.Column(db.Numeric(12, 2), nullable=False)
+    mobile=db.Column(db.String(20), nullable=True)  # for daily no-receipt limit check
+    created_at=db.Column(db.DateTime, nullable=False)

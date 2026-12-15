@@ -1,10 +1,17 @@
 from flask import Flask , jsonify
-
+from flask_cors import CORS
 from pos.central.models import db
 from pos.central.routes import bp
-
 from pos.config import Config
-
+from pos.domain.exceptions import (
+    PosError,
+    TenderShortError,
+    OfflineLimitError,
+    ApprovalRequiredError,
+    PciViolationError,
+    ReturnRuleError,
+    SyncError
+)
 def create_app():
     app=Flask(__name__)
 
@@ -14,8 +21,20 @@ def create_app():
     db.init_app(app)
     app.register_blueprint(bp)
 
-    @app.route("/health")
-    def health():return jsonify({"status": "OK"}),200 
+    @app.errorhandler(PosError)
+    def handle_poserror(err):
+        if isinstance(err,ApprovalRequiredError):
+            code=403
+        elif isinstance(err, (TenderShortError, ReturnRuleError, PciViolationError, OfflineLimitError)):
+            code=242
+        else:
+            code=400
+
+        return jsonify({"error": str(err)}), code
+
+    @app.errorhandler(ValueError)
+    def handleVAluerror(err):
+        return jsonify({"error": str(err)}), 400
 
 
     return app
