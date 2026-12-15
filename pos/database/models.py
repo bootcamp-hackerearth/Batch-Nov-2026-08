@@ -8,6 +8,8 @@ from sqlalchemy import (
     CheckConstraint,
     Date,
     DateTime,
+    ForeignKey,
+    Integer,
     Numeric,
     String,
     Text,
@@ -54,3 +56,56 @@ class Txn(Base):
         DateTime,
         nullable=True,
     )
+
+class TxnLine(Base):
+    __tablename__ = "txn_line"
+
+    __table_args__ = (
+        CheckConstraint("qty >= 1", name="ck_txn_line_qty"),
+        CheckConstraint(
+            "line_discount_pct BETWEEN 0 AND 100",
+            name="ck_txn_line_discount",
+        ),
+        CheckConstraint(
+            "tax_rate IN (5, 12, 18, 28)",
+            name="ck_txn_line_tax_rate",
+        ),
+    )
+
+    txn_id: Mapped[str] = mapped_column(
+        Uuid(as_uuid=False),
+        ForeignKey("txn.txn_id"),
+        primary_key=True,
+    )
+
+    line_no: Mapped[int] = mapped_column(Integer, primary_key=True)
+    sku_id: Mapped[str] = mapped_column(Text, nullable=False)
+    qty: Mapped[int] = mapped_column(Integer, nullable=False)
+    unit_price: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
+    line_discount_pct: Mapped[Decimal] = mapped_column(
+        Numeric(5, 2), nullable=False
+    )
+    tax_rate: Mapped[int] = mapped_column(Integer, nullable=False)
+    line_total: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
+
+
+class Tender(Base):
+    __tablename__ = "tender"
+
+    __table_args__ = (
+        CheckConstraint(
+            "method IN ('cash', 'card', 'upi', 'gift_card')",
+            name="ck_tender_method",
+        ),
+    )
+
+    txn_id: Mapped[str] = mapped_column(
+        Uuid(as_uuid=False),
+        ForeignKey("txn.txn_id"),
+        primary_key=True,
+    )
+
+    seq: Mapped[int] = mapped_column(Integer, primary_key=True)
+    method: Mapped[str] = mapped_column(String(20), nullable=False)
+    amount: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
+    reference: Mapped[str | None] = mapped_column(Text, nullable=True)
