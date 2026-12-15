@@ -1,0 +1,15 @@
+sql ddl: databases, tables, and constraints
+
+
+
+ddl commands:
+- CREATE DATABASE / CREATE TABLE -> creates db or table structure
+- PRIMARY KEY -> unique id for each row (not null)
+- FOREIGN KEY -> links child table row to parent table row
+- UNIQUE -> stops duplicate values (like email)
+- CHECK -> limits allowed values (like status or qty>=1)
+
+
+
+used in -
+- pos_db in mysql has 5 tables: txn, txn_line, tender, approval_log, return_line
