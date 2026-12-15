@@ -1,15 +1,21 @@
 from flask import Flask , jsonify
 
 from pos.central.models import db
+from pos.central.routes import bp
 
 from pos.config import Config
 
-app=Flask(__name__)
+def create_app():
+    app=Flask(__name__)
 
-app.config["SQLALCHEMY_DATABASE_URI"]=Config.DATABASE_URL
-app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+    app.config["SQLALCHEMY_DATABASE_URI"]=Config.DATABASE_URL
+    app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
-db.init_app(app)
+    db.init_app(app)
+    app.register_blueprint(bp)
 
-@app.route("/health")
-def health():return jsonify({"status": "OK"}),200 
+    @app.route("/health")
+    def health():return jsonify({"status": "OK"}),200 
+
+
+    return app

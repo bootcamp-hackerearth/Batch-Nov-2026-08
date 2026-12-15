@@ -26,3 +26,35 @@ class TxnModel(db.Model):
     grand_total=db.Column(db.Numeric(12, 2), nullable=False, default=0)
     offline=db.Column(db.Boolean, nullable=False, default=False)
     synced_at=db.Column(db.DateTime, nullable=True)
+
+
+class TxnLineModel(db.Model):
+    __tablename__="txn_line"
+    __table_args__=(
+        CheckConstraint("qty>=1", name="check_line_qty"),
+        CheckConstraint("line_discount_pct>=0 AND line_discount_pct<=100", name="check_line_discount"),
+        CheckConstraint("tax_rate in (5,12,18,28)", name="check_tax_rate"),
+    )
+
+
+    txn_id=db.Column(db.String(36), db.ForeignKey("txn.txn_id"), primary_key=True)
+    line_no=db.Column(db.Integer, primary_key=True)
+    sku_id=db.Column(db.String(30), nullable=False)
+    qty=db.Column(db.Integer, nullable=False)
+    unit_price=db.Column(db.Numeric(10,2), nullable=False)
+    line_discount_pct=db.Column(db.Numeric(5,2),nullable=False, default=0)
+    tax_rate=db.Column(db.Integer, nullable=False)
+    line_total=db.Column(db.Numeric(12,2), nullable=False)
+
+
+    class TenderModel(db.Model):
+        __tablename__="tender"
+        __table_args__=(
+            CheckConstraint("method in ('cash','card','upi','gift_card')", name="check_tender_method"),
+        )
+
+        txn_id=db.Column(db.String(36), db.ForeignKey("txn.txn_id"), primary_key=True)
+        seq=db.Column(db.Integer, primary_key=True)
+        method=db.Column(db.String(20), nullable=False)
+        amount=db.Column(db.Numeric(12, 2), nullable=False)
+        reference=db.Column(db.String(64), nullable=True)
