@@ -1,14 +1,17 @@
-from datetime import date
+from datetime import date,datetime
+from sqlalchemy import func
 import uuid
 
 from flask import Blueprint, jsonify, request
 
-from pos.central.models import ApprovalLogModel, TenderModel, TxnLineModel, TxnModel, db
+from pos.central.models import ApprovalLogModel, TenderModel, TxnLineModel, TxnModel, db, ReturnLineModel
 from pos.config import Config
 from pos.domain.discounts import allow_discount
-from pos.domain.models import Txn_line, to_paise
+from pos.domain.models import Txn, Txn_line, to_paise
 from pos.domain.tenders import make_tender, validate_tender
 from pos.domain.totals import calc_totals
+from pos.domain.returns import return_no_receipt, return_with_receipt
+
 
 bp=Blueprint("pos_api", __name__, url_prefix="/api/v1")
 
@@ -20,6 +23,7 @@ def health():
 
 @bp.route("/transactions", methods=["POST"])
 def create_transaction():
+    
     data=request.get_json(silent=True) or {}
     if not data.get("lines") or not data.get("tenders"):
         raise ValueError("lines and tenders are required")
@@ -83,3 +87,116 @@ def create_transaction():
 
     db.session.commit()
     return jsonify({"txn_id": txn_id, "grand_total": totals["grand_total"]/100, "tax_total": totals["tax_total"]/100}), 201
+
+
+
+
+@bp.route("/transactions/<txn_id>/returns", methods=["POST"])
+def return_receipt_api(txn_id):
+    txn_row=db.session.get(TxnModel, txn_id)
+    if not txn_row:
+        return jsonify({"error": "Txn not found"}), 404
+    data=request.get_json()
+    if not data or not data.get("lines"):
+        raise ValueError("no products recieved for return")
+    
+    line_row=TxnLineModel.query.filter_by(txn_id=txn_id).all()
+    org_lines=[]
+    for r in line_row:
+        org_lines.append(Txn_line(
+            txn_id=r.txn_id,
+            line_no=r.line_no,
+            sku_id=r.sku_id,
+            qty=r.qty,
+            unit_price=to_paise(float(r.unit_price)),
+            line_discount_pct=float(r.line_discount_pct),
+            tax_rate=r.tax_rate,
+            line_total=to_paise(float(r.line_total)),
+
+        ))
+
+    old_returns={}
+    for i in ReturnLineModel.query.filter_by(original_txn_id=txn_id).all():
+        old_returns[i.line_no]=old_returns.get(i.line_no,0)+i.qty_returned
+
+    org_txn=Txn(
+        txn_row.txn_id, txn_row.store_id, txn_row.till_id,
+        txn_row.cashier_id, txn_row.business_date, txn_row.status,
+    )
+    res=return_with_receipt(org_txn, org_lines, old_returns, data['lines'], date.today())
+
+
+    for returnlist in res['return_lines']:
+        db.session.add(ReturnLineModel(
+            return_id=returnlist.return_id,
+            original_txn_id=returnlist.original_txn_id,
+            line_no=returnlist.line_no,
+            qty_returned=returnlist.qty_returned,
+            refund_amount=round(returnlist.refund_amount/100,2),
+            created_at=returnlist.created_at,
+        ))
+
+    txn_row.status=org_txn.status
+    db.session.commit()
+
+    return jsonify({
+        "return_id": res['return_id'],
+        'refund_amount': round(res['refund_amount']/100,2).
+    }),201
+
+
+
+
+@bp.route("/returns/no-receipt", methods=["POST"])
+def return_no_receipt_api():
+    data=request.get_json() or {}
+    mobile=data.get('mobile',"")
+
+    if "refund_amount" in data:
+        refund_paise=to_paise(float(date["refund_amount"]))
+    elif data.get("lines"):
+        refund_paise=sum(to_paise(float(i["unit_price"]))* int(i.get("qty",1)) for i in data["lines"])
+    else:
+        raise ValueError("refund amount or lines required")
+
+
+    today_sum=db.session.query(func.coalesce(func.sum(ReturnLineModel.refund_amount),0)).filter(
+        ReturnLineModel.mobile==mobile,
+        func.date(ReturnLineModel.created_at)==date.today(),).scalar()
+    daily_paise=to_paise(float(today_sum))
+
+    res=return_no_receipt(
+        mobile, refund_paise, daily_paise, data.get("manager_id"), data.get("manager_pin"),
+    )
+
+
+    returnlist=res['return_lines'][0]
+    db.session.add(ReturnLineModel(
+        return_id=returnlist.return_id,
+        original_txn_id=None, 
+        line_no=returnlist.line_no,
+        qty_returned=returnlist.qty_returned,
+        refund_amount=returnlist.refund_amount,
+        mobile=mobile,
+        created_at=returnlist.created_at,
+    ))
+
+
+    if res["approval_log"]:
+
+        ap=res["approval_log"]
+        db.session.add(ApprovalLogModel(
+            id=ap.id,
+            txn_id=ap.txn_id,
+            action=ap.action,
+            manager_id=ap.manager_id,
+            reason_code=ap.reason_code,
+            created_at=ap.created_at,
+        ))
+
+    db.session.commit()
+
+    return jsonify({
+        "return_id": res["return_id"],
+        "refund_amount": round(res["refund_amount"]/100,2),
+    }),201
