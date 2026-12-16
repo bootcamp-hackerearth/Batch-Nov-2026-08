@@ -1,4 +1,5 @@
 
+from sqlalchemy import Index
 import uuid
 from datetime import date, datetime
 from decimal import Decimal
@@ -124,6 +125,56 @@ class ApprovalRecord(Base):
     action: Mapped[str] = mapped_column(String(50), nullable=False)
     manager_id: Mapped[str] = mapped_column(String(50), nullable=False)
     reason_code: Mapped[str] = mapped_column(String(50), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        nullable=False,
+        default=datetime.now,
+    )
+
+class ReturnRecord(Base):
+    __tablename__ = "return_record"
+
+    return_id: Mapped[str] = mapped_column(
+        String(50),
+        primary_key=True,
+    )
+
+    original_txn_id: Mapped[str | None] = mapped_column(
+        Uuid(as_uuid=False),
+        ForeignKey("txn.txn_id"),
+        nullable=True,
+    )
+
+    mobile: Mapped[str | None] = mapped_column(
+        String(15),
+        nullable=True,
+    )
+
+    line_no: Mapped[int | None] = mapped_column(
+        Integer,
+        nullable=True,
+    )
+
+    sku_id: Mapped[str] = mapped_column(
+        String(50),
+        nullable=False,
+    )
+
+    qty_returned: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+    )
+
+    refund_amount: Mapped[Decimal] = mapped_column(
+        Numeric(12, 2),
+        nullable=False,
+    )
+
+    refund_tender: Mapped[str] = mapped_column(
+        String(20),
+        nullable=False,
+    )
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime,
         nullable=False,
