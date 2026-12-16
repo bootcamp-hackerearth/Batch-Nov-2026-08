@@ -8,7 +8,8 @@ from werkzeug.security import generate_password_hash
 
 from pos.api import transactions
 from pos.api.app import app
-from pos.database.models import Base, ApprovalRecord
+from pos.database.models import Base, ApprovalRecord, Txn, Tender
+from decimal import Decimal
 
 
 # Create a separate test database for each test
@@ -394,3 +395,113 @@ def test_sync_invalid_transaction_total(client):
     assert response.status_code == 200
     assert response.json["accepted"] == 0
     assert len(response.json["rejected"]) == 1
+
+# Test 13: Successful reconciliation
+def test_reconciliation_success(client):
+
+    response = client.get(
+        "/api/v1/reconciliation",
+        query_string={
+            "store_id": "S001",
+            "till_id": "T01",
+            "date": date.today().isoformat()
+        }
+    )
+
+    assert response.status_code == 200
+    assert "difference" in response.json
+    assert "exceptions" in response.json
+
+
+# Test 14: Unknown store
+def test_reconciliation_unknown_store(client):
+
+    response = client.get(
+        "/api/v1/reconciliation",
+        query_string={
+            "store_id": "S999",
+            "till_id": "T01",
+            "date": date.today().isoformat()
+        }
+    )
+
+    assert response.status_code == 404
+
+
+# Test 15: Unknown till
+def test_reconciliation_unknown_till(client):
+
+    response = client.get(
+        "/api/v1/reconciliation",
+        query_string={
+            "store_id": "S001",
+            "till_id": "T99",
+            "date": date.today().isoformat()
+        }
+    )
+
+    assert response.status_code == 404
+
+
+# Test 16: Invalid date
+def test_reconciliation_invalid_date(client):
+
+    response = client.get(
+        "/api/v1/reconciliation",
+        query_string={
+            "store_id": "S001",
+            "till_id": "T01",
+            "date": "invalid-date"
+        }
+    )
+
+    assert response.status_code == 400
+
+
+# Test 17: Reconciliation difference
+def test_reconciliation_difference(client):
+
+    db = transactions.SessionLocal()
+
+    try:
+        txn_id = "923e4567-e89b-12d3-a456-426614174000"
+
+        db.add(Txn(
+            txn_id=txn_id,
+            store_id="S001",
+            till_id="T01",
+            cashier_id="C001",
+            business_date=date.today(),
+            status="completed",
+            subtotal=Decimal("10000.00"),
+            discount_total=Decimal("0.00"),
+            tax_total=Decimal("0.00"),
+            grand_total=Decimal("10000.00"),
+            offline=False
+        ))
+
+        db.add(Tender(
+            txn_id=txn_id,
+            seq=1,
+            method="cash",
+            amount=Decimal("9950.00"),
+            reference=None
+        ))
+
+        db.commit()
+
+    finally:
+        db.close()
+
+    response = client.get(
+        "/api/v1/reconciliation",
+        query_string={
+            "store_id": "S001",
+            "till_id": "T01",
+            "date": date.today().isoformat()
+        }
+    )
+
+    assert response.status_code == 200
+    assert Decimal(response.json["difference"]) == Decimal("50.00")
+    assert len(response.json["exceptions"]) == 1

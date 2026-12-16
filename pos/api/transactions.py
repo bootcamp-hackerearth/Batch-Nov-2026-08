@@ -3,6 +3,8 @@ import uuid
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from uuid import UUID
+from sqlalchemy import func
+from pos.reports.reconciliation import reconcile_day
 
 from flask import Blueprint, request, jsonify
 
@@ -727,6 +729,83 @@ def sync_transactions():
         return jsonify({
             "error": "Unable to sync transactions"
         }), 500
+
+    finally:
+        db.close()
+
+# 6. END OF DAY RECONCILIATION
+@transactions_bp.route(
+    "/api/v1/reconciliation",
+    methods=["GET"]
+)
+def reconciliation_api():
+
+    store_id = request.args.get("store_id")
+    till_id = request.args.get("till_id")
+    date_value = request.args.get("date")
+
+    if store_id != STORE_ID or till_id != TILL_ID:
+        return jsonify({
+            "error": "Unknown store or till"
+        }), 404
+
+    if not date_value:
+        return jsonify({
+            "error": "Date is required"
+        }), 400
+
+    try:
+        business_date = date.fromisoformat(date_value)
+    except ValueError:
+        return jsonify({
+            "error": "Invalid date format. Use YYYY-MM-DD"
+        }), 400
+
+    db = SessionLocal()
+
+    try:
+        transactions = db.query(Txn).filter(
+            Txn.store_id == store_id,
+            Txn.till_id == till_id,
+            Txn.business_date == business_date,
+            Txn.status == "completed"
+        ).all()
+
+        txn_ids = [txn.txn_id for txn in transactions]
+
+        tenders = db.query(Tender).filter(
+            Tender.txn_id.in_(txn_ids)
+        ).all() if txn_ids else []
+
+        refunds = db.query(ReturnRecord).filter(
+            ReturnRecord.original_txn_id.in_(txn_ids),
+            ReturnRecord.created_at >= datetime.combine(
+                business_date, time.min
+            ),
+            ReturnRecord.created_at < datetime.combine(
+                business_date + timedelta(days=1), time.min
+            )
+        ).all() if txn_ids else []
+
+        result = reconcile_day(
+            transactions,
+            [record.refund_amount for record in refunds],
+            tenders,
+            Decimal("0")
+        )
+
+        exceptions = []
+
+        if result["difference"] != 0:
+            exceptions.append({
+                "type": "reconciliation_difference",
+                "difference": str(result["difference"])
+            })
+
+        return jsonify({
+            "difference": str(result["difference"]),
+            "exceptions": exceptions
+        }), 200
 
     finally:
         db.close()
