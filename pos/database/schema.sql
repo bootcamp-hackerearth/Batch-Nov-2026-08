@@ -108,6 +108,7 @@ CREATE TABLE IF NOT EXISTS return_line (
     return_id        CHAR(36)       NOT NULL,                     -- UUID of the return
     line_no          INT            NOT NULL,                     -- line of the original sale
     original_txn_id  CHAR(36)       NULL,                         -- the sale; empty for a no-receipt return
+    mobile           VARCHAR(15)    NULL,                         -- the customer of a no-receipt return
     qty_returned     INT            NOT NULL,                     -- 1 or more
     refund_amount    DECIMAL(12,2)  NOT NULL,
     created_at       TIMESTAMP      NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -121,5 +122,10 @@ CREATE TABLE IF NOT EXISTS return_line (
 
     CONSTRAINT chk_return_line_line_no  CHECK (line_no >= 1),
     CONSTRAINT chk_return_line_qty      CHECK (qty_returned >= 1),
-    CONSTRAINT chk_return_line_refund   CHECK (refund_amount >= 0)
+    CONSTRAINT chk_return_line_refund   CHECK (refund_amount >= 0),
+    -- a return names either its sale (receipt) or its customer (no receipt)
+    CONSTRAINT chk_return_line_origin   CHECK (original_txn_id IS NOT NULL OR mobile IS NOT NULL),
+
+    -- the daily no-receipt limit adds up one customer's returns for one day
+    INDEX idx_return_line_mobile_date (mobile, created_at)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;

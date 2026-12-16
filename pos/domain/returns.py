@@ -90,3 +90,12 @@ def create_return_no_receipt(mobile, lines, returned_today, return_id,
 
     return {"valid": True, "error": None, "refund_amount": refund_amount,
             "return_lines": return_lines, "approval": approval}
+
+def status_after_return(original_lines, already_returned, return_lines):
+    """The sale's new status after a return: partially_returned, or returned (TDD section 16)."""
+    returned = dict(already_returned)
+    for item in return_lines:
+        returned[item.line_no] = returned.get(item.line_no, 0) + item.qty_returned
+    if all(returned.get(line.line_no, 0) >= line.qty for line in original_lines):
+        return "returned"
+    return "partially_returned"

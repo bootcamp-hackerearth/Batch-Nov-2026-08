@@ -141,6 +141,7 @@ class ReturnLine(db.Model):
     return_id: Mapped[str] = mapped_column(String(36), primary_key=True)    # UUID of the return
     line_no: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
     original_txn_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    mobile: Mapped[str | None] = mapped_column(String(15), nullable=True)
     qty_returned: Mapped[int] = mapped_column(Integer)
     refund_amount: Mapped[Decimal] = mapped_column(Numeric(12, 2))
     created_at: Mapped[dt.datetime] = mapped_column(
@@ -153,6 +154,9 @@ class ReturnLine(db.Model):
         CheckConstraint("line_no >= 1", name="chk_return_line_line_no"),
         CheckConstraint("qty_returned >= 1", name="chk_return_line_qty"),
         CheckConstraint("refund_amount >= 0", name="chk_return_line_refund"),
+        CheckConstraint("original_txn_id IS NOT NULL OR mobile IS NOT NULL",
+                        name="chk_return_line_origin"),
+        Index("idx_return_line_mobile_date", "mobile", "created_at"),
     )
 
     def __repr__(self) -> str:
