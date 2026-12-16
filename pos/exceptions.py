@@ -87,3 +87,10 @@ class ApiUnavailable(ApiError):
     """The remote service cannot be reached, or has a server-side problem."""
 
     status_code = 503
+    
+class RequestError(PosError):
+    """The API cannot accept a request. It carries the HTTP status to answer with."""
+
+    def __init__(self, message: str, status_code: int = 400) -> None:
+        self.status_code = status_code
+        super().__init__(message)
