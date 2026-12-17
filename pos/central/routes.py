@@ -234,7 +234,7 @@ def voide_transaction_api(txn_id):
     return jsonify({"status": "voided"}), 200
 
 
-@bp.route("/sync", methods=["POSTS"])
+@bp.route("/sync", methods=["POST"])
 def sync_api():
     data=request.get_json() or {}
     txns=data.get("transactions",[])

@@ -1,0 +1,22 @@
+subqueries and correlated subqueries
+
+
+subquery:
+    - a SELECT written inside another SELECT
+    - scalar subquery returns one value, like AVG(copies)
+
+exists:
+    - true if the inner query finds at least one row
+    - used to ask "does this member have an active loan?"
+
+correlated subquery:
+    - inner query uses a column from the outer row (m.member_id)
+    - runs again for each outer row, like latest loan per member
+
+with (CTE):
+    - names a query so the main select can reuse it
+    - same result as a subquery, easier to read
+
+where used in POS:
+    - "bills whose total is above the store average"
+    - "cashiers who have at least one void today"
