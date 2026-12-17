@@ -38,6 +38,7 @@ from pos.central.models import (
     Tender,
     ApprovalLog,
     ReturnLine,
+    NoReceiptReturn,
 )
 
 

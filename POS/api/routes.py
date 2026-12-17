@@ -4,12 +4,16 @@ from decimal import Decimal, ROUND_HALF_UP
 
 from flask import Blueprint, jsonify, request
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from werkzeug.security import check_password_hash
+
 
 from pos.config import (
     STORE_ID,
     TILL_ID,
     LINE_DISCOUNT_LIMIT_PCT,
     TOTAL_DISCOUNT_LIMIT_PCT,
+    MANAGER_ID,
+    MANAGER_PIN_HASH,
 )
 
 from pos.central.database import SessionLocal
@@ -441,6 +445,70 @@ def create_transaction():
         return jsonify({
             "error": "Database operation failed."
         }), 500
+
+    finally:
+        db.close()
+
+
+@transactions_bp.route("/transactions/<string:txn_id>/void",methods=["POST"])
+def void_transaction(txn_id):
+    data = request.get_json(silent=True) or {}
+
+    manager_id = data.get("manager_id")
+    manager_pin = data.get("manager_pin")
+    reason_code = data.get("reason_code")
+
+    # Check manager credentials
+    if (
+        not MANAGER_ID
+        or not MANAGER_PIN_HASH
+        or manager_id != MANAGER_ID
+        or not manager_pin
+        or not check_password_hash(MANAGER_PIN_HASH, str(manager_pin))
+    ):
+        return jsonify({"error": "Manager authorization required"}), 403
+
+    if not reason_code:
+        return jsonify({"error": "reason_code is required"}), 400
+
+    db = SessionLocal()
+
+    try:
+        txn = db.query(Txn).filter(
+            Txn.txn_id == txn_id
+        ).first()
+
+        if txn is None:
+            return jsonify({"error": "Transaction not found"}), 404
+
+        if txn.business_date != date.today():
+            return jsonify({
+                "error": "Transaction can only be voided on the same business day"
+            }), 422
+
+        if txn.status != "completed":
+            return jsonify({
+                "error": "Only completed transactions can be voided"
+            }), 422
+
+        txn.status = "voided"
+
+        approval = ApprovalLog(
+            txn_id=txn.txn_id,
+            action="void",
+            manager_id=manager_id,
+            reason_code=reason_code,
+            created_at=datetime.now()
+        )
+
+        db.add(approval)
+        db.commit()
+
+        return jsonify({"status": "voided"}), 200
+
+    except SQLAlchemyError:
+        db.rollback()
+        return jsonify({"error": "Database error"}), 500
 
     finally:
         db.close()

@@ -1,3 +1,4 @@
+from dbm import error
 import sqlite3
 import json
 from pathlib import Path
@@ -85,7 +86,29 @@ class OfflineQueue:
             return "already_queued"
 
         # Enforce offline limits
-        self._check_offline_limits()
+        try:
+            self._check_offline_limits()
+
+        except ValueError as error:
+            if "4 hours" in str(error):
+                tenders = transaction.get("tenders", [])
+
+                methods = {
+                    tender.get("method")
+                    for tender in tenders
+                }
+
+                if methods.intersection({"card", "upi"}):
+                    raise ValueError(
+                        "Card and UPI payments are not allowed "
+                        "after the 4-hour offline limit"
+                    )
+
+                if "cash" not in methods:
+                    raise
+
+            else:
+                raise
 
         transaction_json = json.dumps(
             transaction,

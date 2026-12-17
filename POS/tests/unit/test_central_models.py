@@ -8,6 +8,7 @@ def test_all_tables_registered():
         "tender",
         "approval_log",
         "return_line",
+        "no_receipt_return",
     }
 
 

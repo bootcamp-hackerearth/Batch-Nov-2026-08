@@ -2,7 +2,8 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import CHAR, CheckConstraint, ForeignKey, String, DateTime
+from sqlalchemy import CHAR, CheckConstraint, ForeignKey, String
+from sqlalchemy.dialects.mysql import TIMESTAMP
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from pos.central.models.base import Base
@@ -17,10 +18,14 @@ class ApprovalLog(Base):
         default=lambda: str(uuid.uuid4())
     )
 
-    txn_id: Mapped[str] = mapped_column(
+    txn_id: Mapped[str | None] = mapped_column(
         CHAR(36),
         ForeignKey("txn.txn_id"),
-        nullable=False
+        nullable=True
+    )
+    return_id: Mapped[str | None] = mapped_column(
+    CHAR(36),
+    nullable=True
     )
 
     action: Mapped[str] = mapped_column(
@@ -36,7 +41,7 @@ class ApprovalLog(Base):
     )
 
     created_at: Mapped[datetime] = mapped_column(
-        DateTime, nullable=False
+        TIMESTAMP(), nullable=False
     )
 
     txn: Mapped["Txn"] = relationship(
