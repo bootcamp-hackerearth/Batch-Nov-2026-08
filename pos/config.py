@@ -24,5 +24,5 @@ class Config:
 
     DATABASE_URL=os.getenv("DATABASE_URL","mysql+pymysql://root@localhost:3306/pos_db")
 
-
+    SECRET_KEY=os.getenv("SECRET_KEY","blahblahblah_secret")
 

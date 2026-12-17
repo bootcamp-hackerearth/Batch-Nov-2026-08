@@ -12,13 +12,23 @@ from pos.domain.exceptions import (
     ReturnRuleError,
     SyncError
 )
+from flask_migrate import Migrate
+
+
+
+migrate=Migrate()
+
+
 def create_app():
     app=Flask(__name__)
 
     app.config["SQLALCHEMY_DATABASE_URI"]=Config.DATABASE_URL
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+    app.config["SECRET_KEY"]=Config.SECRET_KEY
+
 
     db.init_app(app)
+    migrate.init_app(app,db)
     app.register_blueprint(bp)
 
     @app.errorhandler(PosError)

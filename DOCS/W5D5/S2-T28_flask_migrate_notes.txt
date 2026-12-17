@@ -1,0 +1,17 @@
+Flask-Migrate Notes
+
+
+1. Why do we use Flask-Migrate?
+- db.create_all() creates tables, but it cannot update existing tables when we change our models.
+- Flask-Migrate helps us make changes to database tables without creating everything again.
+- Alembic keeps track of all database changes.
+2. Important commands
+- flask db init : Creates the migrations folder. We run this only once.
+- flask db migrate -m "message" : Checks the model changes and creates a migration file.
+- flask db upgrade : Applies the changes to the database.
+- flask db downgrade : Goes back to the previous migration.
+
+
+
+Inside create_app(), we add:
+migrate = Migrate()migrate.init_app(app, db)
