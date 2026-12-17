@@ -316,3 +316,71 @@ def sync_api():
             rejected.append({"txn_id": txn_id, "reason": str(err)})
 
     return jsonify({"accepted": accepted, "duplicates": duplicates, "rejected": rejected}), 200
+
+
+
+@bp.route("/reconciliation", methods=["GET"])
+def reconciliation_api():
+    store_id=request.args.get("store_id")
+    till_id=request.args.get("till_id")
+    day=request.args.get("date")
+    if not store_id or not till_id or not day:
+        raise ValueError("store_id, till_id, and date are required")
+    try:
+
+        dateeee=datetime.strptime(day,"%Y-%m-%d").date()
+
+    except ValueError:
+        raise ValueError("Invalid date format")
+    
+
+    #404 if the store or till as never used
+    if not db.session.query(TxnModel.txn_id).filter_by(store_id=store_id, till_id=till_id).first():
+        return jsonify({"error": "Store or till not found"}), 404
+    
+    bills=TxnModel.query.filter_by(store_id=store_id, till_id=till_id, business_date=dateeee).filter(TxnModel.status!='voided').all()
+
+    sales=[to_paise(float(b.grand_total)) for b in bills]
+
+    refund_rows=(
+        db.session.query(ReturnLineModel.refund_amount)
+        .join(TxnModel, ReturnLineModel.original_txn_id==TxnModel.txn_id)
+        .filter(
+            TxnModel.store_id==store_id,
+            TxnModel.till_id==till_id,
+            TxnModel.business_date==dateeee,
+            TxnModel.status!='voided',).all()
+
+    )
+    refunds=[to_paise(float(r[0])) for r in refund_rows]
+
+    tender_rows=(db.session.query(TenderModel.txn_id, TenderModel.amount,TxnModel.grand_total)
+    .join(TxnModel, TenderModel.txn_id==TxnModel.txn_id)
+    .filter(
+        TxnModel.store_id==store_id,
+        TxnModel.till_id==till_id,
+        TxnModel.business_date==dateeee,
+        TxnModel.status!='voided',).all()
+    )
+    tenders=[]
+    paid={}
+    grand={}
+    for txn_id , amount , grand_total in tender_rows:
+        p=to_paise(float(amount))
+        tenders.append(p)
+        paid[txn_id]=paid.get(txn_id,0)+p
+        grand[txn_id]=to_paise(float(grand_total))
+
+    changes=[]
+    for txn_id , totol_paid in paid.items():
+        extra=totol_paid-grand[txn_id]
+        if extra>0:
+            changes.append(extra)
+    
+    report=reconcile_till(store_id, till_id, dateeee,sales, refunds, tenders, changes)
+
+    return jsonify({
+        "difference": report["difference"]/100,
+        "exceptioon:":report["exception"],
+    }),200
+    
