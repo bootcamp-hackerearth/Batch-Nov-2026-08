@@ -1,4 +1,4 @@
-from datetime import date,datetime
+from datetime import date,datetime, timezone
 from sqlalchemy import func
 import uuid
 
@@ -12,6 +12,8 @@ from pos.domain.tenders import make_tender, validate_tender
 from pos.domain.totals import calc_totals
 from pos.domain.returns import return_no_receipt, return_with_receipt
 
+
+from pos.till.void_services import void_sale
 
 bp=Blueprint("pos_api", __name__, url_prefix="/api/v1")
 
@@ -141,7 +143,7 @@ def return_receipt_api(txn_id):
 
     return jsonify({
         "return_id": res['return_id'],
-        'refund_amount': round(res['refund_amount']/100,2).
+        'refund_amount': round(res['refund_amount']/100,2),
     }),201
 
 
@@ -200,3 +202,116 @@ def return_no_receipt_api():
         "return_id": res["return_id"],
         "refund_amount": round(res["refund_amount"]/100,2),
     }),201
+
+@bp.route("/transactions/<txn_id>/void", methods=["POST"])
+def voide_transaction_api(txn_id):
+    txn_row=db.session.get(TxnModel,txn_id)
+    if not txn_row:
+        return jsonify({"error": "Txn not found"}), 404
+    data=request.get_json() or {}
+    txn_obj=Txn(
+        txn_row.txn_id,
+        txn_row.store_id,
+        txn_row.till_id,
+        txn_row.cashier_id,
+        txn_row.business_date,
+        txn_row.status,
+    )
+    log=void_sale(txn_obj, date.today(), data.get("manager_id"), data.get("manager_pin"), data.get("reason_code"),)
+    
+    txn_row.status=txn_obj.status
+
+    db.session.add(ApprovalLogModel(
+        id=log.id,
+        txn_id=log.txn_id,
+        action=log.action,
+        manager_id=log.manager_id,
+        reason_code=log.reason_code,
+        created_at=log.created_at,
+    ))
+    db.session.commit()
+    return jsonify({"status": "voided"}), 200
+
+
+@bp.route("/sync", methods=["POSTS"])
+def sync_api():
+    data=request.get_json() or {}
+    txns=data.get("transactions",[])
+    if not isinstance(txns, list) or len(txns)>500:
+        raise ValueError("invalid transactions format")
+
+    accepted=[]
+    duplicates=[]
+    rejected=[]
+    seen=set()
+
+    for t in txns:
+        txn_id=str(t.get("txn_id", "")).strip()
+        if not txn_id:
+            rejected.append({"txn_id": "", "reason": "missing txn_id"})
+            continue
+
+        if txn_id in seen or db.session.get(TxnModel, txn_id):
+            duplicates.append(txn_id)
+            continue
+
+        try:
+            line_objs=[]
+            for i, item in enumerate(t.get("lines", []), 1):
+                line_objs.append(Txn_line(
+                    txn_id=txn_id,
+                    line_no=item.get("line_no", i),
+                    sku_id=item["sku_id"],
+                    qty=int(item["qty"]),
+                    unit_price=to_paise(float(item["unit_price"])),
+                    line_discount_pct=float(item.get("line_discount_pct", 0)),
+                    tax_rate=int(item.get("tax_rate", 18)),
+                ))
+
+            totals=calc_totals(line_objs)
+            if "grand_total" in t and to_paise(float(t["grand_total"]))!=totals["grand_total"]:
+                raise ValueError("totals do not match")
+
+            tender_objs=[]
+            for seq, td in enumerate(t.get("tenders", []), 1):
+                tender_objs.append(make_tender(
+                    txn_id, td.get("seq", seq), td["method"],
+                    to_paise(float(td["amount"])), td.get("reference"),
+                ))
+            if tender_objs:
+                validate_tender(totals["grand_total"], tender_objs)
+
+            db.session.add(TxnModel(
+                txn_id=txn_id,
+                store_id=t.get("store_id", Config.STORE_ID),
+                till_id=t.get("till_id", Config.TILL_ID),
+                cashier_id=t.get("cashier_id", "C01"),
+                business_date=date.today(),
+                status="completed",
+                subtotal=round(totals["subtotal"]/100, 2),
+                discount_total=round(totals["discount_total"]/100, 2),
+                tax_total=round(totals["tax_total"]/100, 2),
+                grand_total=round(totals["grand_total"]/100, 2),
+                offline=True,
+                synced_at=datetime.now(timezone.utc),
+            ))
+            for l in line_objs:
+                db.session.add(TxnLineModel(
+                    txn_id=txn_id, line_no=l.line_no, sku_id=l.sku_id,
+                    qty=l.qty, unit_price=round(l.unit_price/100, 2),
+                    line_discount_pct=l.line_discount_pct, tax_rate=l.tax_rate,
+                    line_total=round(l.line_total/100, 2),
+                ))
+            for td in tender_objs:
+                db.session.add(TenderModel(
+                    txn_id=txn_id, seq=td.seq, method=td.method,
+                    amount=round(td.amount/100, 2), reference=td.reference,
+                ))
+            db.session.commit()
+            seen.add(txn_id)
+            accepted.append(txn_id)
+        except Exception as err:
+            db.session.rollback()
+            rejected.append({"txn_id": txn_id, "reason": str(err)})
+
+    return jsonify({"accepted": accepted, "duplicates": duplicates, "rejected": rejected}), 200
