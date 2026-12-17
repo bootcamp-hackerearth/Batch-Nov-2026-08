@@ -1,4 +1,4 @@
-# RET-CP-02 – POS & In-Store Transaction Management
+# RET-CP-08 – POS & In-Store Transaction Management
 
 ## Problem Statement
 
