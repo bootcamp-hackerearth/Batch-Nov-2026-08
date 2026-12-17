@@ -156,7 +156,7 @@ def return_no_receipt_api():
     mobile=data.get('mobile',"")
 
     if "refund_amount" in data:
-        refund_paise=to_paise(float(date["refund_amount"]))
+        refund_paise=to_paise(float(data["refund_amount"]))
     elif data.get("lines"):
         refund_paise=sum(to_paise(float(i["unit_price"]))* int(i.get("qty",1)) for i in data["lines"])
     else:
@@ -179,7 +179,7 @@ def return_no_receipt_api():
         original_txn_id=None, 
         line_no=returnlist.line_no,
         qty_returned=returnlist.qty_returned,
-        refund_amount=returnlist.refund_amount,
+        refund_amount=round(returnlist.refund_amount/100,2),
         mobile=mobile,
         created_at=returnlist.created_at,
     ))
@@ -381,6 +381,6 @@ def reconciliation_api():
 
     return jsonify({
         "difference": report["difference"]/100,
-        "exceptioon:":report["exception"],
+        "exceptions":report["exceptions"],
     }),200
     
