@@ -1,0 +1,14 @@
+sql joins
+
+
+join:
+    - combines rows from 2 tables using a matching column (usually id = foreign key)
+
+types:
+    - INNER JOIN -> only rows that match in BOTH tables
+    - LEFT JOIN -> all rows from left table, matching right rows, NULL if no match
+    - self join -> same table joined to itself (alias b1 and b2)
+
+where used in POS:
+    - EOD reconciliation joins txn with tender and return_line
+      so we can sum sales, payments and refunds for one store/till/date
