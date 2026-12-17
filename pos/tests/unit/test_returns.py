@@ -1,7 +1,10 @@
 import unittest
-from pos.domain.returns import create_no_receipt_return
+from pos.domain.returns import (
+    create_return,
+    create_no_receipt_return,
+    validate_return_window
+)
 from datetime import date, timedelta
-from pos.domain.returns import validate_return_window
 
 
 class TestReturns(unittest.TestCase):
@@ -42,6 +45,18 @@ class TestReturns(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             validate_return_window(sale_date)
+
+    def test_return_quantity_limit(self):
+        original_lines = [
+            {
+                "line_no": 1,
+                "qty": 2,
+                "unit_price": 10000
+            }
+        ]
+
+        with self.assertRaises(ValueError):
+            create_return("TXN-001", original_lines, 1, 3)
 
 
 if __name__ == "__main__":
