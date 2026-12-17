@@ -5,7 +5,7 @@ from pos.config import Config
 from pos.domain.exceptions import PosError
 from pos.domain.models import Txn_line, to_paise, to_rupees
 from pos.domain.returns import return_no_receipt, return_with_receipt
-from pos.domain.tenders import make_tender, validate_tender
+from pos.domain.tenders import make_tender
 from pos.domain.totals import calc_totals
 from pos.reports.reconciliation import reconcile_till
 from pos.sync.sync_service import sync_offline
@@ -20,7 +20,6 @@ def main():
     with open("pos/data/sample/sample_sku.csv", "r", encoding="utf-8") as f:
         for row in csv.DictReader(f):
             skus[row["sku_id"]]=row
-    print(skus)
 
     store=SalesStore()
     queue=OfflineQueue("pos/data/offline_queue.json", Config.OFFLINE_MAX_TXNS, Config.OFFLINE_MAX_HOURS)
@@ -88,12 +87,25 @@ def main():
                 #create sale takes cashierid, lines of prodcut, tenders, txn_id, date, offline, mng_id, mng_pin, reason_code
                 sale_object=store.create_sale("C01", lines, [tender], bill_id, date.today(), offline, mgr_id, mgr_pin, reason)
                 if offline:
-                    queue.enqueue(bill_id, {"txn_id": bill_id, "grand_total": sale_object["txn"].grand_total}, [tender.method])
-                print(f"sale_object is {sale_object}")
+                    # keep the full bill in the queue so /api/v1/sync can accept it later
+                    payload={
+                        "txn_id": bill_id,
+                        "grand_total": sale_object["txn"].grand_total/100,
+                        "lines": [
+                            {
+                                "sku_id": l.sku_id,
+                                "qty": l.qty,
+                                "unit_price": l.unit_price/100,
+                                "line_discount_pct": l.line_discount_pct,
+                                "tax_rate": l.tax_rate,
+                            }
+                            for l in lines
+                        ],
+                        "tenders": [{"method": tender.method, "amount": tender.amount/100, "reference": tender.reference}],
+                    }
+                    queue.enqueue(bill_id, payload, [tender.method])
                 bill_lines[bill_id]=lines
-                print(f"bill_lines is {bill_lines}")
                 bill_tenders[bill_id]=tender.amount
-                print(f"billtender is {bill_tenders}")
                 print("Bill saved:", bill_id, "| Total: Rs."+to_rupees(sale_object["txn"].grand_total), "| Change: Rs."+to_rupees(sale_object["change"]))
 
             elif choice=="3":

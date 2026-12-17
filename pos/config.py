@@ -17,12 +17,12 @@ class Config:
     # disc % cap before manager pin needed
     LINE_DISCOUNT_LIMIT_PCT=int(os.getenv("LINE_DISCOUNT_LIMIT_PCT", "10"))
     TOTAL_DISCOUNT_LIMIT_PCT=int(os.getenv("TOTAL_DISCOUNT_LIMIT_PCT", "15"))
-    # max no reciept refund per phn in 1 day (rupees)
+    # max no receipt refund per phone in 1 day (rupees)
     NO_RECEIPT_DAILY_LIMIT_INR=int(os.getenv("NO_RECEIPT_DAILY_LIMIT_INR", "2000"))
     # manager id -> pin dict
     MANAGER_PINS={"M01": os.getenv("MANAGER_PIN", "1234")}
 
     DATABASE_URL=os.getenv("DATABASE_URL","mysql+pymysql://root@localhost:3306/pos_db")
 
-    SECRET_KEY=os.getenv("SECRET_KEY","blahblahblah_secret")
+    SECRET_KEY=os.getenv("SECRET_KEY","dev-secret-key")
 
