@@ -1,7 +1,7 @@
-cat > .gitignore <<'EOF'
 # SQLite databases
 offline.db
 pos_transactions.db
+migration_autogen.db
 *.db
 *.sqlite
 *.sqlite3
@@ -9,6 +9,7 @@ pos_transactions.db
 # Environment variables and secrets
 .env
 .env.*
+!.env.example
 
 # Python cache
 __pycache__/
@@ -32,4 +33,3 @@ env/
 # Operating system files
 .DS_Store
 Thumbs.db
-EOF

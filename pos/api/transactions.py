@@ -396,10 +396,12 @@ def return_transaction(txn_id):
             "refund_amount": str(refund_total)
         }), 201
 
-    except Exception:
+    except Exception as error:
         db.rollback()
+        # Temporary diagnostic detail to identify the database/runtime error.
+        print("RETURN ERROR:", repr(error))
         return jsonify({
-            "error": "Unable to process return"
+            "error": str(error)
         }), 500
 
     finally:
