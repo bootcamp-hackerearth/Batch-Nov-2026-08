@@ -1,0 +1,144 @@
+# W5D2 – SQL JOINs
+## S2-T19 – Foundation / Learning Task
+
+## 1. Objective
+
+Understand SQL JOINs in simple steps and learn how to retrieve related data from multiple tables using common columns.
+
+## 2. What is a JOIN?
+
+A JOIN is used to combine rows from two or more tables based on a related column between them.
+
+For example, in a library database:
+- `books` stores book details.
+- `members` stores member details.
+- `loans` stores borrowing details.
+
+The `loans` table connects books and members using `book_id` and `member_id`.
+
+## 3. Types of SQL JOINs
+
+### 3.1 INNER JOIN
+
+Returns only the matching records from both tables.
+
+```sql
+SELECT books.title, loans.loan_date
+FROM books
+INNER JOIN loans
+ON books.book_id = loans.book_id;
+```
+
+**Use:** Display only books that have been borrowed.
+
+### 3.2 LEFT JOIN
+
+Returns all records from the left table and matching records from the right table. If there is no match, the right-side columns contain `NULL`.
+
+```sql
+SELECT books.title, loans.loan_date
+FROM books
+LEFT JOIN loans
+ON books.book_id = loans.book_id;
+```
+
+**Use:** Display all books, including books that have never been borrowed.
+
+### 3.3 RIGHT JOIN
+
+Returns all records from the right table and matching records from the left table. If there is no match, the left-side columns contain `NULL`.
+
+```sql
+SELECT members.member_name, loans.loan_date
+FROM loans
+RIGHT JOIN members
+ON loans.member_id = members.member_id;
+```
+
+**Use:** Display all members, including members who have never borrowed a book.
+
+### 3.4 CROSS JOIN
+
+Returns every possible combination of rows from two tables.
+
+```sql
+SELECT books.title, members.member_name
+FROM books
+CROSS JOIN members;
+```
+
+**Use:** Generate all possible book and member combinations.
+
+### 3.5 SELF JOIN
+
+A table is joined with itself to compare rows within the same table.
+
+```sql
+SELECT 
+    A.member_name AS Member1,
+    B.member_name AS Member2
+FROM members A
+JOIN members B
+ON A.member_id < B.member_id;
+```
+
+**Use:** Compare records within the same table.
+
+## 4. Joining Multiple Tables
+
+We can join more than two tables using multiple JOIN conditions.
+
+```sql
+SELECT 
+    members.member_name,
+    books.title,
+    loans.loan_date
+FROM loans
+INNER JOIN members
+ON loans.member_id = members.member_id
+INNER JOIN books
+ON loans.book_id = books.book_id;
+```
+
+**Use:** Display which member borrowed which book and on what date.
+
+## 5. Important JOIN Concepts
+
+- **Primary Key (PK):** Uniquely identifies each row in a table.
+- **Foreign Key (FK):** Connects one table to another.
+- **ON:** Specifies the condition used to match records.
+- **Aliases:** Short names given to tables to make queries easier to read.
+- **NULL:** Represents missing or unmatched values in an outer JOIN.
+- **Multiple JOINs:** Combine data from three or more related tables.
+
+## 6. Difference Between JOIN Types
+
+| JOIN Type | Result |
+|---|---|
+| INNER JOIN | Only matching records |
+| LEFT JOIN | All left records and matching right records |
+| RIGHT JOIN | All right records and matching left records |
+| CROSS JOIN | Every possible combination |
+| SELF JOIN | Compares records within the same table |
+
+## 7. JOINs in POS Applications
+
+JOINs are useful in Point of Sale applications:
+
+- Combine transaction details with customer information.
+- Display products along with their category names.
+- Retrieve order details with product information.
+- Connect sales records with payment details.
+- Generate reports using multiple related tables.
+
+## 8. Key Learnings
+
+- Learned how JOINs combine data from multiple tables.
+- Understood INNER JOIN, LEFT JOIN, RIGHT JOIN, CROSS JOIN and SELF JOIN.
+- Learned how primary keys and foreign keys establish relationships.
+- Practised joining multiple tables using common columns.
+- Understood how JOINs help retrieve meaningful information for reports and applications.
+
+## 9. Conclusion
+
+SQL JOINs help retrieve related information from multiple tables without storing duplicate data. Understanding different JOIN types and their conditions provides a strong foundation for writing queries and implementing database operations in the RET-CP-02 project.
