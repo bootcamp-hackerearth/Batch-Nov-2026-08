@@ -1,4 +1,4 @@
-"""POST /api/v1/transactions: create a completed sale (F-01), idempotent on txn_id."""
+"""Transactions: create a sale (F-01) and void a sale (F-09)."""
 from __future__ import annotations
 
 import uuid
@@ -14,6 +14,7 @@ from pos.database import repository
 from pos.domain.models import TransactionLine, make_tender
 from pos.domain.money import decimal_to_paise, paise_to_decimal
 from pos.domain.sales import create_sale
+from pos.domain.voids import void_sale
 from pos.exceptions import RequestError
 
 bp = Blueprint("transactions", __name__, url_prefix="/api/v1")
@@ -26,6 +27,15 @@ ERROR_STATUS = {
     "tender short": 422,
     "tender does not match total": 422,
 }
+VOID_ERROR_STATUS = {
+    "manager required": 403,
+    "not the same business day": 422,
+    "only a completed sale can be voided": 422,
+}
+
+# A till checks the manager's PIN at the moment of approval and never sends it later.
+# For a synced sale the server therefore accepts the manager_id and this marker instead.
+TILL_CHECKED = "checked-at-till"
 
 
 # ---- reading the request --------------------------------------------------
@@ -111,7 +121,63 @@ def parse_tenders(raw: Any, txn_id: str) -> list[Any]:
     return tenders
 
 
-# ---- the endpoint ---------------------------------------------------------
+def parse_business_date(value: Any, required: bool) -> date:
+    if value is None and not required:
+        return date.today()
+    try:
+        return date.fromisoformat(value)
+    except (TypeError, ValueError):
+        raise RequestError("business_date must look like 2026-12-03") from None
+
+
+def build_sale(txn_id: str, body: dict[str, Any],
+               from_till: bool = False) -> tuple[dict[str, Any], list[TransactionLine], list[Any]]:
+    """Check a sale and run the Sprint 1 sale rules.
+
+    Used by POST /transactions and by POST /sync. A sale that comes from a till
+    (sync) must say its store, till and business date, and is always an offline sale.
+    """
+    lines = parse_lines(body.get("lines"), txn_id)
+    tenders = parse_tenders(body.get("tenders"), txn_id)
+    approval = body.get("approval") or {}
+    if not isinstance(approval, dict):
+        raise RequestError("approval must be an object")
+    business_date = parse_business_date(body.get("business_date"), required=from_till)
+
+    if from_till:
+        store_id = text_field(body, "store_id", 20)
+        till_id = text_field(body, "till_id", 20)
+        offline = True
+    else:
+        store_id = text_field(body, "store_id", 20, default=config.STORE_ID)
+        till_id = text_field(body, "till_id", 20, default=config.TILL_ID)
+        offline = body.get("offline", False)
+        if not isinstance(offline, bool):
+            raise RequestError("offline must be true or false")
+
+    manager_id = optional_text(approval, "manager_id", 50)
+    manager_pin = optional_text(approval, "manager_pin", 20)
+    if from_till and manager_id and not manager_pin:
+        manager_pin = TILL_CHECKED
+
+    result = create_sale(
+        txn_id, store_id, till_id, text_field(body, "cashier_id", 50),
+        business_date, lines, tenders, offline=offline,
+        manager_id=manager_id, manager_pin=manager_pin,
+        reason_code=optional_text(approval, "reason_code", 30))
+    if not result["valid"]:
+        raise RequestError(result["error"], ERROR_STATUS.get(result["error"], 400))
+    return result, lines, tenders
+
+
+def read_path_txn_id(value: str) -> str:
+    try:
+        return str(uuid.UUID(value))
+    except ValueError:
+        raise RequestError("txn_id in the URL must be a UUID") from None
+
+
+# ---- create a sale --------------------------------------------------------
 
 def summary(txn_id: str, grand_total: Decimal, tax_total: Decimal) -> Response:
     # Decimal values are sent as text with 2 decimals, e.g. "2124.00": exact, no float rounding
@@ -131,31 +197,7 @@ def create_transaction() -> tuple[Response, int]:
     if not isinstance(body, dict):
         raise RequestError("body must be a JSON object")
 
-    lines = parse_lines(body.get("lines"), txn_id)
-    tenders = parse_tenders(body.get("tenders"), txn_id)
-    approval = body.get("approval") or {}
-    if not isinstance(approval, dict):
-        raise RequestError("approval must be an object")
-    try:
-        business_date = date.fromisoformat(body.get("business_date") or date.today().isoformat())
-    except (TypeError, ValueError):
-        raise RequestError("business_date must look like 2026-12-03") from None
-    if not isinstance(body.get("offline", False), bool):
-        raise RequestError("offline must be true or false")
-
-    result = create_sale(
-        txn_id,
-        text_field(body, "store_id", 20, default=config.STORE_ID),
-        text_field(body, "till_id", 20, default=config.TILL_ID),
-        text_field(body, "cashier_id", 50),
-        business_date, lines, tenders,
-        offline=body.get("offline", False),
-        manager_id=optional_text(approval, "manager_id", 50),
-        manager_pin=optional_text(approval, "manager_pin", 20),
-        reason_code=optional_text(approval, "reason_code", 30))
-    if not result["valid"]:
-        raise RequestError(result["error"], ERROR_STATUS.get(result["error"], 400))
-
+    result, lines, tenders = build_sale(txn_id, body)
     txn = result["transaction"]
     try:
         repository.save_sale(txn, lines, tenders, result["approval"])
@@ -168,3 +210,29 @@ def create_transaction() -> tuple[Response, int]:
 
     return summary(txn_id, paise_to_decimal(txn.grand_total),
                    paise_to_decimal(txn.tax_total)), 201
+
+
+# ---- void a sale ----------------------------------------------------------
+
+@bp.post("/transactions/<txn_id>/void")
+def void_transaction(txn_id: str) -> tuple[Response, int]:
+    txn_id = read_path_txn_id(txn_id)
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict):
+        raise RequestError("body must be a JSON object")
+    manager_id = optional_text(body, "manager_id", 50)
+    manager_pin = optional_text(body, "manager_pin", 20)
+    reason_code = optional_text(body, "reason_code", 30)
+
+    sale = repository.lock_transaction(txn_id)
+    if sale is None:
+        raise RequestError("sale not found", 404)
+
+    result = void_sale(sale, date.today(), manager_id, manager_pin, reason_code)
+    if not result["valid"]:
+        raise RequestError(result["error"], VOID_ERROR_STATUS.get(result["error"], 400))
+    if not reason_code:            # asked only once we know the caller is a manager
+        raise RequestError("reason_code is required")
+
+    repository.save_void(txn_id, result["approval"])
+    return jsonify(status=result["status"]), 200

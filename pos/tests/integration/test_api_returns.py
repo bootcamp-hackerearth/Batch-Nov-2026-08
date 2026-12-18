@@ -321,3 +321,20 @@ def test_a_return_must_name_its_sale_or_its_customer(app):
         with pytest.raises(DBAPIError):
             db.session.commit()
         db.session.rollback()
+
+def test_a_database_error_while_saving_a_no_receipt_return_undoes_everything(
+        client, app, count, monkeypatch):
+    """The approval row cannot be saved (its id is taken), so the whole return must be undone."""
+    fixed = uuid.uuid4()
+    with app.app_context():
+        db.session.add(ApprovalLog(id=str(fixed), txn_id=None, action="return_no_receipt",
+                                   manager_id="M99"))
+        db.session.commit()
+
+    monkeypatch.setattr("uuid.uuid4", lambda: fixed)          # the new approval gets the same id
+    response = no_receipt(client, "1500.00", **MANAGER)
+    monkeypatch.undo()
+
+    assert response.status_code == 500
+    assert count(ReturnLine) == 0                             # the return lines were rolled back
+    assert count(ApprovalLog) == 1                            # only the row that was there before

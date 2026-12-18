@@ -20,7 +20,8 @@ def find_transaction(txn_id: str) -> db_models.Txn | None:
 def save_sale(txn: domain_models.Transaction,
               lines: list[domain_models.TransactionLine],
               tenders: list[domain_models.Tender],
-              approval: domain_models.ApprovalLog | None) -> None:
+              approval: domain_models.ApprovalLog | None,
+              synced_at: datetime | None = None) -> None:
     """Save the whole sale, or nothing at all (commit, or rollback on any error)."""
     try:
         db.session.add(db_models.Txn(
@@ -30,7 +31,7 @@ def save_sale(txn: domain_models.Transaction,
             discount_total=paise_to_decimal(txn.discount_total),
             tax_total=paise_to_decimal(txn.tax_total),
             grand_total=paise_to_decimal(txn.grand_total),
-            offline=txn.offline))
+            offline=txn.offline, synced_at=synced_at))
         db.session.flush()              # the header first: the rows below point to it
 
         for line in lines:
@@ -135,6 +136,38 @@ def save_no_receipt_return(return_lines: list[domain_models.ReturnLine], mobile:
             db.session.add(db_models.ApprovalLog(
                 id=approval.id, txn_id=None, action=approval.action,
                 manager_id=approval.manager_id, reason_code=approval.reason_code))
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        raise
+
+# ---- void ------------------------------------------------------------------
+
+def lock_transaction(txn_id: str) -> domain_models.Transaction | None:
+    """Read a sale and lock its row until the request ends (so a void and a return cannot mix)."""
+    row = db.session.get(db_models.Txn, txn_id, with_for_update=True)
+    if row is None:
+        return None
+    return domain_models.Transaction(
+        row.txn_id, row.store_id, row.till_id, row.cashier_id, row.business_date,
+        status=row.status, subtotal=decimal_to_paise(row.subtotal),
+        discount_total=decimal_to_paise(row.discount_total),
+        tax_total=decimal_to_paise(row.tax_total),
+        grand_total=decimal_to_paise(row.grand_total), offline=row.offline)
+
+
+def save_void(txn_id: str, approval: domain_models.ApprovalLog) -> None:
+    """Mark the sale as voided and log the manager's approval, or do nothing at all.
+
+    Nothing is deleted: the sale, its lines and its tenders stay as they were.
+    """
+    try:
+        row = db.session.get(db_models.Txn, txn_id)
+        if row is not None:
+            row.status = "voided"
+        db.session.add(db_models.ApprovalLog(
+            id=approval.id, txn_id=approval.txn_id, action=approval.action,
+            manager_id=approval.manager_id, reason_code=approval.reason_code))
         db.session.commit()
     except Exception:
         db.session.rollback()
