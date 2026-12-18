@@ -1,0 +1,426 @@
+{
+  "info": {
+    "name": "RET-CP-02 POS API - acceptance tests T-01 to T-04",
+    "description": "Run top to bottom (Collection Runner). Start the API first: python -m flask --app pos.api run --debug",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5000"
+    }
+  ],
+  "item": [
+    {
+      "name": "T-01 Discount and tax example (qty 2, 1180.00, 10%, tax 18)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"t01_id\", pm.variables.replaceIn(\"{{$guid}}\"));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"T-01: status is 201 Created\", function () { pm.response.to.have.status(201); });",
+              "const body = pm.response.json();",
+              "pm.test(\"T-01: line total / grand total is 2124.00\", function () { pm.expect(body.grand_total).to.eql(\"2124.00\"); });",
+              "pm.test(\"T-01: tax component is 324.00\", function () { pm.expect(body.tax_total).to.eql(\"324.00\"); });",
+              "pm.test(\"T-01: the answer carries the txn_id\", function () { pm.expect(body.txn_id).to.eql(pm.collectionVariables.get(\"t01_id\")); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{t01_id}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/transactions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "transactions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cashier_id\": \"C01\",\n  \"lines\": [\n    {\n      \"sku_id\": \"SKU001\",\n      \"qty\": 2,\n      \"unit_price\": \"1180.00\",\n      \"line_discount_pct\": 10,\n      \"tax_rate\": 18\n    }\n  ],\n  \"tenders\": [\n    {\n      \"method\": \"cash\",\n      \"amount\": \"2124.00\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "T-02a Tender mismatch (cash 2000.00 for 2124.00)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"t02_id\", pm.variables.replaceIn(\"{{$guid}}\"));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"T-02: status is 422\", function () { pm.response.to.have.status(422); });",
+              "pm.test(\"T-02: the error says tender short\", function () { pm.expect(pm.response.json().error).to.eql(\"tender short\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{t02_id}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/transactions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "transactions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cashier_id\": \"C01\",\n  \"lines\": [\n    {\n      \"sku_id\": \"SKU001\",\n      \"qty\": 2,\n      \"unit_price\": \"1180.00\",\n      \"line_discount_pct\": 10,\n      \"tax_rate\": 18\n    }\n  ],\n  \"tenders\": [\n    {\n      \"method\": \"cash\",\n      \"amount\": \"2000.00\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "T-02b Same txn_id with the right payment (proves nothing was inserted)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"T-02: 201 Created, not 200 - so T-02a stored no transaction\", function () { pm.response.to.have.status(201); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{t02_id}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/transactions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "transactions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cashier_id\": \"C01\",\n  \"lines\": [\n    {\n      \"sku_id\": \"SKU001\",\n      \"qty\": 2,\n      \"unit_price\": \"1180.00\",\n      \"line_discount_pct\": 10,\n      \"tax_rate\": 18\n    }\n  ],\n  \"tenders\": [\n    {\n      \"method\": \"cash\",\n      \"amount\": \"2124.00\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "T-03a Sync one sale (first time)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"t03_id\", pm.variables.replaceIn(\"{{$guid}}\"));",
+              "pm.collectionVariables.set(\"t03_store\", \"S\" + Date.now());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"T-03: status is 200\", function () { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "pm.test(\"T-03: the sale is accepted\", function () { pm.expect(body.accepted).to.include(pm.collectionVariables.get(\"t03_id\")); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/sync",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "sync"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"transactions\": [\n    {\n      \"txn_id\": \"{{t03_id}}\",\n      \"store_id\": \"{{t03_store}}\",\n      \"till_id\": \"T01\",\n      \"cashier_id\": \"C01\",\n      \"business_date\": \"2026-12-02\",\n      \"grand_total\": \"2124.00\",\n      \"lines\": [\n        {\n          \"sku_id\": \"SKU001\",\n          \"qty\": 2,\n          \"unit_price\": \"1180.00\",\n          \"line_discount_pct\": 10,\n          \"tax_rate\": 18\n        }\n      ],\n      \"tenders\": [\n        {\n          \"method\": \"cash\",\n          \"amount\": \"2124.00\"\n        }\n      ]\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "T-03b Sync the same txn_id again",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"T-03: status is 200\", function () { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "pm.test(\"T-03: the second post returns it in duplicates\", function () { pm.expect(body.duplicates).to.include(pm.collectionVariables.get(\"t03_id\")); });",
+              "pm.test(\"T-03: nothing is accepted the second time\", function () { pm.expect(body.accepted).to.have.lengthOf(0); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/sync",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "sync"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"transactions\": [\n    {\n      \"txn_id\": \"{{t03_id}}\",\n      \"store_id\": \"{{t03_store}}\",\n      \"till_id\": \"T01\",\n      \"cashier_id\": \"C01\",\n      \"business_date\": \"2026-12-02\",\n      \"grand_total\": \"2124.00\",\n      \"lines\": [\n        {\n          \"sku_id\": \"SKU001\",\n          \"qty\": 2,\n          \"unit_price\": \"1180.00\",\n          \"line_discount_pct\": 10,\n          \"tax_rate\": 18\n        }\n      ],\n      \"tenders\": [\n        {\n          \"method\": \"cash\",\n          \"amount\": \"2124.00\"\n        }\n      ]\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "T-03c One row in the txn table (reconciliation sales_count)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"T-03: status is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"T-03: exactly one sale is stored for this store\", function () { pm.expect(pm.response.json().sales_count).to.eql(1); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reconciliation?store_id={{t03_store}}&till_id=T01&date=2026-12-02",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "reconciliation"
+          ],
+          "query": [
+            {
+              "key": "store_id",
+              "value": "{{t03_store}}"
+            },
+            {
+              "key": "till_id",
+              "value": "T01"
+            },
+            {
+              "key": "date",
+              "value": "2026-12-02"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "T-04a Create a sale of qty 2",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"t04_id\", pm.variables.replaceIn(\"{{$guid}}\"));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"T-04: the sale is created\", function () { pm.response.to.have.status(201); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{t04_id}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/transactions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "transactions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cashier_id\": \"C01\",\n  \"lines\": [\n    {\n      \"sku_id\": \"SKU001\",\n      \"qty\": 2,\n      \"unit_price\": \"1180.00\",\n      \"line_discount_pct\": 10,\n      \"tax_rate\": 18\n    }\n  ],\n  \"tenders\": [\n    {\n      \"method\": \"cash\",\n      \"amount\": \"2124.00\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "T-04b Return qty 3 of the 2 sold",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"T-04: status is 422\", function () { pm.response.to.have.status(422); });",
+              "pm.test(\"T-04: the error says quantity exceeds sold\", function () { pm.expect(pm.response.json().error).to.eql(\"quantity exceeds sold\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/transactions/{{t04_id}}/returns",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "transactions",
+            "{{t04_id}}",
+            "returns"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"lines\": [\n    {\n      \"line_no\": 1,\n      \"qty\": 3\n    }\n  ],\n  \"refund_tender\": \"cash\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    }
+  ]
+}
