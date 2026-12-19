@@ -1,0 +1,50 @@
+SUBQUERIES & CORRELATED SUBQUERIES
+
+1.  What is a subquery?
+
+-   A subquery is a query written inside another SQL query.
+-   The inner query runs to provide a result for the outer query.
+-   It is also called a nested query.
+
+Basic structure: SELECT column_name FROM table_name WHERE column_name =( SELECT column_name FROM another_table );
+
+2.  Why do we use subqueries?
+
+-   To use the result of one query inside another query.
+-   To filter records based on another table or calculation.
+-   To make some SQL tasks easier to understand.
+
+3.  Types of subqueries
+
+A. Single-row subquery - Returns only one row/value. - Common operators:
+=, >, <, >=, <=.
+
+Example: SELECT title, price FROM books WHERE price > ( SELECT
+AVG(price) FROM books );
+
+
+B. Multiple-row subquery - Returns more than one row. - Common
+operators: IN, ANY, ALL.
+
+Example: SELECT title FROM books WHERE author_id IN ( SELECT author_id
+FROM authors WHERE mentor_id IS NOT NULL );
+
+
+C. Subquery in the FROM clause - A subquery can be used like a temporary
+table. - It must usually have an alias.
+
+Example: SELECT author_id, average_price FROM ( SELECT author_id,
+AVG(price) AS average_price FROM books GROUP BY author_id ) AS
+author_prices;
+
+4.  What is a correlated subquery?
+
+-   A correlated subquery is an inner query that refers to a column from
+    the outer query.
+-   It depends on the current row being checked by the outer query.
+-   It is evaluated for each relevant outer row (conceptually).
+
+Example: SELECT b.title, b.price, b.author_id FROM books AS b WHERE
+b.price > ( SELECT AVG(b2.price) FROM books AS b2 WHERE b2.author_id =
+b.author_id );
+

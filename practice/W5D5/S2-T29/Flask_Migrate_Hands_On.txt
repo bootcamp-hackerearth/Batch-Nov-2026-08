@@ -1,0 +1,145 @@
+## Flask-Migrate and Environment Variables
+
+**Project:** library_api
+**Database:** library_practice
+**Table:** books
+
+---
+
+# PART 1: FLASK-MIGRATE
+
+## 1. Install Flask-Migrate
+
+Command:
+
+```powershell
+python -m pip install Flask-Migrate
+```
+
+**Purpose:** Flask-Migrate helps manage database table structure changes using migration files.
+
+## 2. Configure Flask-Migrate
+
+File: `api/__init__.py`
+
+Added:
+
+```python
+from flask_migrate import Migrate
+
+migrate = Migrate()
+```
+
+Inside `create_app()`:
+
+```python
+db.init_app(app)
+migrate.init_app(app, db)
+```
+
+**Explanation:**
+
+- `Migrate()` creates a migration object.
+- `migrate.init_app(app, db)` connects Flask-Migrate with Flask and SQLAlchemy.
+
+## 3. Initialize migrations
+
+Command:
+
+```powershell
+python -m flask --app run db init
+```
+
+**Purpose:** Creates the `migrations/` folder.
+
+It contains:
+
+- `alembic.ini`
+- `env.py`
+- `README`
+- `versions/`
+
+## 4. Generate the initial migration
+
+Command:
+
+```powershell
+python -m flask --app run db migrate -m "Initial migration"
+```
+
+**Purpose:**
+
+- Compares SQLAlchemy models with database tables.
+- Detects schema differences.
+- Creates a migration script inside `migrations/versions/`.
+
+**Important observation:** It detected the `loans` table as removed because there was no corresponding model. We inspected the generated migration and proceeded because that table was not needed for this exercise.
+
+## 5. Apply the initial migration
+
+Command:
+
+```powershell
+python -m flask --app run db upgrade
+```
+
+**Purpose:** Applies the migration changes to the MySQL database.
+
+Result: Initial migration successfully applied.
+
+## 6. Add a new column to the Book model
+
+File: `api/models.py`
+
+Inside the `Book` class, added:
+
+```python
+description = db.Column(db.String(255), nullable=True)
+```
+
+**Explanation:**
+
+- `description`: Column name.
+- `String(255)`: Stores up to 255 characters.
+- `nullable=True`: Allows empty or NULL values.
+
+## 7. Generate the second migration
+
+Command:
+
+```powershell
+python -m flask --app run db migrate -m "Add description to books"
+```
+
+**Purpose:** Generates a migration script for the newly added description column.
+
+## 8. Apply the second migration
+
+Command:
+
+```powershell
+python -m flask --app run db upgrade
+```
+
+**Purpose:** Applies the new column to the MySQL database.
+
+## 9. Verify the new column
+
+In MySQL Workbench:
+
+```sql
+DESCRIBE books;
+```
+
+**Result:** The `description` column appeared in the books table.
+
+---
+
+# IMPORTANT FLASK-MIGRATE COMMANDS
+
+| Command            | Purpose                         |
+| ------------------ | ------------------------------- |
+| `flask db init`    | Initialize migration repository |
+| `flask db migrate` | Generate migration script       |
+| `flask db upgrade` | Apply migration to database     |
+

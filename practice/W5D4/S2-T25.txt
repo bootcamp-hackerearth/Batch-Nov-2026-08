@@ -1,0 +1,65 @@
+SQLALCHEMY ORM MODELS & CRUD IN FLASK 
+
+1.  What is SQLAlchemy?
+
+-   SQLAlchemy is a Python library used to work with databases.
+-   It lets us interact with database tables using Python objects.
+-   Flask-SQLAlchemy connects SQLAlchemy with a Flask application.
+
+2.  What is an ORM?
+
+-   ORM means Object Relational Mapper.
+-   It maps Python classes to database tables.
+-   Class = Table
+-   Object = Row
+-   Class attribute = Column
+
+3.  What is an ORM Model?
+
+-   A model is a Python class that represents a database table.
+-   Each model attribute represents a table column.
+-   Models usually inherit from db.Model.
+
+
+4.  Common column options
+
+-   primary_key=True: identifies each row uniquely.
+-   nullable=False: value is required.
+-   unique=True: duplicate values are not allowed.
+-   default=value: gives a default value.
+-   ForeignKey(“table.column”): connects to another table.
+-   db.String(100): text with a maximum length.
+-   db.Integer: whole number.
+-   db.Date: date value.
+-   db.Numeric(10, 2): decimal number with precision.
+
+5.  Database relationship
+
+-   A foreign key connects related tables.
+-   One-to-many: one author can have many books.
+-   relationship() helps access related model objects in Python.
+-   ForeignKey creates the database-level link; relationship() provides
+    the ORM-level link.
+
+6.  What is CRUD? CRUD means the four basic database operations:
+
+-   Create: insert a new record.
+-   Read: retrieve existing records.
+-   Update: change an existing record.
+-   Delete: remove a record.
+
+7.  CRUD using Flask-SQLAlchemy
+
+CREATE: author = Author(name=“Robert C. Martin”) db.session.add(author)
+db.session.commit()
+
+READ all: authors = Author.query.all()
+
+READ one: author = db.session.get(Author, 1)
+
+UPDATE: author = db.session.get(Author, 1) author.name = “Updated Name”
+db.session.commit()
+
+DELETE: author = db.session.get(Author, 1) db.session.delete(author)
+db.session.commit()
+

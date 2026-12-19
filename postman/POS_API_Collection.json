@@ -1,0 +1,103 @@
+﻿{
+  "info": {
+    "name": "RET-CP-08 - POS API",
+    "description": "Postman collection for Retail POS API.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "base_url", "value": "http://127.0.0.1:5000"},
+    {"key": "txn_id", "value": "REPLACE-WITH-VALID-TRANSACTION-UUID"},
+    {"key": "manager_id", "value": "REPLACE-WITH-MANAGER-ID"},
+    {"key": "manager_pin", "value": ""},
+    {"key": "store_id", "value": "S001"},
+    {"key": "till_id", "value": "T01"},
+    {"key": "business_date", "value": "2026-12-17"}
+  ],
+  "item": [
+    {
+      "name": "1. Create Transaction",
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key": "Content-Type", "value": "application/json"},
+          {"key": "Idempotency-Key", "value": "{{txn_id}}"}
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cashier_id\": \"CASHIER001\",\n  \"lines\": [\n    {\n      \"sku_id\": \"RICE001\",\n      \"qty\": 2,\n      \"unit_price\": \"60.00\",\n      \"line_discount_pct\": 0,\n      \"tax_rate\": 5\n    }\n  ],\n  \"tenders\": [\n    {\n      \"method\": \"cash\",\n      \"amount\": \"120.00\"\n    }\n  ]\n}",
+          "options": {"raw": {"language": "json"}}
+        },
+        "url": "{{base_url}}/api/v1/transactions"
+      }
+    },
+    {
+      "name": "2. Receipt Return",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"lines\": [\n    {\"line_no\": 1, \"qty\": 1}\n  ],\n  \"refund_tender\": {\"method\": \"cash\"}\n}",
+          "options": {"raw": {"language": "json"}}
+        },
+        "url": "{{base_url}}/api/v1/transactions/{{txn_id}}/returns"
+      }
+    },
+    {
+      "name": "3. No-Receipt Return",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"mobile\": \"9876543210\",\n  \"lines\": [\n    {\n      \"sku_id\": \"RICE001\",\n      \"qty\": 2,\n      \"unit_price\": \"100.00\"\n    }\n  ]\n}",
+          "options": {"raw": {"language": "json"}}
+        },
+        "url": "{{base_url}}/api/v1/returns/no-receipt"
+      }
+    },
+    {
+      "name": "4. Void Transaction",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"manager_id\": \"{{manager_id}}\",\n  \"manager_pin\": \"{{manager_pin}}\",\n  \"reason_code\": \"customer_request\"\n}",
+          "options": {"raw": {"language": "json"}}
+        },
+        "url": "{{base_url}}/api/v1/transactions/{{txn_id}}/void"
+      }
+    },
+    {
+      "name": "5. Synchronise Transactions",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"transactions\": []\n}",
+          "options": {"raw": {"language": "json"}}
+        },
+        "url": "{{base_url}}/api/v1/sync"
+      }
+    },
+    {
+      "name": "6. EOD Reconciliation",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/reconciliation?store_id={{store_id}}&till_id={{till_id}}&date={{business_date}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "reconciliation"],
+          "query": [
+            {"key": "store_id", "value": "{{store_id}}"},
+            {"key": "till_id", "value": "{{till_id}}"},
+            {"key": "date", "value": "{{business_date}}"}
+          ]
+        }
+      }
+    }
+  ]
+}

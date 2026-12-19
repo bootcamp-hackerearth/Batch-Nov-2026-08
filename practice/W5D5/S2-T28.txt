@@ -1,0 +1,34 @@
+1.  What is Flask-Migrate?
+
+-   Flask-Migrate manages database schema changes in a Flask
+    application.
+-   It uses Alembic, which is built on SQLAlchemy.
+-   It helps update database tables when models change.
+-   It avoids manually writing every ALTER TABLE statement.
+
+2.  Common migration commands Run these from the project root, using the
+    correct Flask app entry point.
+
+-   flask db init - Creates the migrations folder. - Usually run only once
+for a project.
+
+-   flask db migrate -m “describe schema change” - Compares model metadata
+with the database schema. - Generates a migration file. - Review the
+generated file before applying it.
+
+-   flask db upgrade - Applies pending migrations to the database.
+
+-   flask db downgrade - Reverses the latest migration by default, if a
+downgrade is defined.
+
+-   flask db history - Shows migration history.
+
+-   flask db current - Shows the current database revision.
+
+3.  Important terms
+
+-   Migration: a recorded change to the database structure.
+-   Revision: one migration file representing a schema change.
+-   Upgrade: applies migration changes to the database.
+-   Downgrade: reverses a migration where possible.
+-   Migration history: the ordered record of database schema changes.

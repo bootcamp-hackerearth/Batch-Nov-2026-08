@@ -1,0 +1,22 @@
+SQL JOINs:
+A JOIN combines rows from two tables based on a related column (usually a primary key matched to a foreign key).
+
+
+SELECT *
+FROM customers c
+JOIN orders o ON c.id = o.customer_id;
+
+
+The Main Types
+
+INNER JOIN: only rows that match in both tables. Unmatched rows are dropped. (JOIN alone means INNER.)
+
+LEFT JOIN: all rows from the left table, plus matches from the right. No match means NULLs for right-side columns.
+
+RIGHT JOIN: mirror of LEFT. All rows from the right table. (Rarely used; just swap the table order and use LEFT.)
+
+FULL OUTER JOIN: all rows from both tables. NULLs fill in wherever there's no match.
+
+CROSS JOIN: every row paired with every row (Cartesian product). Rows = A × B. No ON clause.
+
+SELF JOIN: a table joined to itself using aliases (e.g., employees and their managers).
