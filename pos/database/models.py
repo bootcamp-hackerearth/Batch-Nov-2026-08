@@ -1,5 +1,4 @@
 
-from sqlalchemy import Index
 import uuid
 from datetime import date, datetime
 from decimal import Decimal
@@ -130,6 +129,54 @@ class ApprovalRecord(Base):
         nullable=False,
         default=datetime.now,
     )
+
+
+class ReturnLine(Base):
+    __tablename__ = "return_line"
+
+    __table_args__ = (
+        CheckConstraint(
+            "qty_returned >= 1",
+            name="ck_return_line_qty",
+        ),
+        CheckConstraint(
+            "refund_amount >= 0",
+            name="ck_return_line_refund",
+        ),
+    )
+
+    return_id: Mapped[str] = mapped_column(
+        String(50),
+        primary_key=True,
+    )
+
+    line_no: Mapped[int] = mapped_column(
+        Integer,
+        primary_key=True,
+    )
+
+    original_txn_id: Mapped[str] = mapped_column(
+        Uuid(as_uuid=False),
+        ForeignKey("txn.txn_id"),
+        nullable=False,
+    )
+
+    qty_returned: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+    )
+
+    refund_amount: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+    )
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        nullable=False,
+        default=datetime.now,
+    )
+
 
 class ReturnRecord(Base):
     __tablename__ = "return_record"
