@@ -1,199 +1,245 @@
-
-# Retail POS System
+# RET-CP-08 – POS Central API
 ### RET-CP-08 | POS & In-Store Transaction Management
+**Sprint:** Sprint 2 – Flask API & Database  
 **Sub-domain:** Omnichannel Commerce
 
 ## 1. Project Overview
 
-The Retail POS (Point of Sale) System is a Python-based application designed to manage in-store retail transactions.
+The POS Central API is a Python-based REST API application developed using Flask to manage centralized Point of Sale transactions.
 
-The system supports sales processing, product viewing, discounts, payment validation, returns, transaction voiding, offline transaction handling, and end-of-day reconciliation.
+The application extends the Sprint 1 CLI-based POS system by introducing a centralized backend and MySQL database.
 
-The application is currently implemented as a command-line interface (CLI) for Sprint 1.
+The system supports transaction creation, retrieval, updating, cancellation, receipt-based returns, no-receipt returns, transaction voiding, offline synchronization, and end-of-day reconciliation.
+
+It provides structured API endpoints, business-rule validation, database persistence, and duplicate transaction handling.
 
 ## 2. Problem Statement
 
-Traditional POS terminals may face challenges such as:
+Traditional POS terminals may operate independently, making it difficult to maintain consistent transaction information across stores and tills.
 
-- Limited access to real-time stock and customer information.
-- Transaction interruptions when the central service is unavailable.
-- Difficulty identifying incorrect discounts and return transactions.
-- Manual effort in tracking payments and reconciling daily sales.
+Some common challenges include:
 
-This project addresses these challenges through structured transaction processing, business-rule validation, offline transaction storage, and reconciliation.
+- Limited centralized access to transaction records.
+- Difficulty managing sales, returns, and void transactions.
+- Incorrect transaction updates and payment mismatches.
+- Duplicate transactions during offline synchronization.
+- Manual effort in tracking daily sales and reconciling payments.
+- Lack of consistent validation between different POS operations.
+
+This project addresses these challenges through a centralized Flask REST API, MySQL database integration, structured validation, and transaction management.
 
 ## 3. Technology Stack
 
 | Technology | Purpose |
 |---|---|
-| Python 3.10 | Application development |
-| SQLite | Local offline transaction storage |
-| PostgreSQL | Planned central database integration |
-| pytest | Unit and application testing |
-| Git & GitHub | Version control |
+| Python 3.10 | Backend application development |
+| Flask | REST API development |
+| Flask-SQLAlchemy | ORM and database interaction |
+| MySQL 8 | Central transaction database |
+| Flask-Migrate | Database schema migrations |
+| Alembic | Database migration management |
+| PyMySQL | MySQL database connectivity |
 | python-dotenv | Environment configuration |
+| pytest | Application and business-rule testing |
+| Postman | API testing |
+| Git & GitHub | Version control |
 
 ## 4. Current Features
 
-### 4.1 Sales Management
-- Create new sales transactions.
-- Generate unique transaction IDs using UUID.
-- Add products using SKU and quantity.
-- Calculate subtotal, discounts, tax, and grand total.
-- Display the final bill.
+### 4.1 Flask REST API Development
 
-### 4.2 Product Management
-- View available products.
-- Load sample product information from CSV.
-- Convert product prices into paise for internal calculations.
+- Developed REST API endpoints using Flask.
+- Implemented an application factory pattern.
+- Organized API functionality using Flask Blueprints.
+- Configured environment-based application settings.
+- Implemented a health-check endpoint.
+- Used appropriate HTTP methods and response status codes.
 
-### 4.3 Discount Management
-- Apply line-level discounts.
-- Support bill-level discount calculation.
-- Validate discount limits.
+### 4.2 Transaction Management – CRUD Operations
+
+Implemented Create, Read, Update, and Delete operations for POS transactions.
+
+**Create (POST)**
+- Create new POS transactions.
+- Generate transaction records with unique UUIDs.
+- Validate transaction lines and payment details.
+- Calculate subtotal, discounts, taxes, and grand total.
+- Support idempotency using the `Idempotency-Key` header.
+
+**Read (GET)**
+- Retrieve transaction details using transaction ID.
+- Display transaction information, line items, and tenders.
+
+**Update (PUT/PATCH)**
+- Update eligible open transactions.
+- Recalculate transaction totals after updates.
+- Prevent modifications to completed transactions.
+
+**Delete (DELETE)**
+- Cancel eligible open transactions.
+- Update the transaction status to cancelled instead of physically deleting the database record.
+
+### 4.3 Transaction Validation and Business Rules
+
+- Validate incoming JSON request payloads.
+- Validate product quantities and discount percentages.
+- Validate supported payment methods.
+- Validate tender amounts and payment references.
+- Check whether tender totals match the transaction grand total.
 - Require manager approval when configured discount thresholds are exceeded.
+- Prevent invalid transaction state changes.
 
-### 4.4 Payment and Tender Validation
-Supported payment methods:
+### 4.4 Receipt-Based Return Management
 
-- Cash
-- Card
-- UPI
-- Gift Card
-
-The system validates:
-- Supported payment methods.
-- Positive tender amounts.
-- Required payment references.
-- Gift card availability and balance.
-- Whether the total tender amount covers the transaction.
-- Cash change calculation.
-
-Payment gateway processing is not integrated in the current CLI implementation.
-
-### 4.5 Return Management
-
-**Receipt-based returns**
+- Process returns against existing transactions.
 - Validate the original transaction.
-- Check the return period.
-- Validate the quantity being returned.
-- Calculate the refund amount.
+- Enforce the configured 30-day return period.
+- Validate previously returned quantities.
+- Prevent returning more than the remaining sold quantity.
+- Calculate refund amounts.
+- Store return information in the MySQL database.
 
-**No-receipt returns**
-- Capture customer mobile number.
-- Validate the mobile number.
-- Apply the daily return limit per mobile number.
-- Require manager approval when the return amount exceeds the configured threshold.
+### 4.5 No-Receipt Return Management
+
+- Process returns without an original receipt.
+- Validate the customer's 10-digit mobile number.
+- Apply a ₹2,000 daily return limit per mobile number.
+- Require manager approval for returns exceeding ₹1,000.
+- Store no-receipt return details in the database.
 
 ### 4.6 Transaction Void
-- Allow eligible completed transactions to be voided.
-- Apply same-business-day validation.
-- Require manager approval and a reason.
-- Update the transaction status instead of deleting the transaction record.
 
-### 4.7 Offline Transaction Management
-- Store offline transactions in a local SQLite database.
-- Maintain offline session information.
-- Track pending transactions.
-- Enforce configured offline transaction-count and time limits.
-- Maintain transaction status for synchronization.
+- Void eligible completed transactions.
+- Validate the same-business-day requirement.
+- Require manager PIN verification and a reason.
+- Record approval information.
+- Change the transaction status to voided instead of deleting the original record.
 
-### 4.8 Synchronization and Duplicate Detection
+### 4.7 Offline Transaction Synchronization
+
+- Provide a central API endpoint to receive offline transactions.
+- Support batches containing up to 500 transactions.
 - Identify duplicate transaction IDs.
+- Validate transaction details before synchronization.
 - Separate accepted, duplicate, and rejected transactions.
-- Validate transaction lines, tenders, and calculated totals before accepting transactions for synchronization.
+- Store accepted transactions in the central MySQL database.
 
-Central synchronization is currently represented through Sprint 1 application logic; a live central API integration is not yet demonstrated.
+### 4.8 End-of-Day Reconciliation
 
-### 4.9 End-of-Day Reconciliation
-- Group transactions by till and business date.
+- Retrieve transactions based on store, till, and business date.
 - Calculate sales totals.
-- Account for refunds and cash change.
-- Compare net sales with net tenders.
-- Report the reconciliation difference and balanced status.
+- Account for refunds and voided transactions according to the reconciliation logic.
+- Calculate net sales.
+- Compare net sales with net tender totals.
+- Report reconciliation differences and balance status.
+
+### 4.9 Database Management
+
+- Integrated Flask-SQLAlchemy with MySQL 8.
+- Created ORM models for transaction-related entities.
+- Used relationships between transactions, transaction lines, tenders, returns, and approval logs.
+- Managed database schema changes using Flask-Migrate and Alembic.
+- Persisted transaction information in the central database.
+
+### 4.10 CORS Configuration
+
+- Implemented Cross-Origin Resource Sharing (CORS).
+- Configured allowed frontend origins.
+- Configured supported HTTP methods and request headers.
+- Verified that permitted origins receive appropriate CORS response headers.
+- Prevented browser access from unapproved origins through CORS policy.
 
 ## 5. Business Rules
 
 | Rule | Description |
 |---|---|
-| Money calculation | Store money internally in paise |
+| Transaction ID | Unique UUID for each transaction |
+| Idempotency | Prevent duplicate transaction creation using an idempotency key |
+| Transaction update | Only eligible open transactions can be updated |
+| Transaction delete | Eligible open transactions are cancelled, not physically deleted |
+| Tender validation | Tender total must match the transaction grand total |
 | Discount approval | Manager approval above configured discount limits |
-| Tender validation | Total valid tenders must cover the grand total |
 | Receipt return | Return within the configured 30-day period |
-| Return quantity | Returned quantity cannot exceed remaining sold quantity |
-| No-receipt return | ₹2,000 daily limit per customer mobile |
-| No-receipt approval | Manager approval above ₹1,000 per return |
-| Void transaction | Same-business-day void with manager approval |
-| Offline limit | 5,000 transactions or 4 hours, whichever limit is reached first |
+| Return quantity | Cannot exceed the remaining sold quantity |
+| No-receipt return | ₹2,000 daily limit per mobile number |
+| No-receipt approval | Manager approval above ₹1,000 |
+| Void transaction | Same-business-day validation and manager approval |
+| Offline synchronization | Maximum 500 transactions per batch |
 
-*The limits above reflect the current project configuration and business rules discussed during development.*
+*These rules reflect the current Sprint 2 implementation and project configuration.*
 
 ## 6. Project Structure
 
 ```text
-Batch-Nov-2026-08/
+Batch-Nov-2026-08-Sprint-2/
 │
 ├── pos/
-│   ├── main.py
-│   ├── config.py
+│   ├── .env
 │   │
-│   ├── domain/
-│   │   ├── models.py
-│   │   ├── totals.py
-│   │   ├── tenders.py
-│   │   └── ...
-│   │
-│   ├── till/
-│   │   ├── cli.py
-│   │   ├── menu.py
-│   │   └── product_loader.py
-│   │
-│   ├── sync/
-│   │   ├── offline_queue.py
-│   │   ├── deduplication.py
-│   │   └── offline_queue.db
-│   │
-│   ├── reports/
-│   │   └── reconciliation.py
-│   │
-│   └── tests/
-│       └── unit/
+│   └── central/
+│       ├── __init__.py
+│       ├── config.py
+│       ├── extensions.py
+│       ├── test_db.py
+│       ├── test_transaction_service.py
+│       │
+│       ├── models/
+│       │   ├── __init__.py
+│       │   ├── txn.py
+│       │   ├── txn_line.py
+│       │   ├── tender.py
+│       │   ├── approval_log.py
+│       │   ├── return_line.py
+│       │   └── no_receipt_return.py
+│       │
+│       ├── routes/
+│       │   ├── transaction_routes.py
+│       │   ├── no_receipt_return_routes.py
+│       │   ├── sync_routes.py
+│       │   └── reconciliation_routes.py
+│       │
+│       └── services/
+│           └── transaction_service.py
 │
-├── sample_sku.csv
-├── .env
+├── migrations/
+│
+├── run.py
+├── pytest.ini
 ├── .gitignore
 └── README.md
 ```
 
-*This is a representative structure; retain any additional files and folders present in the repository.*
+*This is a representative structure. Retain additional files and folders present in the repository.*
 
 ## 7. Installation and Setup
 
 ### Prerequisites
+
 - Python 3.10 or above
+- MySQL Server 8
 - Git
+- Postman
+- Visual Studio Code (recommended)
 
 ### Step 1: Clone the repository
 
-```bash
+```powershell
 git clone https://github.com/bootcamp-hackerearth/Batch-Nov-2026-08.git
 ```
 
-### Step 2: Navigate to the project directory
+### Step 2: Navigate to the Sprint 2 project directory
 
-```bash
-cd Batch-Nov-2026-08
+```powershell
+cd Batch-Nov-2026-08-Sprint-2
 ```
 
 ### Step 3: Create a virtual environment
 
-```bash
+```powershell
 python -m venv .venv
 ```
 
 ### Step 4: Activate the virtual environment
-
-**Windows PowerShell:**
 
 ```powershell
 .venv\Scripts\Activate.ps1
@@ -201,118 +247,213 @@ python -m venv .venv
 
 ### Step 5: Install dependencies
 
-```bash
-pip install pytest python-dotenv
+```powershell
+pip install Flask Flask-SQLAlchemy Flask-Migrate PyMySQL python-dotenv pytest flask-cors
 ```
 
-Install any additional dependencies listed in the project's requirements file, if present.
+Install any additional dependencies specified in the project's requirements file, if present.
 
 ## 8. Environment Configuration
 
-Create a `.env` file inside the project directory or at the location expected by the configuration module.
+Create a `.env` file inside the `pos/` directory.
 
 Example configuration:
 
 ```env
-STORE_ID=STORE001
-TILL_ID=TILL001
-OFFLINE_MAX_TXNS=5000
-OFFLINE_MAX_HOURS=4
-LINE_DISCOUNT_LIMIT_PCT=10
-TOTAL_DISCOUNT_LIMIT_PCT=15
-NO_RECEIPT_DAILY_LIMIT_INR=2000
+SECRET_KEY=your_secret_key
+DATABASE_URL=mysql+pymysql://username:password@localhost:3306/pos_central
+MANAGER_PIN=your_manager_pin
 ```
 
-Use the actual values expected by `pos/config.py`. Do not commit credentials or sensitive configuration values to GitHub.
+Update the database username and password according to your local MySQL configuration.
 
-## 9. Running the Application
+Do not commit database credentials, secret keys, or manager PINs to GitHub.
 
-Run the following command from the repository root:
+## 9. Database Setup and Migrations
 
-```bash
-python -m pos.main
+### Step 1: Create the MySQL database
+
+```sql
+CREATE DATABASE pos_central;
 ```
 
-### Main Menu
+### Step 2: Apply database migrations
+
+Run from the project root:
+
+```powershell
+flask --app run.py db upgrade
+```
+
+### Step 3: Verify database connectivity
+
+```powershell
+python -m pos.central.test_db
+```
+
+### Step 4: Verify database tables
+
+Connect to MySQL and execute:
+
+```sql
+USE pos_central;
+SHOW TABLES;
+```
+
+The database contains the following application tables:
 
 ```text
-=============================================
-          RETAIL POS SYSTEM
-=============================================
-1. New Sale
-2. View Products
-3. Process Return
-4. Void Transaction
-5. View Transaction Details
-6. Offline Queue Status
-7. End of Day Reconciliation
-0. Exit
-=============================================
+txn
+txn_line
+tender
+approval_log
+return_line
+no_receipt_return
+alembic_version
 ```
 
-Select the required menu option and follow the CLI prompts.
+## 10. Running the Application
 
-## 10. Running Tests
+Start the Flask API server from the project root:
+
+```powershell
+python run.py
+```
+
+Base URL:
+
+```text
+http://127.0.0.1:5000
+```
+
+### Health Check
+
+**Method:** GET
+
+```text
+/api/v1/health
+```
+
+This endpoint verifies that the Flask API is running.
+
+## 11. API Endpoints
+
+| Operation | HTTP Method | Endpoint |
+|---|---|---|
+| Health Check | GET | `/api/v1/health` |
+| Create Transaction | POST | `/api/v1/transactions` |
+| Get Transaction | GET | `/api/v1/transactions/{txn_id}` |
+| Update Transaction | PUT/PATCH | `/api/v1/transactions/{txn_id}` |
+| Delete Transaction | DELETE | `/api/v1/transactions/{txn_id}` |
+| Receipt Return | POST | `/api/v1/transactions/{txn_id}/returns` |
+| No-Receipt Return | POST | `/api/v1/returns/no-receipt` |
+| Void Transaction | POST | `/api/v1/transactions/{txn_id}/void` |
+| Offline Sync | POST | `/api/v1/sync` |
+| Reconciliation | GET | `/api/v1/reconciliation` |
+
+### Important API Response Codes
+
+| Status Code | Meaning |
+|---|---|
+| 200 | OK |
+| 201 | Created |
+| 400 | Bad Request |
+| 403 | Forbidden |
+| 404 | Not Found |
+| 405 | Method Not Allowed |
+| 422 | Unprocessable Entity |
+| 500 | Internal Server Error |
+
+The exact response code depends on the endpoint and validation scenario.
+
+## 12. API Testing
+
+Postman is used to test the Flask REST API endpoints.
+
+**Postman Collection:**
+
+`RET-CP-08_POS_Central_API.postman_collection.json`
+
+The collection covers:
+
+1. Create Transaction
+2. Get Transaction
+3. Update Transaction
+4. Delete Transaction
+5. Receipt Return
+6. No-Receipt Return
+7. Void Transaction
+8. Offline Synchronization
+9. End-of-Day Reconciliation
+
+Testing includes:
+
+- Successful transaction creation.
+- Retrieving stored transaction details.
+- Updating eligible open transactions.
+- Rejecting updates to completed transactions.
+- Cancelling eligible transactions.
+- Invalid request validation.
+- Tender mismatch validation.
+- Duplicate transaction detection.
+- Return and void validation.
+- Synchronization and reconciliation responses.
+
+### Run Automated Tests
 
 Run the complete test suite:
 
-```bash
+```powershell
 python -m pytest
 ```
 
 Run tests with detailed output:
 
-```bash
+```powershell
 python -m pytest -v
 ```
 
-Run a specific test file:
+The business-rule and transaction validation tests were executed successfully during development.
 
-```bash
-python -m pytest pos/tests/unit/test_promotion_engine.py -v
-```
+## 13. Current Sprint Status
 
-Run one particular test:
+### Sprint 2 – Flask API & MySQL Database
 
-```bash
-python -m pytest pos/tests/unit/test_cli.py::test_parse_quantity_zero -v
-```
+The implementation focuses on:
 
-## 11. Current Sprint Status
-
-### Sprint 1 – Python CLI Application
-
-The current implementation focuses on:
-
-- Python-based POS transaction processing.
-- Domain models and business-rule validation.
-- Discount and tax calculations.
-- Payment and tender validation.
-- Receipt and no-receipt returns.
-- Manager-approved transaction voiding.
-- SQLite offline transaction storage.
-- Duplicate transaction detection.
+- Flask REST API development.
+- Application factory and Blueprint organization.
+- Transaction CRUD operations.
+- Request and business-rule validation.
+- SQLAlchemy ORM integration.
+- MySQL database persistence.
+- Database migrations using Flask-Migrate.
+- Receipt and no-receipt return APIs.
+- Transaction voiding with manager approval.
+- Offline synchronization and duplicate detection.
 - End-of-day reconciliation.
-- Unit testing with pytest.
+- CORS configuration.
+- Postman API testing.
+- Automated testing using pytest.
 
-### Future Enhancements
+## 14. Security
 
-The following are potential next steps:
+- Database credentials are maintained in environment variables.
+- Manager PIN is configured through environment variables.
+- Manager approval is validated by the backend.
+- CORS is configured to allow approved frontend origins.
+- Sensitive configuration values are excluded from version control.
 
-- Integrate a central PostgreSQL database.
-- Develop REST APIs for transaction synchronization.
-- Integrate real payment gateway services.
-- Implement persistent customer management.
-- Add centralized inventory synchronization.
-- Introduce authentication and role-based access control.
-- Develop a graphical user interface.
+## 15. Expected Outcome
 
-## 12. Expected Outcome
+The Sprint 2 implementation provides a centralized POS backend that enables transaction management through REST APIs and stores transaction information in a MySQL database.
 
-The project aims to provide a structured POS solution that improves transaction accuracy, validates retail business rules, supports local offline transaction storage, and simplifies daily reconciliation.
+It improves transaction consistency through structured CRUD operations, business-rule validation, duplicate detection, return management, transaction voiding, and end-of-day reconciliation.
+
+It also establishes the backend foundation for future frontend integration and further omnichannel POS enhancements.
 
 ---
 
 **Project:** RET-CP-08 – POS & In-Store Transaction Management  
 **Sub-domain:** Omnichannel Commerce  
-**Current Implementation:** Sprint 1 – Python CLI Application
+**Current Implementation:** Sprint 2 – Flask REST API & MySQL Database
