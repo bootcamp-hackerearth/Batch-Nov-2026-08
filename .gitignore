@@ -1,9 +1,12 @@
+
 # Python cache
 __pycache__/
 *.py[cod]
+
 # Virtual environment
 venv/
 .venv/
+
 # Testing
 .pytest_cache/
 .coverage
@@ -14,10 +17,10 @@ htmlcov/
 
 # Environment variables
 .env
-.env
-**/.env
-__pycache__/
-*.pyc
-venv/
-.venv/
-.pytest_cache/
+.env.*
+!.env.example
+
+# Build artifacts
+build/
+dist/
+*.egg-info/

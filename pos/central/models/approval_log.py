@@ -33,6 +33,10 @@ class ApprovalLog(db.Model):
             name="ck_approval_action"
         ),
     )
+    transaction = db.relationship(
+    "Txn",
+    back_populates="approval_logs"
+    )
 
     def __repr__(self):
         return f"<ApprovalLog {self.id} - {self.action}>"

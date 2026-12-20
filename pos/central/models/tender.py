@@ -36,6 +36,10 @@ class Tender(db.Model):
             name="ck_tender_amount"
         ),
     )
+    transaction = db.relationship(
+    "Txn",
+    back_populates="tenders"
+    )
 
     def __repr__(self):
         return f"<Tender {self.txn_id} - {self.method}>"

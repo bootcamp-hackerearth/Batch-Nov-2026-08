@@ -88,12 +88,20 @@ def money_round(value):
 # TRANSACTION VALIDATION
 # ==================================================
 
+
 def validate_transaction_payload(data):
-    """Validate transaction request data."""
+    """Validate open or completed transaction request data."""
 
     if not isinstance(data, dict):
         raise TransactionValidationError(
             "Request body must be a JSON object"
+        )
+
+    status = data.get("status", "completed")
+
+    if status not in {"open", "completed"}:
+        raise TransactionValidationError(
+            "status must be open or completed"
         )
 
     required_fields = [
@@ -102,7 +110,6 @@ def validate_transaction_payload(data):
         "cashier_id",
         "business_date",
         "lines",
-        "tenders",
     ]
 
     for field in required_fields:
@@ -117,7 +124,7 @@ def validate_transaction_payload(data):
                 f"{field} must be a non-empty string"
             )
 
-    if not isinstance(data["offline"], bool) if "offline" in data else False:
+    if "offline" in data and not isinstance(data["offline"], bool):
         raise TransactionValidationError(
             "offline must be true or false"
         )
@@ -127,9 +134,21 @@ def validate_transaction_payload(data):
             "At least one transaction line is required"
         )
 
-    if not isinstance(data["tenders"], list) or not data["tenders"]:
+    tenders = data.get("tenders", [])
+
+    if not isinstance(tenders, list):
         raise TransactionValidationError(
-            "At least one tender is required"
+            "tenders must be a list"
+        )
+
+    if status == "completed" and not tenders:
+        raise TransactionValidationError(
+            "At least one tender is required for a completed transaction"
+        )
+
+    if status == "open" and tenders:
+        raise TransactionValidationError(
+            "Open transactions cannot contain payment tenders"
         )
 
     line_numbers = set()
@@ -169,9 +188,7 @@ def validate_transaction_payload(data):
             )
 
         if line_no in line_numbers:
-            raise TransactionValidationError(
-                "Duplicate line_no"
-            )
+            raise TransactionValidationError("Duplicate line_no")
 
         line_numbers.add(line_no)
 
@@ -184,10 +201,12 @@ def validate_transaction_payload(data):
                 "qty must be a positive integer"
             )
 
-        if tax_rate not in ALLOWED_TAX_RATES:
-            raise TransactionValidationError(
-                "Invalid tax rate"
-            )
+        if (
+            not isinstance(tax_rate, int)
+            or isinstance(tax_rate, bool)
+            or tax_rate not in ALLOWED_TAX_RATES
+        ):
+            raise TransactionValidationError("Invalid tax rate")
 
         if not isinstance(line["sku_id"], str) or not line["sku_id"].strip():
             raise TransactionValidationError(
@@ -216,19 +235,13 @@ def validate_transaction_payload(data):
 
     tender_sequences = set()
 
-    for tender in data["tenders"]:
+    for tender in tenders:
         if not isinstance(tender, dict):
             raise TransactionValidationError(
                 "Each tender must be an object"
             )
 
-        required_tender_fields = [
-            "seq",
-            "method",
-            "amount",
-        ]
-
-        for field in required_tender_fields:
+        for field in ["seq", "method", "amount"]:
             if field not in tender:
                 raise TransactionValidationError(
                     f"Missing tender field: {field}"
@@ -282,11 +295,13 @@ def validate_transaction_payload(data):
 # TOTAL CALCULATION
 # ==================================================
 
+
 def calculate_transaction_totals(lines):
     """
     Calculate subtotal, discount, tax and grand total.
 
-    Prices are tax-inclusive.
+    Prices are tax-exclusive.
+    Tax is added on top of the discounted selling price.
     """
 
     subtotal = Decimal("0.00")
@@ -325,16 +340,22 @@ def calculate_transaction_totals(lines):
             gross_amount - discount_amount
         )
 
+        # Exclusive tax: calculate tax on discounted amount
         tax_amount = money_round(
             line_total
             * Decimal(tax_rate)
-            / (Decimal("100") + Decimal(tax_rate))
+            / Decimal("100")
+        )
+
+        # Add tax to the discounted amount
+        final_line_total = money_round(
+            line_total + tax_amount
         )
 
         subtotal += gross_amount
         discount_total += discount_amount
         tax_total += tax_amount
-        grand_total += line_total
+        grand_total += final_line_total
 
         if discount_pct > LINE_DISCOUNT_LIMIT:
             requires_manager_approval = True
@@ -345,6 +366,7 @@ def calculate_transaction_totals(lines):
             "discount_amount": discount_amount,
             "line_total": line_total,
             "tax_amount": tax_amount,
+            "final_line_total": final_line_total,
         })
 
     subtotal = money_round(subtotal)
@@ -397,10 +419,10 @@ def validate_tenders(tenders, grand_total):
         )
 
     return True
-
 def save_transaction(txn_id, data, totals, manager_approval=None):
-    """Save a completed transaction and its related records."""
+    """Save an open or completed transaction and related records."""
 
+    status = data.get("status", "completed")
     offline = data.get("offline", False)
 
     transaction = Txn(
@@ -409,13 +431,17 @@ def save_transaction(txn_id, data, totals, manager_approval=None):
         till_id=data["till_id"],
         cashier_id=data["cashier_id"],
         business_date=date.fromisoformat(data["business_date"]),
-        status="completed",
+        status=status,
         subtotal=totals["subtotal"],
         discount_total=totals["discount_total"],
         tax_total=totals["tax_total"],
         grand_total=totals["grand_total"],
         offline=offline,
-        synced_at=None if offline else datetime.utcnow(),
+        synced_at=(
+            datetime.utcnow()
+            if status == "completed" and not offline
+            else None
+        ),
     )
 
     db.session.add(transaction)
@@ -440,7 +466,7 @@ def save_transaction(txn_id, data, totals, manager_approval=None):
             )
         )
 
-    for tender in data["tenders"]:
+    for tender in data.get("tenders", []):
         db.session.add(
             Tender(
                 txn_id=txn_id,

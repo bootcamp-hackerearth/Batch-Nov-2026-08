@@ -50,6 +50,11 @@ class TxnLine(db.Model):
             name="ck_txn_line_tax_rate"
         ),
     )
+    return_lines = db.relationship(
+    "ReturnLine",
+    back_populates="original_line",
+    lazy=True
+    )
 
     def __repr__(self):
         return f"<TxnLine {self.txn_id} - {self.line_no}>"

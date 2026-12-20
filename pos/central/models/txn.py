@@ -33,14 +33,25 @@ class Txn(db.Model):
         backref="transaction",
         lazy=True
     )
+    tenders = db.relationship(
+    "Tender",
+    back_populates="transaction",
+    lazy=True
+    )
+    approval_logs = db.relationship(
+    "ApprovalLog",
+    back_populates="transaction",
+    lazy=True
+   )
+    
 
     __table_args__ = (
-        CheckConstraint(
-            "status IN ('open', 'completed', 'voided', "
-            "'partially_returned', 'returned')",
-            name="ck_txn_status"
-        ),
-    )
+    CheckConstraint(
+        "status IN ('open', 'completed', 'cancelled', "
+        "'voided', 'partially_returned', 'returned')",
+        name="ck_txn_status"
+    ),
+     )
 
     def __repr__(self):
         return f"<Txn {self.txn_id} - {self.status}>"

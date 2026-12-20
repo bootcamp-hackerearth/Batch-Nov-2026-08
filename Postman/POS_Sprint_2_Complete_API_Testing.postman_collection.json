@@ -1,0 +1,1098 @@
+{
+  "info": {
+    "_postman_id": "1b26eeaa-fc1f-4ec6-af48-ba8ae018ddd2",
+    "name": "POS Sprint 2 - Complete API Testing",
+    "description": "Complete Postman collection for Flask POS Central Sprint 2 APIs: CRUD, receipt returns, no-receipt returns, void, offline sync and reconciliation. Run requests in order within each folder. Configure business_date and managerPin before testing.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - Health Check",
+      "item": [
+        {
+          "name": "API health check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "health"]
+            },
+            "description": "Checks whether the Flask API is running."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 - Transactions (CRUD)",
+      "item": [
+        {
+          "name": "Create open transaction",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Idempotency-Key", "value": "{{openTxnId}}"}
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/transactions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "transactions"]
+            },
+            "description": "Creates an open transaction.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"open\",\n  \"store_id\": \"{{store_id}}\",\n  \"till_id\": \"{{till_id}}\",\n  \"cashier_id\": \"CASHIER001\",\n  \"business_date\": \"{{business_date}}\",\n  \"offline\": false,\n  \"lines\": [\n    {\n      \"line_no\": 1,\n      \"sku_id\": \"SKU001\",\n      \"qty\": 2,\n      \"unit_price\": \"60.00\",\n      \"line_discount_pct\": \"0.00\",\n      \"tax_rate\": 5\n    }\n  ],\n  \"tenders\": []\n}",
+              "options": {"raw": {"language": "json"}}
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"openTxnId\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Transaction ID is returned\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.txn_id).to.be.a(\"string\");",
+                  "    pm.collectionVariables.set(\"openTxnId\", data.txn_id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read transaction",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/transactions/{{openTxnId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "transactions", "{{openTxnId}}"]
+            },
+            "description": "Reads the created transaction."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Duplicate create - idempotency check",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Idempotency-Key", "value": "{{openTxnId}}"}
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/transactions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "transactions"]
+            },
+            "description": "Repeats the same Idempotency-Key. Expected HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"open\",\n  \"store_id\": \"{{store_id}}\",\n  \"till_id\": \"{{till_id}}\",\n  \"cashier_id\": \"CASHIER001\",\n  \"business_date\": \"{{business_date}}\",\n  \"offline\": false,\n  \"lines\": [\n    {\n      \"line_no\": 1,\n      \"sku_id\": \"SKU001\",\n      \"qty\": 2,\n      \"unit_price\": \"60.00\",\n      \"line_discount_pct\": \"0.00\",\n      \"tax_rate\": 5\n    }\n  ],\n  \"tenders\": []\n}",
+              "options": {"raw": {"language": "json"}}
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH - update open transaction quantity",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/transactions/{{openTxnId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "transactions", "{{openTxnId}}"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lines\": [\n    {\n      \"line_no\": 1,\n      \"sku_id\": \"SKU001\",\n      \"qty\": 3,\n      \"unit_price\": \"60.00\",\n      \"line_discount_pct\": \"0.00\",\n      \"tax_rate\": 5\n    }\n  ],\n  \"tenders\": []\n}",
+              "options": {"raw": {"language": "json"}}
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT - replace open transaction details",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/transactions/{{openTxnId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "transactions", "{{openTxnId}}"]
+            },
+            "description": "Replaces the supplied transaction lines and keeps the transaction open.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"open\",\n  \"lines\": [\n    {\n      \"line_no\": 1,\n      \"sku_id\": \"SKU001\",\n      \"qty\": 2,\n      \"unit_price\": \"60.00\",\n      \"line_discount_pct\": \"0.00\",\n      \"tax_rate\": 5\n    }\n  ],\n  \"tenders\": []\n}",
+              "options": {"raw": {"language": "json"}}
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH - complete transaction",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/transactions/{{openTxnId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "transactions", "{{openTxnId}}"]
+            },
+            "description": "Completes the transaction. 2 x Rs.60 plus 5% exclusive tax = Rs.126.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"completed\",\n  \"lines\": [\n    {\n      \"line_no\": 1,\n      \"sku_id\": \"SKU001\",\n      \"qty\": 2,\n      \"unit_price\": \"60.00\",\n      \"line_discount_pct\": \"0.00\",\n      \"tax_rate\": 5\n    }\n  ],\n  \"tenders\": [\n    {\n      \"seq\": 1,\n      \"method\": \"cash\",\n      \"amount\": \"126.00\"\n    }\n  ]\n}",
+              "options": {"raw": {"language": "json"}}
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET - invalid transaction UUID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/transactions/not-a-uuid",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "transactions", "not-a-uuid"]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET - transaction not found",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/transactions/99999999-9999-4999-8999-999999999999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "transactions", "99999999-9999-4999-8999-999999999999"]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create open transaction for DELETE",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Idempotency-Key", "value": "{{cancelTxnId}}"}
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/transactions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "transactions"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"open\",\n  \"store_id\": \"{{store_id}}\",\n  \"till_id\": \"{{till_id}}\",\n  \"cashier_id\": \"CASHIER001\",\n  \"business_date\": \"{{business_date}}\",\n  \"offline\": false,\n  \"lines\": [\n    {\n      \"line_no\": 1,\n      \"sku_id\": \"SKU002\",\n      \"qty\": 1,\n      \"unit_price\": \"45.00\",\n      \"line_discount_pct\": \"0.00\",\n      \"tax_rate\": 5\n    }\n  ],\n  \"tenders\": []\n}",
+              "options": {"raw": {"language": "json"}}
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"cancelTxnId\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.collectionVariables.set(\"cancelTxnId\", pm.response.json().txn_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE - cancel a separate open transaction",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/transactions/{{cancelTxnId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "transactions", "{{cancelTxnId}}"]
+            },
+            "description": "Soft-cancels the open transaction created in the previous request."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET - verify cancelled transaction",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/transactions/{{cancelTxnId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "transactions", "{{cancelTxnId}}"]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 - Receipt Returns",
+      "item": [
+        {
+          "name": "Process partial receipt return",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/transactions/{{openTxnId}}/returns",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "transactions", "{{openTxnId}}", "returns"]
+            },
+            "description": "Returns one of the two sold units. Run after completing the transaction in the CRUD folder.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lines\": [\n    {\n      \"line_no\": 1,\n      \"qty\": 1\n    }\n  ],\n  \"refund_tender\": {\n    \"method\": \"cash\"\n  }\n}",
+              "options": {"raw": {"language": "json"}}
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject return quantity above remaining quantity",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/transactions/{{openTxnId}}/returns",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "transactions", "{{openTxnId}}", "returns"]
+            },
+            "description": "Only one unit remains after the previous return. Returning two should produce 422.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lines\": [\n    {\n      \"line_no\": 1,\n      \"qty\": 2\n    }\n  ],\n  \"refund_tender\": {\n    \"method\": \"cash\"\n  }\n}",
+              "options": {"raw": {"language": "json"}}
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Receipt return - invalid transaction ID",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/transactions/not-a-uuid/returns",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "transactions", "not-a-uuid", "returns"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lines\": [\n    {\"line_no\": 1, \"qty\": 1}\n  ],\n  \"refund_tender\": {\"method\": \"cash\"}\n}",
+              "options": {"raw": {"language": "json"}}
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Receipt return - transaction not found",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/transactions/99999999-9999-4999-8999-999999999999/returns",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "transactions", "99999999-9999-4999-8999-999999999999", "returns"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lines\": [\n    {\"line_no\": 1, \"qty\": 1}\n  ],\n  \"refund_tender\": {\"method\": \"cash\"}\n}",
+              "options": {"raw": {"language": "json"}}
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 - No-Receipt Returns",
+      "item": [
+        {
+          "name": "Process no-receipt return - normal amount",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/returns/no-receipt",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "returns", "no-receipt"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobile\": \"9876543210\",\n  \"store_id\": \"{{store_id}}\",\n  \"till_id\": \"{{till_id}}\",\n  \"business_date\": \"{{business_date}}\",\n  \"lines\": [\n    {\"sku_id\": \"SKU002\", \"qty\": 2, \"unit_price\": \"45.00\"}\n  ]\n}",
+              "options": {"raw": {"language": "json"}}
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No-receipt return above Rs.1,000 - approval required",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/returns/no-receipt",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "returns", "no-receipt"]
+            },
+            "description": "Refund is Rs.1,100. Without manager approval, expected HTTP 403.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobile\": \"8765432109\",\n  \"store_id\": \"{{store_id}}\",\n  \"till_id\": \"{{till_id}}\",\n  \"business_date\": \"{{business_date}}\",\n  \"lines\": [\n    {\"sku_id\": \"SKU003\", \"qty\": 11, \"unit_price\": \"100.00\"}\n  ]\n}",
+              "options": {"raw": {"language": "json"}}
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No-receipt return - invalid mobile",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/returns/no-receipt",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "returns", "no-receipt"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobile\": \"12345\",\n  \"store_id\": \"{{store_id}}\",\n  \"till_id\": \"{{till_id}}\",\n  \"business_date\": \"{{business_date}}\",\n  \"lines\": [\n    {\"sku_id\": \"SKU002\", \"qty\": 1, \"unit_price\": \"45.00\"}\n  ]\n}",
+              "options": {"raw": {"language": "json"}}
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No-receipt return - manager-approved example",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/returns/no-receipt",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "returns", "no-receipt"]
+            },
+            "description": "Set managerPin to the actual MANAGER_PIN from your local .env. Keep the PIN private.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobile\": \"7654321098\",\n  \"store_id\": \"{{store_id}}\",\n  \"till_id\": \"{{till_id}}\",\n  \"business_date\": \"{{business_date}}\",\n  \"manager_id\": \"MGR001\",\n  \"manager_pin\": \"{{managerPin}}\",\n  \"lines\": [\n    {\"sku_id\": \"SKU004\", \"qty\": 11, \"unit_price\": \"100.00\"}\n  ]\n}",
+              "options": {"raw": {"language": "json"}}
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 - Void Transaction",
+      "item": [
+        {
+          "name": "Create completed transaction for void",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Idempotency-Key", "value": "{{voidTxnId}}"}
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/transactions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "transactions"]
+            },
+            "description": "Creates a completed transaction dated business_date. Void must be performed on the same business date.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"completed\",\n  \"store_id\": \"{{store_id}}\",\n  \"till_id\": \"{{till_id}}\",\n  \"cashier_id\": \"CASHIER001\",\n  \"business_date\": \"{{business_date}}\",\n  \"offline\": false,\n  \"lines\": [\n    {\n      \"line_no\": 1,\n      \"sku_id\": \"SKU005\",\n      \"qty\": 1,\n      \"unit_price\": \"60.00\",\n      \"line_discount_pct\": \"0.00\",\n      \"tax_rate\": 5\n    }\n  ],\n  \"tenders\": [\n    {\"seq\": 1, \"method\": \"cash\", \"amount\": \"63.00\"}\n  ]\n}",
+              "options": {"raw": {"language": "json"}}
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"voidTxnId\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.collectionVariables.set(\"voidTxnId\", pm.response.json().txn_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Void transaction with manager approval",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/transactions/{{voidTxnId}}/void",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "transactions", "{{voidTxnId}}", "void"]
+            },
+            "description": "Set managerPin to the actual MANAGER_PIN from your local .env.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"manager_id\": \"MGR001\",\n  \"manager_pin\": \"{{managerPin}}\",\n  \"reason_code\": \"CUSTOMER_REQUEST\"\n}",
+              "options": {"raw": {"language": "json"}}
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Void - invalid manager PIN",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/transactions/{{voidTxnId}}/void",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "transactions", "{{voidTxnId}}", "void"]
+            },
+            "description": "Run before a successful void, or create another completed transaction. After successful void, this request may return 422 because the transaction is already voided.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"manager_id\": \"MGR001\",\n  \"manager_pin\": \"WRONG_PIN\",\n  \"reason_code\": \"TEST\"\n}",
+              "options": {"raw": {"language": "json"}}
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 403 or 422\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([403, 422]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 - Offline Sync",
+      "item": [
+        {
+          "name": "Sync one valid offline transaction",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sync",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "sync"]
+            },
+            "description": "Creates one offline transaction. A new txn_id is generated automatically.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transactions\": [\n    {\n      \"txn_id\": \"{{syncTxnId}}\",\n      \"status\": \"completed\",\n      \"store_id\": \"{{store_id}}\",\n      \"till_id\": \"{{till_id}}\",\n      \"cashier_id\": \"CASHIER001\",\n      \"business_date\": \"{{business_date}}\",\n      \"offline\": true,\n      \"lines\": [\n        {\n          \"line_no\": 1,\n          \"sku_id\": \"SKU001\",\n          \"qty\": 1,\n          \"unit_price\": \"60.00\",\n          \"line_discount_pct\": \"0.00\",\n          \"tax_rate\": 5\n        }\n      ],\n      \"tenders\": [\n        {\"seq\": 1, \"method\": \"cash\", \"amount\": \"63.00\"}\n      ]\n    }\n  ]\n}",
+              "options": {"raw": {"language": "json"}}
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"syncTxnId\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"One transaction synced\", function () {",
+                  "    pm.expect(pm.response.json().summary.synced).to.eql(1);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sync same transaction again - duplicate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sync",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "sync"]
+            },
+            "description": "Repeats the same txn_id. Expected duplicate count is 1.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transactions\": [\n    {\n      \"txn_id\": \"{{syncTxnId}}\",\n      \"status\": \"completed\",\n      \"store_id\": \"{{store_id}}\",\n      \"till_id\": \"{{till_id}}\",\n      \"cashier_id\": \"CASHIER001\",\n      \"business_date\": \"{{business_date}}\",\n      \"offline\": true,\n      \"lines\": [\n        {\n          \"line_no\": 1,\n          \"sku_id\": \"SKU001\",\n          \"qty\": 1,\n          \"unit_price\": \"60.00\",\n          \"line_discount_pct\": \"0.00\",\n          \"tax_rate\": 5\n        }\n      ],\n      \"tenders\": [\n        {\"seq\": 1, \"method\": \"cash\", \"amount\": \"63.00\"}\n      ]\n    }\n  ]\n}",
+              "options": {"raw": {"language": "json"}}
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"One duplicate detected\", function () {",
+                  "    pm.expect(pm.response.json().summary.duplicates).to.eql(1);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sync - invalid empty batch",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sync",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "sync"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transactions\": []\n}",
+              "options": {"raw": {"language": "json"}}
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sync - invalid transaction UUID is rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sync",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "sync"]
+            },
+            "description": "Invalid item is reported in rejected[]. Endpoint returns HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transactions\": [\n    {\"txn_id\": \"not-a-uuid\"}\n  ]\n}",
+              "options": {"raw": {"language": "json"}}
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 - Reconciliation",
+      "item": [
+        {
+          "name": "Get reconciliation report",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reconciliation?store_id={{store_id}}&till_id={{till_id}}&date={{business_date}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "reconciliation"],
+              "query": [
+                {"key": "store_id", "value": "{{store_id}}"},
+                {"key": "till_id", "value": "{{till_id}}"},
+                {"key": "date", "value": "{{business_date}}"}
+              ]
+            },
+            "description": "Returns sales, tender, refund and balancing totals."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reconciliation - missing parameters",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reconciliation?store_id={{store_id}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "reconciliation"],
+              "query": [
+                {"key": "store_id", "value": "{{store_id}}"}
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reconciliation - invalid date format",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reconciliation?store_id={{store_id}}&till_id={{till_id}}&date=20-12-2026",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "reconciliation"],
+              "query": [
+                {"key": "store_id", "value": "{{store_id}}"},
+                {"key": "till_id", "value": "{{till_id}}"},
+                {"key": "date", "value": "20-12-2026"}
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reconciliation - unknown store or till",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reconciliation?store_id=UNKNOWN_STORE&till_id=UNKNOWN_TILL&date={{business_date}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "reconciliation"],
+              "query": [
+                {"key": "store_id", "value": "UNKNOWN_STORE"},
+                {"key": "till_id", "value": "UNKNOWN_TILL"},
+                {"key": "date", "value": "{{business_date}}"}
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {"key": "baseUrl", "value": "http://127.0.0.1:5000", "type": "string"},
+    {"key": "business_date", "value": "2026-12-20", "type": "string"},
+    {"key": "store_id", "value": "STORE001", "type": "string"},
+    {"key": "till_id", "value": "TILL001", "type": "string"},
+    {"key": "managerPin", "value": "CHANGE_ME_TO_LOCAL_MANAGER_PIN", "type": "string"},
+    {"key": "openTxnId", "value": "", "type": "string"},
+    {"key": "cancelTxnId", "value": "", "type": "string"},
+    {"key": "voidTxnId", "value": "", "type": "string"},
+    {"key": "syncTxnId", "value": "", "type": "string"}
+  ]
+}

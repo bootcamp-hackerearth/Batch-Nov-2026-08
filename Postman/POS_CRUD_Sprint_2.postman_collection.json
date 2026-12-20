@@ -1,0 +1,389 @@
+{
+  "info": {
+    "name": "POS CRUD Demo - Sprint 2",
+    "description": "Sequential POS transaction API demo: POST, GET, PATCH, PUT, completion, soft DELETE, and validation cases. Run requests in order.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - CREATE - POST Open Transaction",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{openTxnId}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/transactions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "transactions"
+          ]
+        },
+        "description": "Expected: 201 Created. Uses openTxnId as the Idempotency-Key and transaction ID.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"status\": \"open\",\n    \"store_id\": \"{{store_id}}\",\n    \"till_id\": \"{{till_id}}\",\n    \"cashier_id\": \"CASHIER001\",\n    \"business_date\": \"{{business_date}}\",\n    \"offline\": false,\n    \"lines\": [\n        {\n            \"line_no\": 1,\n            \"sku_id\": \"SKU001\",\n            \"qty\": 3,\n            \"unit_price\": \"60.00\",\n            \"line_discount_pct\": \"0.00\",\n            \"tax_rate\": 5\n        }\n    ],\n    \"tenders\": []\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "02 - READ - GET Transaction Details",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/transactions/{{openTxnId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "transactions",
+            "{{openTxnId}}"
+          ]
+        },
+        "description": "Expected: 200 OK."
+      },
+      "response": []
+    },
+    {
+      "name": "03 - UPDATE - PATCH Open Transaction (quantity 3 to 4)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/transactions/{{openTxnId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "transactions",
+            "{{openTxnId}}"
+          ]
+        },
+        "description": "Expected: 200 OK. Updates the open transaction quantity to 4.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"lines\": [\n        {\n            \"line_no\": 1,\n            \"sku_id\": \"SKU001\",\n            \"qty\": 4,\n            \"unit_price\": \"60.00\",\n            \"line_discount_pct\": \"0.00\",\n            \"tax_rate\": 5\n        }\n    ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "04 - UPDATE - PUT Open Transaction (quantity 4 to 2)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/transactions/{{openTxnId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "transactions",
+            "{{openTxnId}}"
+          ]
+        },
+        "description": "Expected: 200 OK. Assumes this API's PUT handler accepts the supplied update payload.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"lines\": [\n        {\n            \"line_no\": 1,\n            \"sku_id\": \"SKU001\",\n            \"qty\": 2,\n            \"unit_price\": \"60.00\",\n            \"line_discount_pct\": \"0.00\",\n            \"tax_rate\": 5\n        }\n    ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "05 - UPDATE - PATCH Open Transaction to Completed",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/transactions/{{openTxnId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "transactions",
+            "{{openTxnId}}"
+          ]
+        },
+        "description": "Expected: 200 OK if the update route permits completing an open transaction and validates tenders. Exclusive tax: 120 + 6 = 126.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"status\": \"completed\",\n    \"lines\": [\n        {\n            \"line_no\": 1,\n            \"sku_id\": \"SKU001\",\n            \"qty\": 2,\n            \"unit_price\": \"60.00\",\n            \"line_discount_pct\": \"0.00\",\n            \"tax_rate\": 5\n        }\n    ],\n    \"tenders\": [\n        {\n            \"seq\": 1,\n            \"method\": \"cash\",\n            \"amount\": \"126.00\"\n        }\n    ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "06 - CREATE - POST Another Open Transaction (for DELETE)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{deleteTxnId}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/transactions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "transactions"
+          ]
+        },
+        "description": "Expected: 201 Created. This separate open transaction is used for soft-delete testing.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"status\": \"open\",\n    \"store_id\": \"{{store_id}}\",\n    \"till_id\": \"{{till_id}}\",\n    \"cashier_id\": \"CASHIER001\",\n    \"business_date\": \"{{business_date}}\",\n    \"offline\": false,\n    \"lines\": [\n        {\n            \"line_no\": 1,\n            \"sku_id\": \"SKU002\",\n            \"qty\": 2,\n            \"unit_price\": \"45.00\",\n            \"line_discount_pct\": \"0.00\",\n            \"tax_rate\": 5\n        }\n    ],\n    \"tenders\": []\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "07 - DELETE - Soft-cancel Open Transaction",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/transactions/{{deleteTxnId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "transactions",
+            "{{deleteTxnId}}"
+          ]
+        },
+        "description": "Expected: 200 OK if the transaction is still open."
+      },
+      "response": []
+    },
+    {
+      "name": "08 - READ - Verify Cancelled Transaction",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/transactions/{{deleteTxnId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "transactions",
+            "{{deleteTxnId}}"
+          ]
+        },
+        "description": "Expected: 200 OK with status cancelled."
+      },
+      "response": []
+    },
+    {
+      "name": "09 - VALIDATION - Invalid Transaction UUID",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/transactions/not-a-uuid",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "transactions",
+            "not-a-uuid"
+          ]
+        },
+        "description": "Expected: 400 Bad Request."
+      },
+      "response": []
+    },
+    {
+      "name": "10 - VALIDATION - Valid UUID but Transaction Not Found",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/transactions/99999999-9999-4999-8999-999999999999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "transactions",
+            "99999999-9999-4999-8999-999999999999"
+          ]
+        },
+        "description": "Expected: 404 Not Found."
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5000",
+      "type": "string"
+    },
+    {
+      "key": "openTxnId",
+      "value": "4fafdd6f-4274-42f6-8e12-f6f5749ceefc",
+      "type": "string"
+    },
+    {
+      "key": "deleteTxnId",
+      "value": "f90fdf5c-72f6-4fbe-8fe5-3c3310d9cd3c",
+      "type": "string"
+    },
+    {
+      "key": "business_date",
+      "value": "2026-12-20",
+      "type": "string"
+    },
+    {
+      "key": "store_id",
+      "value": "STORE001",
+      "type": "string"
+    },
+    {
+      "key": "till_id",
+      "value": "TILL001",
+      "type": "string"
+    }
+  ]
+}

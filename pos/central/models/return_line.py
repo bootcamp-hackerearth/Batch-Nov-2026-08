@@ -51,6 +51,10 @@ class ReturnLine(db.Model):
             name="ck_return_refund"
         ),
     )
+    original_line = db.relationship(
+    "TxnLine",
+    back_populates="return_lines"
+    )
 
     def __repr__(self):
         return f"<ReturnLine {self.return_id} - {self.line_no}>"

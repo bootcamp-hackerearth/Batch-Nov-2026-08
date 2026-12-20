@@ -1,0 +1,192 @@
+
+@baseUrl = http://127.0.0.1:5000
+
+@openTxnId = 4fafdd6f-4274-42f6-8e12-f6f5749ceefc
+@deleteTxnId = f90fdf5c-72f6-4fbe-8fe5-3c3310d9cd3c
+
+
+### ==================================================
+### 1. CREATE - POST OPEN TRANSACTION
+### Expected: 201 Created
+### ==================================================
+
+POST {{baseUrl}}/api/v1/transactions
+Content-Type: application/json
+Accept: application/json
+Idempotency-Key: {{openTxnId}}
+
+{
+    "status": "open",
+    "store_id": "STORE001",
+    "till_id": "TILL001",
+    "cashier_id": "CASHIER001",
+    "business_date": "2026-12-18",
+    "offline": false,
+    "lines": [
+        {
+            "line_no": 1,
+            "sku_id": "SKU001",
+            "qty": 3,
+            "unit_price": "60.00",
+            "line_discount_pct": "0.00",
+            "tax_rate": 5
+        }
+    ],
+    "tenders": []
+}
+
+
+### ==================================================
+### 2. READ - GET TRANSACTION DETAILS
+### Expected: 200 OK
+### ==================================================
+
+GET {{baseUrl}}/api/v1/transactions/{{openTxnId}}
+Accept: application/json
+
+
+### ==================================================
+### 3. UPDATE - PATCH OPEN TRANSACTION
+### Change quantity from 3 to 4
+### Expected: 200 OK
+### ==================================================
+
+PATCH {{baseUrl}}/api/v1/transactions/{{openTxnId}}
+Content-Type: application/json
+Accept: application/json
+
+{
+    "lines": [
+        {
+            "line_no": 1,
+            "sku_id": "SKU001",
+            "qty": 4,
+            "unit_price": "60.00",
+            "line_discount_pct": "0.00",
+            "tax_rate": 5
+        }
+    ]
+}
+
+
+### ==================================================
+### 4. UPDATE - PUT OPEN TRANSACTION
+### Change quantity from 4 to 2
+### Expected: 200 OK
+### ==================================================
+
+PUT {{baseUrl}}/api/v1/transactions/{{openTxnId}}
+Content-Type: application/json
+Accept: application/json
+
+{
+    "lines": [
+        {
+            "line_no": 1,
+            "sku_id": "SKU001",
+            "qty": 2,
+            "unit_price": "60.00",
+            "line_discount_pct": "0.00",
+            "tax_rate": 5
+        }
+    ]
+}
+
+
+### ==================================================
+### 5. UPDATE - COMPLETE THE OPEN TRANSACTION
+### Expected: 200 OK
+### ==================================================
+
+PATCH {{baseUrl}}/api/v1/transactions/{{openTxnId}}
+Content-Type: application/json
+Accept: application/json
+
+{
+    "status": "completed",
+    "lines": [
+        {
+            "line_no": 1,
+            "sku_id": "SKU001",
+            "qty": 2,
+            "unit_price": "60.00",
+            "line_discount_pct": "0.00",
+            "tax_rate": 5
+        }
+    ],
+    "tenders": [
+        {
+            "seq": 1,
+            "method": "cash",
+            "amount": "126.00"
+        }
+    ]
+}
+
+
+### ==================================================
+### 6. CREATE - POST ANOTHER OPEN TRANSACTION
+### This transaction is for DELETE testing.
+### Expected: 201 Created
+### ==================================================
+
+POST {{baseUrl}}/api/v1/transactions
+Content-Type: application/json
+Accept: application/json
+Idempotency-Key: {{deleteTxnId}}
+
+{
+    "status": "open",
+    "store_id": "STORE001",
+    "till_id": "TILL001",
+    "cashier_id": "CASHIER001",
+    "business_date": "2026-12-18",
+    "offline": false,
+    "lines": [
+        {
+            "line_no": 1,
+            "sku_id": "SKU002",
+            "qty": 2,
+            "unit_price": "45.00",
+            "line_discount_pct": "0.00",
+            "tax_rate": 5
+        }
+    ],
+    "tenders": []
+}
+
+
+### ==================================================
+### 7. DELETE - SOFT CANCEL OPEN TRANSACTION
+### Expected: 200 OK
+### ==================================================
+
+DELETE {{baseUrl}}/api/v1/transactions/{{deleteTxnId}}
+Accept: application/json
+
+
+### ==================================================
+### 8. READ - VERIFY CANCELLED TRANSACTION
+### Expected: 200 OK
+### ==================================================
+
+GET {{baseUrl}}/api/v1/transactions/{{deleteTxnId}}
+Accept: application/json
+
+
+### ==================================================
+### 9. VALIDATION - INVALID TRANSACTION UUID
+### Expected: 400 Bad Request
+### ==================================================
+
+GET {{baseUrl}}/api/v1/transactions/not-a-uuid
+Accept: application/json
+
+
+### ==================================================
+### 10. VALIDATION - TRANSACTION NOT FOUND
+### Expected: 404 Not Found
+### ==================================================
+
+GET {{baseUrl}}/api/v1/transactions/99999999-9999-4999-8999-999999999999
+Accept: application/json
