@@ -1,4 +1,3 @@
-
 import uuid
 from datetime import date, datetime
 from decimal import Decimal
@@ -13,6 +12,7 @@ from sqlalchemy import (
     Numeric,
     String,
     Text,
+    TIMESTAMP,
     Uuid,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
@@ -52,6 +52,7 @@ class Txn(Base):
     grand_total: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
 
     offline: Mapped[bool] = mapped_column(Boolean, nullable=False)
+
     synced_at: Mapped[datetime | None] = mapped_column(
         DateTime,
         nullable=True,
@@ -82,12 +83,23 @@ class TxnLine(Base):
     line_no: Mapped[int] = mapped_column(Integer, primary_key=True)
     sku_id: Mapped[str] = mapped_column(Text, nullable=False)
     qty: Mapped[int] = mapped_column(Integer, nullable=False)
-    unit_price: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
-    line_discount_pct: Mapped[Decimal] = mapped_column(
-        Numeric(5, 2), nullable=False
+
+    unit_price: Mapped[Decimal] = mapped_column(
+        Numeric(10, 2),
+        nullable=False,
     )
+
+    line_discount_pct: Mapped[Decimal] = mapped_column(
+        Numeric(5, 2),
+        nullable=False,
+    )
+
     tax_rate: Mapped[int] = mapped_column(Integer, nullable=False)
-    line_total: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
+
+    line_total: Mapped[Decimal] = mapped_column(
+        Numeric(12, 2),
+        nullable=False,
+    )
 
 
 class Tender(Base):
@@ -115,17 +127,23 @@ class Tender(Base):
 class ApprovalRecord(Base):
     __tablename__ = "approval_log"
 
-    id: Mapped[str] = mapped_column(String(50), primary_key=True)
+    id: Mapped[str] = mapped_column(
+        Uuid(as_uuid=False),
+        primary_key=True,
+    )
+
     txn_id: Mapped[str] = mapped_column(
         Uuid(as_uuid=False),
         ForeignKey("txn.txn_id"),
         nullable=False,
     )
-    action: Mapped[str] = mapped_column(String(50), nullable=False)
-    manager_id: Mapped[str] = mapped_column(String(50), nullable=False)
-    reason_code: Mapped[str] = mapped_column(String(50), nullable=False)
+
+    action: Mapped[str] = mapped_column(Text, nullable=False)
+    manager_id: Mapped[str] = mapped_column(Text, nullable=False)
+    reason_code: Mapped[str] = mapped_column(Text, nullable=False)
+
     created_at: Mapped[datetime] = mapped_column(
-        DateTime,
+        TIMESTAMP,
         nullable=False,
         default=datetime.now,
     )
@@ -134,24 +152,8 @@ class ApprovalRecord(Base):
 class ReturnLine(Base):
     __tablename__ = "return_line"
 
-    __table_args__ = (
-        CheckConstraint(
-            "qty_returned >= 1",
-            name="ck_return_line_qty",
-        ),
-        CheckConstraint(
-            "refund_amount >= 0",
-            name="ck_return_line_refund",
-        ),
-    )
-
     return_id: Mapped[str] = mapped_column(
-        String(50),
-        primary_key=True,
-    )
-
-    line_no: Mapped[int] = mapped_column(
-        Integer,
+        Uuid(as_uuid=False),
         primary_key=True,
     )
 
@@ -161,18 +163,21 @@ class ReturnLine(Base):
         nullable=False,
     )
 
+    line_no: Mapped[int] = mapped_column(Integer, nullable=False)
+
     qty_returned: Mapped[int] = mapped_column(
         Integer,
+        CheckConstraint("qty_returned >= 1"),
         nullable=False,
     )
 
-    refund_amount: Mapped[int] = mapped_column(
-        Integer,
+    refund_amount: Mapped[Decimal] = mapped_column(
+        Numeric(12, 2),
         nullable=False,
     )
 
     created_at: Mapped[datetime] = mapped_column(
-        DateTime,
+        TIMESTAMP,
         nullable=False,
         default=datetime.now,
     )
