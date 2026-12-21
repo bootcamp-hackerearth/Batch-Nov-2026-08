@@ -5,7 +5,7 @@ from decimal import Decimal
 
 import pytest
 
-from pos.database import db
+from pos.database import db, reports
 from pos.database.models import Tender, Txn
 
 URL = "/api/v1/reconciliation"
@@ -208,3 +208,9 @@ def test_bad_query_strings_are_400(client, query, message):
 
 def test_the_report_only_answers_get(client):
     assert client.post(URL).status_code == 405
+
+
+def test_underpaid_sales_correlated_subquery(client, app, make_sale):
+    make_sale(business_date=date(2026, 12, 2))
+    with app.app_context():
+        assert reports.underpaid_sales("S001", "T01", date(2026, 12, 2)) == []

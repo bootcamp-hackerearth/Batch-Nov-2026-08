@@ -129,3 +129,27 @@ python -m pytest -q                                  # 336 tests, needs TEST_DAT
 npx newman run postman/pos_acceptance_t01_t08.postman_collection.json -e postman/pos.postman_environment.json
 ```
 Acceptance tests T-01 to T-08 are in `pos/tests/integration/test_acceptance_*.py`.
+
+## Design decisions
+- **Schema:** 5 tables in 3NF. `txn` is the header; `txn_line`, `tender` and `approval_log` hold one row per line, payment and approval, keyed by `txn_id` + a sequence number. `return_line` points at the exact sale line it returns, with a composite foreign key. ON DELETE RESTRICT: history is never deleted, a void only changes the status.
+- **Constraints do the safety work:** CHECK constraints (discount 0-100, valid tax rates, no card numbers stored, grand_total = subtotal - discount) make bad data impossible even if the application has a bug.
+- **Atomic writes:** a sale (header, lines, tenders, approval) is committed together or rolled back together. Each sale in a sync batch has its own SAVEPOINT, so one bad sale does not stop the others.
+- **Locking:** returns and voids read the sale with `SELECT ... FOR UPDATE`, so two requests cannot return the same item twice or void and return at the same time.
+- **Idempotency:** `txn_id` (the `Idempotency-Key`) is the primary key. A repeated request returns the stored result (200); two simultaneous requests are settled by the primary-key conflict, and the loser returns the stored result.
+
+## API conventions
+- Base path `/api/v1`. Requests and responses are JSON (`Content-Type: application/json`).
+- Resources are plural nouns: `/transactions`, `/returns`. Actions on one sale are sub-resources: `/transactions/{txn_id}/void`.
+- Money is a string with 2 decimals (`"2124.00"`), never a float.
+- `POST /transactions` requires an `Idempotency-Key` header (a UUID, used as `txn_id`). A repeat returns `200` with the stored result and creates nothing.
+- Every error has the same shape: `{"error": "message", "field": "name"}` (`field` is present for input errors).
+
+| Status | Meaning |
+|---|---|
+| 200 | OK, or an idempotent repeat |
+| 201 | Created |
+| 400 | Invalid input (missing or wrong field) |
+| 403 | Manager approval needed / no-receipt daily limit |
+| 404 | Sale, store or till not found |
+| 422 | Business rule broken (tender short, return > sold, sale older than 30 days, void on another day) |
+| 500 | Unexpected error (details in the server log only) |

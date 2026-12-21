@@ -1,5 +1,5 @@
 """The Flask API. create_app() builds the app (the app factory pattern)."""
-from flask import Flask, Response, jsonify
+from flask import Flask, Response, jsonify, CORS
 from werkzeug.exceptions import HTTPException
 
 from pos.database import db, migrate
@@ -13,6 +13,7 @@ def create_app(config_object: str = "pos.api.settings.DevelopmentConfig") -> Fla
         if not app.config.get(name):
             raise RuntimeError(f"{name} is not set: copy .env.example to .env and fill it in")
     db.init_app(app)
+    CORS(app, origins=app.config["CORS_ORIGINS"])
     from pos.database import models   # noqa: F401  (so Flask-Migrate sees every table)
     migrate.init_app(app, db)
 

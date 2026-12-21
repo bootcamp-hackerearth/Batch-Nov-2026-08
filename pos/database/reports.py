@@ -32,11 +32,11 @@ def sales_of_the_day(store_id: str, till_id: str, business_date: date) -> list[A
     """
     paid = (select(m.Tender.txn_id.label("txn_id"),
                    func.sum(m.Tender.amount).label("tendered"))
-            .group_by(m.Tender.txn_id).subquery())
+            .group_by(m.Tender.txn_id).cte("paid"))
     refunded = (select(m.ReturnLine.original_txn_id.label("txn_id"),
                        func.sum(m.ReturnLine.refund_amount).label("refunded"))
                 .where(m.ReturnLine.original_txn_id.is_not(None))
-                .group_by(m.ReturnLine.original_txn_id).subquery())
+                .group_by(m.ReturnLine.original_txn_id).cte("refunded"))
 
     query = (select(m.Txn.txn_id,
                     m.Txn.grand_total,
@@ -55,3 +55,15 @@ def sales_of_the_day(store_id: str, till_id: str, business_date: date) -> list[A
 
 def to_decimal(value: Any) -> Decimal:
     return Decimal(str(value))
+
+def underpaid_sales(store_id: str, till_id: str, business_date: date) -> list[Any]:
+    """Sales whose payments are below their total. The inner SELECT is correlated: it uses m.Txn.txn_id."""
+    tendered = (select(func.coalesce(func.sum(m.Tender.amount), 0))
+                .where(m.Tender.txn_id == m.Txn.txn_id)
+                .correlate(m.Txn).scalar_subquery())
+    query = (select(m.Txn.txn_id, m.Txn.grand_total, tendered.label("tendered"))
+             .where(m.Txn.store_id == store_id, m.Txn.till_id == till_id,
+                    m.Txn.business_date == business_date,
+                    m.Txn.status.in_(COUNTED_STATUSES),
+                    m.Txn.grand_total > tendered))
+    return list(db.session.execute(query).all())
