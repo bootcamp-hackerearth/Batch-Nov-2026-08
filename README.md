@@ -1,45 +1,131 @@
-# RET-CP-02: POS & In-Store Transaction Management
+# POS & In-Store Transaction API (RET-CP-08)
 
-## Problem Statement
-Point-of-sale terminals run on aging systems that do not share real-time
-stock or customer data with other channels. Tills go offline during network
-outages, and cashier errors on discounts and returns are hard to detect.
-
-## Impact
-Offline tills and inconsistent transactions cost sales, create
-reconciliation work and weaken loss control.
-
-## Objectives
-- Keep stores transacting through network outages with safe offline mode
-- Enforce discount and return rules consistently at every till
-
-## Scope
-Sale, return, discount and tender handling at the till; offline transaction
-queueing and end-of-day reconciliation.
+Flask REST API and MySQL database for point-of-sale: sales, returns, voids,
+offline-till sync and end-of-day reconciliation.
 
 ## Setup
-    git clone <repo-url>
-    cd <repo>
-    git checkout <your-branch>
-    python -m venv venv && source venv/bin/activate   # Windows: venv\Scripts\activate
-    pip install -r requirements.txt
-
-## Run the tests
-    python -m pytest -q
-
-## Demo
-    python -m pytest -v -k test_t0     # acceptance tests T-01 to T-08
-    
-## Project structure
-
-```text
-pos/
-  till/                 till application and local queue (F-06)
-  central/              central API (sections api)
-  domain/               totals.py, tenders.py, discounts.py, returns.py (algorithms and rules)
-  sync/                 batch sync and deduplication (F-07)
-  reports/              reconciliation.py (F-08)
-  tests/unit/           T-01, T-02, T-04, T-05, T-07, T-08
-  tests/integration/    T-03, T-06
-  data/sample/          sample_sku.csv 
+```powershell
+git clone https://github.com/bootcamp-hackerearth/Batch-Nov-2026-08.git
+cd Batch-Nov-2026-08
+python -m venv .venv; .venv\Scripts\activate
+pip install -r requirements.txt
+copy .env.example .env        # then fill in SECRET_KEY and the database URLs
 ```
+Create the databases in MySQL (`pos_db`, `pos_test_db`), then:
+```powershell
+$env:FLASK_APP = "pos.api:create_app"
+flask db upgrade              # creates the 5 tables
+flask run                     # http://127.0.0.1:5000
+```
+
+## Configuration (.env)
+| Variable | Meaning |
+|---|---|
+| SECRET_KEY | Flask secret key |
+| DATABASE_URL | SQLAlchemy URL of the real database |
+| TEST_DATABASE_URL | Database for tests (name must contain "test"; tables are dropped) |
+
+## Project structure
+```text
+pos/api/        app factory (__init__), settings, blueprints: transactions, returns, sync, reconciliation
+pos/database/   db object, SQLAlchemy models, repository (writes), reports (JOIN queries), schema.sql
+pos/domain/     business rules (totals, discounts, tenders, returns, voids) - no Flask, no database
+pos/till/ pos/sync/ pos/reports/   offline queue, dedup, reconciliation maths
+migrations/     Flask-Migrate history
+postman/        Postman collection + environment
+```
+
+## Conventions
+- Base path `/api/v1`; requests and responses are JSON.
+- Money is sent and returned as a string with 2 decimals (`"2124.00"`); stored as DECIMAL(12,2).
+- Every error: `{"error": "message"}`.
+- `POST /transactions` needs an `Idempotency-Key` header (UUID = txn_id). Repeating it returns 200 and creates nothing new.
+- Writes are all-or-nothing: commit, or rollback on any error. Sale rows are locked with `FOR UPDATE` during returns and voids.
+
+## Status codes
+| Code | Meaning |
+|---|---|
+| 200 | OK / idempotent repeat |
+| 201 | Created |
+| 400 | Invalid input |
+| 403 | Manager approval needed, or no-receipt daily limit reached |
+| 404 | Sale / store / till not found |
+| 422 | Business rule broken (tender short, return > sold, older than 30 days, void on another day) |
+| 500 | Unexpected error |
+
+## Endpoints
+| Method | Path | Success | Errors |
+|---|---|---|---|
+| POST | /api/v1/transactions | 201 (200 repeat) | 400, 403, 422 |
+| POST | /api/v1/transactions/{txn_id}/returns | 201 | 400, 404, 422 |
+| POST | /api/v1/returns/no-receipt | 201 | 400, 403 |
+| POST | /api/v1/transactions/{txn_id}/void | 200 | 400, 403, 404, 422 |
+| POST | /api/v1/sync | 200 | 400 |
+| GET  | /api/v1/reconciliation?store_id=&till_id=&date= | 200 | 400, 404 |
+
+### POST /api/v1/transactions
+Header: `Idempotency-Key: <uuid>`
+```json
+{
+  "cashier_id": "C01",
+  "lines": [{"sku_id": "SKU001", "qty": 2, "unit_price": "1180.00",
+             "line_discount_pct": 10, "tax_rate": 18}],
+  "tenders": [{"method": "cash", "amount": "2124.00"}]
+}
+```
+`201`: `{"txn_id": "...", "grand_total": "2124.00", "tax_total": "324.00"}`
+Optional: `store_id`, `till_id`, `business_date`, `offline`, `approval {manager_id, manager_pin, reason_code}`.
+Discounts above the limit need an approval (R-01/R-02), otherwise `403 manager approval required`.
+Tenders not matching the total give `422 tender short`.
+
+### POST /api/v1/transactions/{txn_id}/returns
+```json
+{"lines": [{"line_no": 1, "qty": 1}], "refund_tender": "cash"}
+```
+`201`: `{"return_id": "...", "refund_amount": "1062.00"}`
+
+### POST /api/v1/returns/no-receipt
+```json
+{"mobile": "9876543210",
+ "lines": [{"sku_id": "SKU001", "qty": 1, "unit_price": "1500.00"}],
+ "manager_id": "M01", "manager_pin": "1234"}
+```
+`201`: `{"return_id": "...", "refund_amount": "1500.00"}`. Over the daily limit without a manager: `403`.
+
+### POST /api/v1/transactions/{txn_id}/void
+```json
+{"manager_id": "M01", "manager_pin": "1234", "reason_code": "wrong_entry"}
+```
+`200`: `{"status": "voided"}`. Only a completed sale on the same business day.
+
+### POST /api/v1/sync
+```json
+{"transactions": [{"txn_id": "<uuid>", "store_id": "S001", "till_id": "T01",
+  "cashier_id": "C01", "business_date": "2026-12-02", "grand_total": "2124.00",
+  "lines": [...], "tenders": [...]}]}
+```
+`200`: `{"accepted": [...], "duplicates": [...], "rejected": [{"txn_id": "...", "reason": "..."}]}` (max 500 per batch).
+
+### GET /api/v1/reconciliation
+`200`: `store_id, till_id, date, sales_count, sales_total, refunds_total, tenders_total, change_given, difference, exceptions[{txn_id, difference}]`
+
+## Database
+Tables: `txn`, `txn_line`, `tender`, `approval_log`, `return_line` (keys, foreign keys with ON DELETE RESTRICT, CHECK constraints; see `pos/database/schema.sql`).
+```text
+txn 1──* txn_line 1──* return_line
+txn 1──* tender
+txn 1──* approval_log   (txn_id NULL only for a no-receipt return)
+```
+Migrations: `flask db upgrade` / `flask db downgrade base` / `flask db history`.
+
+### Design notes (for the viva)
+- **Reconciliation JOINs:** tenders and refunds are summed per sale in subqueries, then LEFT JOINed to `txn`. Joining raw rows would repeat the sale total per row and inflate figures. COALESCE handles sales with no tender or refund.
+- **Transactions:** `save_sale` flushes the header, then lines, tenders and the approval, then commits; any error rolls back everything (T-02: nothing saved).
+- **Concurrency:** `FOR UPDATE` on the sale row serialises returns and voids; a primary-key conflict on `txn_id` makes duplicate requests idempotent.
+
+## Tests
+```powershell
+python -m pytest -q                                  # 336 tests, needs TEST_DATABASE_URL
+npx newman run postman/pos_acceptance_t01_t08.postman_collection.json -e postman/pos.postman_environment.json
+```
+Acceptance tests T-01 to T-08 are in `pos/tests/integration/test_acceptance_*.py`.

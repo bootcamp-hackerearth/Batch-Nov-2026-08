@@ -2,7 +2,7 @@
 import datetime as dt
 from decimal import Decimal
 from sqlalchemy import (Boolean, CheckConstraint, Date, ForeignKey, ForeignKeyConstraint,
-                        Index, Integer, Numeric, String, TIMESTAMP, false, text)
+                        Index, Integer, Numeric, CHAR, String, TIMESTAMP, false, text)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from pos.database import db
@@ -13,7 +13,7 @@ class Txn(db.Model):
 
     __tablename__ = "txn"
 
-    txn_id: Mapped[str] = mapped_column(String(36), primary_key=True)   # UUID from the till
+    txn_id: Mapped[str] = mapped_column(CHAR(36), primary_key=True)   # UUID from the till
     store_id: Mapped[str] = mapped_column(String(20))
     till_id: Mapped[str] = mapped_column(String(20))
     cashier_id: Mapped[str] = mapped_column(String(50))
@@ -48,7 +48,7 @@ class TxnLine(db.Model):
     __tablename__ = "txn_line"
 
     txn_id: Mapped[str] = mapped_column(
-        String(36), ForeignKey("txn.txn_id", name="fk_txn_line_txn", ondelete="RESTRICT"),
+        CHAR(36), ForeignKey("txn.txn_id", name="fk_txn_line_txn", ondelete="RESTRICT"),
         primary_key=True)
     line_no: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
     sku_id: Mapped[str] = mapped_column(String(30))
@@ -79,7 +79,7 @@ class Tender(db.Model):
     __tablename__ = "tender"
 
     txn_id: Mapped[str] = mapped_column(
-        String(36), ForeignKey("txn.txn_id", name="fk_tender_txn", ondelete="RESTRICT"),
+        CHAR(36), ForeignKey("txn.txn_id", name="fk_tender_txn", ondelete="RESTRICT"),
         primary_key=True)
     seq: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
     method: Mapped[str] = mapped_column(String(20))
@@ -106,9 +106,9 @@ class ApprovalLog(db.Model):
 
     __tablename__ = "approval_log"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True)        # UUID
+    id: Mapped[str] = mapped_column(CHAR(36), primary_key=True)        # UUID
     txn_id: Mapped[str | None] = mapped_column(
-        String(36), ForeignKey("txn.txn_id", name="fk_approval_log_txn", ondelete="RESTRICT"),
+        CHAR(36), ForeignKey("txn.txn_id", name="fk_approval_log_txn", ondelete="RESTRICT"),
         nullable=True)
     action: Mapped[str] = mapped_column(String(30))
     manager_id: Mapped[str] = mapped_column(String(50))
@@ -138,9 +138,9 @@ class ReturnLine(db.Model):
 
     __tablename__ = "return_line"
 
-    return_id: Mapped[str] = mapped_column(String(36), primary_key=True)    # UUID of the return
+    return_id: Mapped[str] = mapped_column(CHAR(36), primary_key=True)    # UUID of the return
     line_no: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
-    original_txn_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    original_txn_id: Mapped[str | None] = mapped_column(CHAR(36), nullable=True)
     mobile: Mapped[str | None] = mapped_column(String(15), nullable=True)
     qty_returned: Mapped[int] = mapped_column(Integer)
     refund_amount: Mapped[Decimal] = mapped_column(Numeric(12, 2))
