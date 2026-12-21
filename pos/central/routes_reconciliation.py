@@ -21,7 +21,7 @@ def reconciliation_api():
     except ValueError:
         raise ValueError("Invalid date format")
 
-    #404 if the store or till as never used
+    #404 if store or till was never used
     used=db.session.query(TxnModel.txn_id).filter_by(store_id=store_id, till_id=till_id).first()
     if not used:
         return jsonify({"error": "Store or till not found"}), 404
@@ -57,7 +57,7 @@ def reconciliation_api():
         if extra>0:
             changes.append(extra)
 
-    # refunds were also paid out from the till
+    #refunds were also payed out from till
     changes=changes+refunds
     report=reconcile_till(store_id, till_id, biz_date, sales, refunds, tenders, changes)
 

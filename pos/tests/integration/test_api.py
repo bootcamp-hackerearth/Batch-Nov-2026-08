@@ -1,7 +1,7 @@
 import pytest
 from datetime import date , datetime , timedelta, timezone
 from pos.central import create_app
-from pos.central.models import db, TenderModel, TxnModel
+from pos.central.models import db, ReturnLineModel, TenderModel, TxnModel
 from pos.config import Config
 
 from pos.domain.exceptions import OfflineLimitError
@@ -169,3 +169,112 @@ def test_t09_get_list(client):
     r=client.get("/api/v1/transactions?store_id=S001")
     assert r.status_code==200
     assert r.get_json()["count"]==1
+
+
+def test_duplicate_create_needs_txn_id(client):
+    body={
+        "lines":[{"sku_id":"01","qty":1,"unit_price":100,"tax_rate":18}],
+        "tenders":[{"method":"cash","amount":100}],
+    }
+    r=client.post("/api/v1/transactions", json=body)
+    assert r.status_code==400
+
+    body["txn_id"]="dup1"
+    assert client.post("/api/v1/transactions", json=body).status_code==201
+    assert client.post("/api/v1/transactions", json=body).status_code==200
+
+    body["txn_id"]=" dup1 "
+    assert client.post("/api/v1/transactions", json=body).status_code==200
+    assert client.get("/api/v1/transactions").get_json()["count"]==1
+
+
+def test_bad_sale_inputs_are_400(client):
+    bad_bodies=[
+        {"txn_id":"b1","lines":["bad"],"tenders":[{"method":"cash","amount":10}]},
+        {"txn_id":"b2","lines":[{"qty":1,"unit_price":100}],"tenders":[{"method":"cash","amount":100}]},
+        {"txn_id":"b3","lines":[{"sku_id":"01","qty":1.5,"unit_price":100}],"tenders":[{"method":"cash","amount":100}]},
+        {"txn_id":"b4","lines":[{"sku_id":"01","qty":1,"unit_price":-100}],"tenders":[{"method":"cash","amount":10}]},
+        {"txn_id":"b5","lines":[{"sku_id":"01","qty":1,"unit_price":100}],"tenders":[{"method":123,"amount":100}]},
+        {"txn_id":"b6","lines":[{"sku_id":"01","qty":1,"unit_price":100}],"tenders":[{"method":"cash"}]},
+    ]
+    for body in bad_bodies:
+        r=client.post("/api/v1/transactions", json=body)
+        assert r.status_code==400, body
+        assert r.is_json
+    r=client.post("/api/v1/transactions", data="notjson", content_type="application/json")
+    assert r.status_code==400
+    r=client.post("/api/v1/transactions", json=[])
+    assert r.status_code==400
+
+
+def test_multiline_return_and_whole_qty(client):
+    r=client.post("/api/v1/transactions", json={
+        "txn_id":"rlines",
+        "lines":[
+            {"sku_id":"01","qty":1,"unit_price":100,"tax_rate":18},
+            {"sku_id":"02","qty":1,"unit_price":100,"tax_rate":18},
+        ],
+        "tenders":[{"method":"cash","amount":200}],
+    })
+    assert r.status_code==201
+
+    r=client.post("/api/v1/transactions/rlines/returns", json={
+        "lines":[{"line_no":1,"qty":1},{"line_no":2,"qty":1}]
+    })
+    assert r.status_code==201
+    assert r.get_json()["refund_amount"]==200.0
+    bill=client.get("/api/v1/transactions/rlines").get_json()
+    assert bill["status"]=="returned"
+    assert len(bill["returns"])==2
+
+    client.post("/api/v1/transactions", json={
+        "txn_id":"rqty",
+        "lines":[{"sku_id":"01","qty":2,"unit_price":100,"tax_rate":18}],
+        "tenders":[{"method":"cash","amount":200}],
+    })
+    r=client.post("/api/v1/transactions/rqty/returns", json={"lines":[{"line_no":1,"qty":1.5}]})
+    assert r.status_code==422
+    r=client.post("/api/v1/transactions/rqty/returns", json={"lines":[{"qty":1}]})
+    assert r.status_code==400
+
+
+def test_no_receipt_mobile_normalised(client):
+    r=client.post("/api/v1/returns/no-receipt", json={"mobile":"9876543210","refund_amount":500})
+    assert r.status_code==201
+    r=client.post("/api/v1/returns/no-receipt", json={"mobile":"+91 98765 43210","refund_amount":500})
+    assert r.status_code==201
+    #same mobile after cleaning so 1000 + 1200 crosses daily 2000 cap
+    r=client.post("/api/v1/returns/no-receipt", json={
+        "mobile":"98765-43210","refund_amount":1200,"manager_id":"M01","manager_pin":"1234"
+    })
+    assert r.status_code==403
+    r=client.post("/api/v1/returns/no-receipt", json={"mobile":"12345678901","refund_amount":100})
+    assert r.status_code==422
+    with client.application.app_context():
+        rows=ReturnLineModel.query.filter_by(original_txn_id=None).all()
+        assert [x.mobile for x in rows]==["9876543210","9876543210"]
+
+
+def test_void_reason_and_bad_sync_items(client):
+    client.post("/api/v1/transactions", json={
+        "txn_id":"vv1",
+        "lines":[{"sku_id":"01","qty":1,"unit_price":100,"tax_rate":18}],
+        "tenders":[{"method":"cash","amount":100}],
+    })
+    r=client.post("/api/v1/transactions/vv1/void", json={"manager_id":"M01","manager_pin":"1234"})
+    assert r.status_code==400
+    r=client.post("/api/v1/transactions/vv1/void", json={"manager_id":"M01","manager_pin":"1234","reason_code":"mistake"})
+    assert r.status_code==200
+    r=client.post("/api/v1/transactions/vv1/void", json={"manager_id":"M01","manager_pin":"1234","reason_code":"mistake"})
+    assert r.status_code==422
+
+    r=client.post("/api/v1/sync", json={"transactions":["bad"]})
+    assert r.status_code==200
+    assert len(r.get_json()["rejected"])==1
+    r=client.post("/api/v1/sync", json={"transactions":[{
+        "txn_id":None,
+        "lines":[{"sku_id":"01","qty":1,"unit_price":100,"tax_rate":18}],
+        "tenders":[{"method":"cash","amount":100}],
+    }]})
+    assert r.status_code==200
+    assert r.get_json()["rejected"][0]["reason"]=="missing txn_id"

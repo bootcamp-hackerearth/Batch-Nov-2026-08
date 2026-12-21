@@ -24,9 +24,9 @@ class TxnModel(db.Model):
     grand_total=db.Column(db.Numeric(12, 2), nullable=False, default=0)
     offline=db.Column(db.Boolean, nullable=False, default=False)
     synced_at=db.Column(db.DateTime, nullable=True)
-    notes=db.Column(db.String(200), nullable=True)  # small free text note on the bill
+    notes=db.Column(db.String(200), nullable=True)  #small free text note on bill
 
-    # 1 bill -> many lines / tenders / returns
+    #1 bill has many lines, tenders and returns
     lines=db.relationship("TxnLineModel", back_populates="txn", cascade="all, delete-orphan")
     tenders=db.relationship("TenderModel", back_populates="txn", cascade="all, delete-orphan")
     returns=db.relationship("ReturnLineModel", back_populates="txn")
@@ -92,7 +92,6 @@ class ReturnLineModel(db.Model):
     line_no=db.Column(db.Integer, nullable=False)
     qty_returned=db.Column(db.Integer, nullable=False)
     refund_amount=db.Column(db.Numeric(12, 2), nullable=False)
-    mobile=db.Column(db.String(20), nullable=True)  # for daily no-receipt limit check
+    mobile=db.Column(db.String(20), nullable=True)  #used for daily no-receipt limt check
     created_at=db.Column(db.DateTime, nullable=False)
-
     txn=db.relationship("TxnModel", back_populates="returns", foreign_keys=[original_txn_id])
