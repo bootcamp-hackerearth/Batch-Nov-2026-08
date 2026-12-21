@@ -22,3 +22,6 @@ env/
 .idea/
 .DS_Store
 
+
+.coverage
+generate_pin_hash.py
