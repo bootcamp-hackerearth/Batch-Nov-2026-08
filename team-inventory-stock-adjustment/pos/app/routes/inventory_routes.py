@@ -2,7 +2,7 @@ from flask import Blueprint, jsonify, request
 from pos.app.services.inventory_service import (InventoryNotFoundError, InsufficientStockError, InvalidAdjustmentError, adjust_stock)
 
 
-inventory_bp=Blueprint('inventory',__name__, prefix='/api/v1/inventory')
+inventory_bp=Blueprint('inventory',__name__, url_prefix='/api/v1/inventory')
 
 
 @inventory_bp.route("/stock-adjustments", methods=["POST"])
