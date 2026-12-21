@@ -12,8 +12,11 @@ def create_app():
 
     db.init_app(app)
     migrate.init_app(app, db)
-
+    
     # Import models so SQLAlchemy and Alembic can detect them
     from .models import Inventory, StockAdjustment
 
+
+    from .routes.inventory_routes import inventory_bp
+    app.register_blueprint(inventory_bp)
     return app
