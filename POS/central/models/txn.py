@@ -2,9 +2,6 @@ import uuid
 from datetime import date, datetime
 from decimal import Decimal
 
-# from pos.central.models.txn_line import TxnLine
-# from pos.central.models.tender import Tender
-# from pos.central.models.return_line import ReturnLine
 from sqlalchemy import (
     CHAR,
     Boolean,
@@ -16,7 +13,13 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.dialects.mysql import TIMESTAMP
 from pos.central.models.base import Base
+from typing import TYPE_CHECKING
 
+if TYPE_CHECKING:
+    from pos.central.models.approval_log import ApprovalLog
+    from pos.central.models.return_line import ReturnLine
+    from pos.central.models.tender import Tender
+    from pos.central.models.txn_line import TxnLine
 
 class Txn(Base):
     __tablename__ = "txn"
