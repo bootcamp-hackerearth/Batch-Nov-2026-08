@@ -43,7 +43,8 @@ class Txn(Base):
     grand_total: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
 
     offline: Mapped[bool] = mapped_column(Boolean, nullable=False)
-    synced_at: Mapped[datetime | None] = mapped_column(TIMESTAMP(), nullable=True)
+    synced_at: Mapped[datetime | None] = mapped_column(
+        TIMESTAMP(), nullable=True)
 
     txn_lines: Mapped[list["TxnLine"]] = relationship(
         back_populates="txn"
