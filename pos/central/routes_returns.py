@@ -8,7 +8,7 @@ from flask import Blueprint, jsonify
 from pos.central.helpers import json_body, save_approval
 from pos.central.models import ReturnLineModel, TxnLineModel, TxnModel, db
 from pos.domain.models import Txn, Txn_line, to_paise, to_whole
-from pos.domain.returns import clean_mobile, return_no_receipt, return_with_receipt
+from pos.domain.returns import  return_no_receipt, return_with_receipt
 
 returns_bp=Blueprint("returns", __name__, url_prefix="/api/v1")
 
@@ -19,21 +19,17 @@ def return_receipt_api(txn_id):
     if not txn_row:
         return jsonify({"error": "Txn not found"}), 404
     data=json_body()
-    raw_lines=data.get("lines")
+    raw_lines=data.get("lines")   
     if not isinstance(raw_lines, list) or not raw_lines:
         raise ValueError("no products recieved for return")
-    items=[]
     for item in raw_lines:
-        if not isinstance(item, dict):
-            raise ValueError("each return line must be an object")
-        if "line_no" not in item or "qty" not in item:
+        if not isinstance(item, dict) or "line_no" not in item or "qty" not in item:
             raise ValueError("each return line needs line_no and qty")
-        items.append({"line_no": item["line_no"], "qty": item["qty"]})
 
-    line_row=TxnLineModel.query.filter_by(txn_id=txn_id).all()
+    line_row=TxnLineModel.query.filter_by(txn_id=txn_id).all()   #get the list of that txn-id from db
     org_lines=[]
-    for r in line_row:
-        org_lines.append(Txn_line(
+    for r in line_row:        
+        org_lines.append(Txn_line(       #now we append all lines in a array   --original_lines 
             txn_id=r.txn_id,
             line_no=r.line_no,
             sku_id=r.sku_id,
@@ -44,21 +40,20 @@ def return_receipt_api(txn_id):
             line_total=to_paise(float(r.line_total)),
         ))
 
-    #how much of each line was already returned b4
     old_returns={}
-    for i in ReturnLineModel.query.filter_by(original_txn_id=txn_id).all():
-        old_returns[i.line_no]=old_returns.get(i.line_no,0)+i.qty_returned
+    for i in ReturnLineModel.query.filter_by(original_txn_id=txn_id).all():      #qty already returned b4
+        old_returns[i.line_no]=old_returns.get(i.line_no,0)+i.qty_returned   #line_no:qty
 
     org_txn=Txn(
         txn_row.txn_id, txn_row.store_id, txn_row.till_id,
         txn_row.cashier_id, txn_row.business_date, txn_row.status,
     )
-    res=return_with_receipt(org_txn, org_lines, old_returns, items, date.today())
-
+    res=return_with_receipt(org_txn, org_lines, old_returns, raw_lines, date.today()) #check day/qty/refund rules
+    #returns id, amount, lines
     #return_line pk is only return_id so each extra line needs own id
     try:
-        for idx, returnlist in enumerate(res['return_lines']):
-            row_id=returnlist.return_id if idx==0 else str(uuid.uuid4())
+        for i,returnlist in enumerate(res['return_lines']):
+            row_id=returnlist.return_id if i==0 else str(uuid.uuid4())
             db.session.add(ReturnLineModel(
                 return_id=row_id,
                 original_txn_id=returnlist.original_txn_id,
@@ -83,7 +78,7 @@ def return_receipt_api(txn_id):
 @returns_bp.route("/returns/no-receipt", methods=["POST"])
 def return_no_receipt_api():
     data=json_body()
-    mobile=clean_mobile(data.get('mobile'))
+    mobile=data.get('mobile')
 
     if "refund_amount" in data:
         try:

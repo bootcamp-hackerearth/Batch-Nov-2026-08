@@ -23,12 +23,11 @@ def main():
 
     store=SalesStore()
     queue=OfflineQueue("pos/data/offline_queue.json", Config.OFFLINE_MAX_TXNS, Config.OFFLINE_MAX_HOURS)
-    bill_lines={}   # save lines per bill so returns work
-    bill_tenders={} # save tender amt per bill for eod
-    returned={}     # track returned qty per bill
-    mob_refunds={}  # track daily no-receipt refund per mobile
-    refunds=[]      # list of all refund amts for eod
-
+    bill_lines={}   #save lines per bill so returns work
+    bill_tenders={} #save tender amt per bill for eod
+    returned={}     #track returned qty per bill
+    mob_refunds={}  #track daily no-receipt refund per mobile
+    refunds=[]      #list of all refund amts for eod
 
 
     while True:

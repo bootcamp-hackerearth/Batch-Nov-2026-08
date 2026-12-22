@@ -39,14 +39,11 @@ def create_transaction():
     raw_tenders=data.get("tenders")
     if not isinstance(raw_lines, list) or not raw_lines or not isinstance(raw_tenders, list) or not raw_tenders:
         raise ValueError("lines and tenders are required")
-
-    #txn_id is the idempotency key so client must send it
-    raw_id=data.get("txn_id")
-    if raw_id is None or not str(raw_id).strip():
+ 
+    txn_id=str(data.get("txn_id") or "").strip()    #txn_id is the idempotency key so client must send it
+    if not txn_id:
         raise ValueError("txn_id is required")
-    txn_id=str(raw_id).strip()
-    if len(txn_id)>36:
-        raise ValueError("txn_id max 36 characters")
+  
 
     #if same txn_id already saved jsut give back old bill (no dup)
     old=db.session.get(TxnModel, txn_id)
@@ -56,29 +53,25 @@ def create_transaction():
     store_id=str(data.get("store_id") or Config.STORE_ID).strip()
     till_id=str(data.get("till_id") or Config.TILL_ID).strip()
     cashier_id=str(data.get("cashier_id") or "C01").strip()
-    if not store_id or not till_id or not cashier_id:
-        raise ValueError("store_id, till_id and cashier_id cant be blank")
-    if len(store_id)>20 or len(till_id)>20 or len(cashier_id)>30:
-        raise ValueError("store_id, till_id or cashier_id is too long")
-    offline=data.get("offline", False)
-    if not isinstance(offline, bool):
-        raise ValueError("offline must be true or false")
 
-    #check item totals & discount pin if over limit
+    offline=bool(data.get("offline", False))
+
+
+    #check item totals
     lines=[]
-    for i, item in enumerate(raw_lines, 1):
-        if not isinstance(item, dict):
+    for i, item in enumerate(raw_lines, 1):      #going through input lines of sale
+        if not isinstance(item, dict):   
             raise ValueError(f"line {i} must be an object")
         sku_id=str(item.get("sku_id") or "").strip()
+
         if not sku_id or item.get("qty") is None or item.get("unit_price") is None:
             raise ValueError(f"line {i} needs sku_id, qty and unit_price")
-        if len(sku_id)>30:
-            raise ValueError(f"line {i} sku_id too long")
         try:
             qty=to_whole(item["qty"])
             unit_price=to_paise(float(item["unit_price"]))
             disc=float(item.get("line_discount_pct", 0))
             tax_rate=to_whole(item.get("tax_rate", 18))
+
         except (TypeError, ValueError, OverflowError):
             raise ValueError(f"line {i} has invalid numbers")
         lines.append(Txn_line(
@@ -87,24 +80,35 @@ def create_transaction():
         ))
 
     totals=calc_totals(lines)    #returns sub,dis,tax,grand,need_app
-    approval=allow_discount(
-        txn_id, totals["needs_approval"], data.get("manager_id"),
-        data.get("manager_pin"), data.get("reason_code"),
-    )
 
-    #make sure payments cover grand_total
-    tenders=[]
-    for seq, t in enumerate(raw_tenders, 1):
+    if totals["needs_approval"]:           
+        approval=allow_discount(
+                txn_id,
+                totals["needs_approval"],
+                manager_id=data.get("manager_id"),
+                manager_pin=data.get("manager_pin"),
+                reason_code=data.get("reason_code"),
+            )              #returns the id,amount, lines({no:qty})
+    else:
+        approval=None
+
+
+
+
+    tenders=[]  #make sure payments cover grand_total
+
+    for seq, t in enumerate(raw_tenders, 1):   
         if not isinstance(t, dict):
             raise ValueError(f"tender {seq} must be an object")
         if not t.get("method") or t.get("amount") is None:
             raise ValueError(f"tender {seq} needs method and amount")
+        
         try:
             amount=to_paise(float(t["amount"]))
-        except (TypeError, ValueError, OverflowError):
-            raise ValueError(f"tender {seq} amount is invalid")
-        tenders.append(make_tender(txn_id, seq, t["method"], amount, t.get("reference")))
-    validate_tender(totals["grand_total"], tenders)
+        except (TypeError, ValueError, OverflowError) as err:
+            raise ValueError(f"tender {seq} amount is invalid, {err}")
+        tenders.append(make_tender(txn_id, seq, t["method"], amount, t.get("reference")))  #cash/card/upi checks
+    validate_tender(totals["grand_total"], tenders)  ##paid must cover grand total
 
     #save bill, lines, tenders & approval log to mysql in 1 go
     try:
@@ -137,15 +141,13 @@ def create_transaction():
             save_approval(approval)
 
         db.session.commit()
-    except IntegrityError:
-        #double click same txn_id at same time: 1st saves, 2nd gets old bill
+    except IntegrityError: #race condition check 
         db.session.rollback()
         old=db.session.get(TxnModel, txn_id)
         if old:
             return jsonify({"txn_id": old.txn_id, "grand_total": float(old.grand_total), "tax_total": float(old.tax_total)}), 200
         raise
-    except Exception:
-        #if any insert fails then rollback, dont leave half a bill in db
+    except Exception:  #if any insert fails then rollback, dont leave half a bill in db
         db.session.rollback()
         raise
 
@@ -173,16 +175,16 @@ def get_transaction(txn_id):
 
 @transactions_bp.route("/transactions/<txn_id>/void", methods=["POST"])
 def void_transaction_api(txn_id):
-    txn_row=db.session.get(TxnModel, txn_id)
+    txn_row=db.session.get(TxnModel, txn_id)   #ccheck existing 
     if not txn_row:
         return jsonify({"error": "Txn not found"}), 404
     data=json_body()
     txn_obj=Txn(
         txn_row.txn_id, txn_row.store_id, txn_row.till_id,
         txn_row.cashier_id, txn_row.business_date, txn_row.status,
-    )
-    log=void_sale(txn_obj, date.today(), data.get("manager_id"), data.get("manager_pin"), data.get("reason_code"))
-    txn_row.status=txn_obj.status
+    )    #creaste Txn object of domain class rule , to check for validation , 
+    log=void_sale(txn_obj, date.today(), data.get("manager_id"), data.get("manager_pin"), data.get("reason_code")) #check pin/same day/completed/reason
+    txn_row.status=txn_obj.status     
     save_approval(log)
     db.session.commit()
     return jsonify({"status": "voided"}), 200
