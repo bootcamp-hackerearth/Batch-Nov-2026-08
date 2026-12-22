@@ -1,5 +1,6 @@
 """The Flask API. create_app() builds the app (the app factory pattern)."""
-from flask import Flask, Response, jsonify, CORS
+from flask import Flask, Response, jsonify
+from flask_cors import CORS
 from werkzeug.exceptions import HTTPException
 
 from pos.database import db, migrate
