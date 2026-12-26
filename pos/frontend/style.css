@@ -1,0 +1,515 @@
+
+/* ==========================================
+   POS CENTRAL
+   SPRINT 3 - COMMON STYLES
+========================================== */
+
+
+/* ==========================================
+   1. CSS VARIABLES
+========================================== */
+
+:root {
+
+    /* Theme colours */
+    --primary-color: #1d3557;
+    --secondary-color: #457b9d;
+    --accent-color: #e9c46a;
+
+    --background-color: #f4f6f9;
+    --card-background: #ffffff;
+
+    --text-color: #212529;
+    --muted-color: #6c757d;
+
+    --border-color: #dee2e6;
+
+    --footer-color: #1d3557;
+
+    --success-color: #198754;
+    --danger-color: #dc3545;
+
+    /* Typography */
+    --font-main: Arial, Helvetica, sans-serif;
+
+    /* Spacing and appearance */
+    --card-radius: 12px;
+
+    --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+
+}
+
+
+/* ==========================================
+   2. GLOBAL RESET
+========================================== */
+
+* {
+
+    margin: 0;
+
+    padding: 0;
+
+    box-sizing: border-box;
+
+}
+
+
+html {
+
+    scroll-behavior: smooth;
+
+}
+
+
+body {
+
+    min-height: 100vh;
+
+    display: flex;
+
+    flex-direction: column;
+
+    font-family: var(--font-main);
+
+    background-color: var(--background-color);
+
+    color: var(--text-color);
+
+    line-height: 1.6;
+
+}
+
+
+/* ==========================================
+   3. HEADER AND NAVIGATION
+========================================== */
+
+header {
+
+    display: block;
+
+    width: 100%;
+
+    position: relative;
+
+    z-index: 1000;
+
+}
+
+
+.main-navbar {
+
+    display: flex;
+
+    width: 100%;
+
+    background-color: var(--primary-color) !important;
+
+    padding: 14px 0;
+
+}
+
+
+/* POS Central brand */
+
+.navbar-brand {
+
+    color: #ffffff !important;
+
+    font-size: 1.4rem;
+
+    font-weight: bold;
+
+    letter-spacing: 0.5px;
+
+}
+
+
+.navbar-brand:hover {
+
+    color: var(--accent-color) !important;
+
+}
+
+
+/* POS logo badge */
+
+.brand-icon {
+
+    display: inline-block;
+
+    background-color: var(--accent-color);
+
+    color: var(--primary-color);
+
+    padding: 5px 8px;
+
+    border-radius: 5px;
+
+    margin-right: 5px;
+
+    font-size: 0.9rem;
+
+    font-weight: bold;
+
+}
+
+
+/* Navigation links */
+
+.navbar-nav .nav-link {
+
+    display: block;
+
+    color: #ffffff !important;
+
+    margin-left: 8px;
+
+    padding: 8px 12px;
+
+    font-size: 0.95rem;
+
+    transition: color 0.2s ease,
+                background-color 0.2s ease;
+
+}
+
+
+.navbar-nav .nav-link:hover {
+
+    color: var(--accent-color) !important;
+
+}
+
+
+.navbar-nav .nav-link:focus-visible {
+
+    color: var(--accent-color) !important;
+
+    outline: 2px solid var(--accent-color);
+
+    outline-offset: 3px;
+
+}
+
+
+.navbar-nav .nav-link.active {
+
+    color: var(--accent-color) !important;
+
+    font-weight: bold;
+
+}
+
+
+/* Mobile menu button */
+
+.navbar-toggler {
+
+    border: 1px solid #ffffff;
+
+}
+
+
+.navbar-toggler:focus {
+
+    box-shadow: 0 0 0 3px rgba(233, 196, 106, 0.5);
+
+}
+
+
+/* Online / Offline badge */
+
+#connectionBadge {
+
+    display: inline-block;
+
+    padding: 8px 12px;
+
+    font-size: 0.8rem;
+
+    font-weight: bold;
+
+}
+
+
+/* ==========================================
+   4. MAIN CONTENT
+========================================== */
+
+main {
+
+    display: block;
+
+    flex: 1;
+
+    width: 100%;
+
+}
+
+
+.page-title {
+
+    color: var(--primary-color);
+
+    font-size: 1.9rem;
+
+    font-weight: bold;
+
+    margin-bottom: 8px;
+
+}
+
+
+.section-title {
+
+    color: var(--primary-color);
+
+    font-size: 1.3rem;
+
+    font-weight: bold;
+
+}
+
+
+/* ==========================================
+   5. DASHBOARD CARDS
+========================================== */
+
+.dashboard-card {
+
+    background-color: var(--card-background);
+
+    color: var(--text-color);
+
+    border: 1px solid var(--border-color);
+
+    border-radius: var(--card-radius);
+
+    box-shadow: var(--card-shadow);
+
+    transition: transform 0.2s ease,
+                box-shadow 0.2s ease;
+
+}
+
+
+.dashboard-card:hover {
+
+    transform: translateY(-3px);
+
+    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.10);
+
+}
+
+
+.dashboard-card .card-title {
+
+    color: var(--muted-color);
+
+    font-size: 1rem;
+
+    font-weight: 600;
+
+}
+
+
+.dashboard-number {
+
+    color: var(--primary-color);
+
+    font-size: 2rem;
+
+    font-weight: bold;
+
+    margin-bottom: 5px;
+
+}
+
+
+/* ==========================================
+   6. BUTTONS
+========================================== */
+
+.btn {
+
+    padding: 10px 15px;
+
+    font-weight: 600;
+
+    transition: background-color 0.2s ease,
+                color 0.2s ease;
+
+}
+
+
+.btn-primary {
+
+    background-color: var(--primary-color);
+
+    border-color: var(--primary-color);
+
+}
+
+
+.btn-primary:hover {
+
+    background-color: var(--secondary-color);
+
+    border-color: var(--secondary-color);
+
+}
+
+
+.btn-outline-primary {
+
+    color: var(--secondary-color);
+
+    border-color: var(--secondary-color);
+
+}
+
+
+.btn-outline-primary:hover {
+
+    background-color: var(--primary-color);
+
+    border-color: var(--primary-color);
+
+    color: #ffffff;
+
+}
+
+
+/* ==========================================
+   7. STATUS MESSAGES
+========================================== */
+
+#apiStatus {
+
+    padding: 15px 20px;
+
+    border-radius: 6px;
+
+    font-weight: 500;
+
+}
+
+
+/* ==========================================
+   8. FOOTER
+========================================== */
+
+.site-footer {
+
+    display: block;
+
+    width: 100%;
+
+    background-color: var(--footer-color);
+
+    color: #ffffff;
+
+    margin-top: auto;
+
+}
+
+
+.site-footer p {
+
+    color: #ffffff;
+
+}
+
+
+/* ==========================================
+   9. ACCESSIBILITY
+========================================== */
+
+a:focus-visible,
+button:focus-visible {
+
+    outline: 3px solid var(--accent-color);
+
+    outline-offset: 3px;
+
+}
+
+
+/* ==========================================
+   10. RESPONSIVE DESIGN
+========================================== */
+
+
+/* Tablet */
+
+@media (max-width: 991.98px) {
+
+    .navbar-nav {
+
+        padding-top: 12px;
+
+    }
+
+    .navbar-nav .nav-link {
+
+        margin-left: 0;
+
+        padding: 10px 5px;
+
+    }
+
+    #connectionBadge {
+
+        margin-top: 10px;
+
+        margin-bottom: 5px;
+
+    }
+
+}
+
+
+/* Mobile */
+
+@media (max-width: 576px) {
+
+    .page-title {
+
+        font-size: 1.5rem;
+
+    }
+
+    main {
+
+        padding-left: 12px !important;
+
+        padding-right: 12px !important;
+
+    }
+
+    .dashboard-number {
+
+        font-size: 1.7rem;
+
+    }
+
+    .navbar-brand {
+
+        font-size: 1.2rem;
+
+    }
+
+    .dashboard-card {
+
+        margin-bottom: 5px;
+
+    }
+
+}
+
+
+/* ==========================================
+   END OF POS CENTRAL CSS
+========================================== */
