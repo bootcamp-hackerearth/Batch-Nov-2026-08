@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trainees | Trainee Management</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body id="top">
+
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header>
+        <h1>Trainee Management System</h1>
+
+        <nav aria-label="Main navigation">
+            <a href="index.html">Home</a>
+            <a href="trainees.html" aria-current="page">Trainees</a>
+            <a href="trainee-create.html">Create trainee</a>
+            <a href="trainee-detail.html?id=1">Trainee details</a>
+            <a href="trainee-edit.html?id=1">Edit trainee</a>
+        </nav>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+        <h2>Trainee Gradebook</h2>
+
+        <p>Below is the list of trainees and their scores.</p>
+
+        <p><a href="trainee-create.html">Add a new trainee</a></p>
+
+        <table>
+            <caption>List of trainees and their assessment scores</caption>
+
+            <thead>
+                <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Name</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Batch</th>
+                    <th scope="col">Score</th>
+                    <th scope="col">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <td>1</td>
+                    <td>Alice</td>
+                    <td>alice@gmail.com</td>
+                    <td>Batch A</td>
+                    <td>85</td>
+                    <td>
+                        <a href="trainee-detail.html?id=1">View</a> |
+                        <a href="trainee-edit.html?id=1">Edit</a>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>2</td>
+                    <td>Bob</td>
+                    <td>bob@gmail.com</td>
+                    <td>Batch A</td>
+                    <td>90</td>
+                    <td>
+                        <a href="trainee-detail.html?id=2">View</a> |
+                        <a href="trainee-edit.html?id=2">Edit</a>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>3</td>
+                    <td>Charlie</td>
+                    <td>charlie@gmail.com</td>
+                    <td>Batch B</td>
+                    <td>78</td>
+                    <td>
+                        <a href="trainee-detail.html?id=3">View</a> |
+                        <a href="trainee-edit.html?id=3">Edit</a>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>4</td>
+                    <td>David</td>
+                    <td>david@gmail.com</td>
+                    <td>Batch B</td>
+                    <td>88</td>
+                    <td>
+                        <a href="trainee-detail.html?id=4">View</a> |
+                        <a href="trainee-edit.html?id=4">Edit</a>
+                    </td>
+                </tr>
+            </tbody>
+
+            <tfoot>
+                <tr>
+                    <th scope="row" colspan="4">Overall average</th>
+                    <td>85.25</td>
+                    <td>4 trainees</td>
+                </tr>
+            </tfoot>
+        </table>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Trainee Management System</p>
+    </footer>
+
+</body>
+</html>

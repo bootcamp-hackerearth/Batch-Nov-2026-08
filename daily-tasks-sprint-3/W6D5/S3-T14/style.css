@@ -1,0 +1,431 @@
+
+/* ==========================================
+   W6D5 - CSS Typography, Positioning
+   and Variables
+========================================== */
+
+/* 1. CSS Variables - Light Theme */
+
+:root {
+    /* Font stack */
+    --font-main: Arial, Helvetica, sans-serif;
+
+    /* Light theme colour palette */
+    --bg-color: #f4f6f9;
+    --text-color: #222222;
+    --header-bg: #1f2937;
+    --header-text: #ffffff;
+    --card-bg: #ffffff;
+    --primary-color: #005fcc;
+    --primary-hover: #004799;
+    --border-color: #d1d5db;
+    --table-row-bg: #f3f4f6;
+    --footer-color: #4b5563;
+
+    /* Success message colours */
+    --success-bg: #e6f4ea;
+    --success-text: #14532d;
+    --success-border: #86b89a;
+
+    /* Spacing variables */
+    --spacing-small: 0.5rem;
+    --spacing-medium: 1rem;
+    --spacing-large: 1.5rem;
+}
+
+/* 2. Dark Theme Variables */
+
+body.dark-theme {
+    --bg-color: #121212;
+    --text-color: #f5f5f5;
+    --header-bg: #000000;
+    --header-text: #ffffff;
+    --card-bg: #252525;
+    --primary-color: #2563eb;
+    --primary-hover: #1d4ed8;
+    --border-color: #555555;
+    --table-row-bg: #333333;
+    --footer-color: #d1d5db;
+
+    --success-bg: #173b28;
+    --success-text: #c8f7d5;
+    --success-border: #3d8055;
+}
+
+/* 3. Universal Selector and Box Sizing */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* 4. Body Styling and Typography */
+
+body {
+    font-family: var(--font-main);
+    font-size: 1rem;
+    line-height: 1.6;
+
+    color: var(--text-color);
+    background-color: var(--bg-color);
+
+    padding: 2rem;
+
+    transition:
+        background-color 0.3s ease,
+        color 0.3s ease;
+}
+
+/* 5. Sticky Header */
+
+header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+
+    text-align: center;
+
+    background-color: var(--header-bg);
+    color: var(--header-text);
+
+    padding: 1rem;
+    margin-bottom: 2rem;
+
+    border-radius: 0.5rem;
+
+    transition: background-color 0.3s ease;
+}
+
+/* Header content is the badge's positioning reference */
+
+.header-content {
+    position: relative;
+    padding: 1.5rem;
+}
+
+/* Header Typography */
+
+header h1 {
+    font-size: 2rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+}
+
+header p {
+    font-size: 1rem;
+}
+
+/* 6. Badge Positioning */
+
+.badge {
+    position: absolute;
+    top: 0;
+    right: 0;
+
+    background-color: var(--primary-color);
+    color: #ffffff;
+
+    padding: 0.3rem 0.8rem;
+
+    border-radius: 1rem;
+
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+/* 7. Main Content */
+
+main {
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+/* 8. Heading Selectors and Typography */
+
+h2 {
+    color: var(--primary-color);
+    font-size: 1.5rem;
+    font-weight: bold;
+
+    margin-bottom: 1.5rem;
+}
+
+h3 {
+    font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+}
+
+/* 9. Card Styling */
+
+.card {
+    max-width: 850px;
+
+    margin: 0 auto 2rem;
+    padding: 1.5rem;
+
+    background-color: var(--card-bg);
+    color: var(--text-color);
+
+    border: 1px solid var(--border-color);
+    border-radius: 0.5rem;
+
+    transition:
+        background-color 0.3s ease,
+        border-color 0.3s ease;
+}
+
+/* 10. Fieldset and Legend */
+
+fieldset {
+    border: 1px solid var(--border-color);
+    border-radius: 0.4rem;
+    padding: 1.5rem;
+}
+
+legend {
+    font-weight: bold;
+    color: var(--text-color);
+    padding: 0 0.5rem;
+}
+
+/* 11. Form Labels */
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 0.4rem;
+}
+
+/* 12. Input, Select and Textarea */
+
+input:not([type="checkbox"]),
+select,
+textarea {
+    display: block;
+    width: 100%;
+
+    padding: 0.75rem;
+    margin-bottom: 1.2rem;
+
+    border: 1px solid var(--border-color);
+    border-radius: 0.3rem;
+
+    font-size: 1rem;
+    font-family: inherit;
+
+    color: var(--text-color);
+    background-color: var(--card-bg);
+}
+
+/* Form Control Focus */
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid var(--primary-color);
+    outline-offset: 2px;
+    border-color: var(--primary-color);
+}
+
+/* 13. Checkbox and Terms Group */
+
+.terms-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 1rem 0;
+}
+
+.terms-group input[type="checkbox"] {
+    width: auto;
+}
+
+.terms-group label {
+    display: inline;
+    margin-bottom: 0;
+}
+
+/* 14. Button Styling */
+
+.button-group {
+    margin-top: 1rem;
+}
+
+button {
+    padding: 0.75rem 1.5rem;
+    margin-right: 0.5rem;
+
+    border: none;
+    border-radius: 0.3rem;
+
+    background-color: var(--primary-color);
+    color: #ffffff;
+
+    font-family: inherit;
+    font-size: 1rem;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.3s ease,
+        transform 0.3s ease;
+}
+
+/* Button Hover */
+
+button:hover {
+    background-color: var(--primary-hover);
+    transform: translateY(-2px);
+}
+
+/* Button Keyboard Focus */
+
+button:focus-visible {
+    outline: 3px solid #f59e0b;
+    outline-offset: 3px;
+}
+
+/* Reset Button */
+
+.reset-button {
+    background-color: #4b5563;
+}
+
+.reset-button:hover {
+    background-color: #374151;
+}
+
+/* 15. Success Message */
+
+.success-message {
+    display: none;
+
+    max-width: 850px;
+
+    margin: 0 auto 2rem;
+    padding: 1rem;
+
+    border: 1px solid var(--success-border);
+    border-radius: 0.5rem;
+
+    background-color: var(--success-bg);
+    color: var(--success-text);
+
+    font-weight: bold;
+}
+
+/* Display success message when show class is added */
+
+.success-message.show {
+    display: block;
+}
+
+/* 16. Table Styling */
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+}
+
+caption {
+    font-weight: bold;
+    padding: 0.75rem;
+}
+
+th,
+td {
+    border: 1px solid var(--border-color);
+    padding: 0.75rem;
+    text-align: center;
+}
+
+thead th {
+    background-color: var(--header-bg);
+    color: var(--header-text);
+}
+
+tbody tr:nth-child(even) {
+    background-color: var(--table-row-bg);
+}
+
+tfoot {
+    font-weight: bold;
+    background-color: var(--table-row-bg);
+}
+
+/* 17. Link Styling */
+
+a {
+    color: var(--primary-color);
+    text-decoration: none;
+
+    transition: color 0.3s ease;
+}
+
+a:hover {
+    color: var(--primary-hover);
+    text-decoration: underline;
+}
+
+a:focus-visible {
+    outline: 3px solid #f59e0b;
+    outline-offset: 3px;
+}
+
+/* 18. Footer Styling */
+
+footer {
+    text-align: center;
+    padding: 1rem;
+    margin-top: 2rem;
+    color: var(--footer-color);
+}
+
+/* 19. Responsive Styling */
+
+@media (max-width: 600px) {
+    body {
+        padding: 1rem;
+    }
+
+    header {
+        padding: 0.75rem;
+    }
+
+    .header-content {
+        padding: 2rem 0.5rem 1rem;
+    }
+
+    header h1 {
+        font-size: 1.5rem;
+    }
+
+    .badge {
+        font-size: 0.7rem;
+    }
+
+    .card {
+        padding: 1rem;
+    }
+
+    fieldset {
+        padding: 1rem;
+    }
+
+    button {
+        margin-bottom: 0.5rem;
+    }
+
+    th,
+    td {
+        padding: 0.5rem;
+        font-size: 0.85rem;
+    }
+}

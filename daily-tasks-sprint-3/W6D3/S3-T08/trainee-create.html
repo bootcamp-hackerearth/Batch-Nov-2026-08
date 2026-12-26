@@ -1,0 +1,88 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Trainee | Trainee Management</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body id="top">
+
+    <!-- Skip link -->
+    <a class="skip-link" href="#main-content">
+        Skip to main content
+    </a>
+
+    <!-- Shared header and navigation -->
+    <header>
+        <h1>Trainee Management System</h1>
+
+        <nav aria-label="Main navigation">
+            <a href="index.html">Home</a>
+            <a href="trainees.html">Trainees</a>
+            <a href="trainee-create.html"
+               aria-current="page">Create trainee</a>
+            <a href="trainee-detail.html?id=1">Trainee details</a>
+            <a href="trainee-edit.html?id=1">Edit trainee</a>
+        </nav>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+
+        <h2>Create Trainee</h2>
+
+        <form action="#" method="post">
+
+            <fieldset>
+                <legend>Trainee Information</legend>
+
+                <label for="name">Trainee Name:</label>
+                <input type="text" id="name" name="name"
+                    placeholder="Enter your name"
+                    minlength="3" maxlength="30" required>
+
+                <label for="email">Email Address:</label>
+                <input type="email" id="email" name="email"
+                    placeholder="example@gmail.com" required>
+
+                <label for="score">Score:</label>
+                <input type="number" id="score" name="score"
+                    min="0" max="100" step="1" required>
+
+                <label for="joined">Joining Date:</label>
+                <input type="date" id="joined" name="joined"
+                    required>
+
+                <label for="batch">Select Batch:</label>
+                <select id="batch" name="batch" required>
+                    <option value="">-- Select a Batch --</option>
+                    <option value="batch-a">Batch A</option>
+                    <option value="batch-b">Batch B</option>
+                    <option value="batch-c">Batch C</option>
+                </select>
+
+                <button type="submit" class="submit-btn">
+                    Create Trainee
+                </button>
+
+                <button type="button" class="cancel-btn"
+                    onclick="window.location.href='trainees.html'">
+                    Cancel
+                </button>
+
+            </fieldset>
+        </form>
+
+        <p><a href="trainees.html">Back to trainee list</a></p>
+
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Trainee Management System</p>
+    </footer>
+
+</body>
+</html>
+```
