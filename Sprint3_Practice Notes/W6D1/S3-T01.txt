@@ -1,0 +1,22 @@
+HTML5 Structure & Semantic Elements: Notes
+
+- <!DOCTYPE html> tells the browser to use HTML5 standards mode.
+- <head> holds information about the page, and <body> holds what the user sees.
+- lang, charset and viewport help with accessibility, text encoding and mobile display.
+
+
+Semantic elements
+
+These are tags whose names describe the meaning of their content.
+
+Element         	Use for
+<header> 	   Intro content of a page or section
+<nav>   	   Major navigation links
+<main>	       Primary content (only one visible per page)
+<article>	   Self-contained content, such as a blog post or news item
+<section>	   A themed group, usually with a heading
+<aside>	       Side content, such as a sidebar or related links
+<footer>	   Closing info for a page or section
+<figure> /
+<figcaption>    An image or diagram with its caption
+<time>	        Dates and times

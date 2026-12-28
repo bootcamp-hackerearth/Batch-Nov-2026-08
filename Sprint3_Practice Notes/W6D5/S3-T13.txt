@@ -1,0 +1,35 @@
+CSS: Typography, Positioning & Variables – Notes
+
+1. CSS Typography
+- Typography controls how text looks on a webpage.
+- font-family – Sets the font style.
+- font-size – Sets the text size.
+- font-weight – Controls text thickness.
+- font-style – Makes text normal or italic.
+- line-height – Controls space between lines.
+- letter-spacing – Controls space between letters.
+- text-align – Aligns text (left, right, center).
+- text-decoration – Adds underline or other decoration.
+
+
+2. CSS Units
+- px – Fixed size.
+- em – Relative to the current element's font size.
+- rem – Relative to the root element's font size.
+- % – Relative to the parent element.
+Note: rem is useful for maintaining consistent font sizes.
+
+3. CSS Positioning
+The position property controls where an element appears on a webpage.
+- static – Default position.
+- relative – Moves relative to its normal position.
+- absolute – Positions relative to the nearest positioned ancestor.
+- fixed – Stays in the same place when scrolling.
+- sticky – Sticks to a position while scrolling.
+
+
+4. CSS Variables
+- CSS variables store reusable values.
+- They help maintain consistent styles.
+- Variables are declared using --.
+- They are accessed using var().

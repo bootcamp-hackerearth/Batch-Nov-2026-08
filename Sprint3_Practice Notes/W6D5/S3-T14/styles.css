@@ -1,0 +1,87 @@
+:root {
+    font-family: Arial, Helvetica, sans-serif;
+
+    --primary-color: #2563eb;
+    --secondary-color: #1e40af;
+    --background-color: #f4f6f9;
+    --text-color: #222222;
+    --card-color: #ffffff;
+}
+/* Light Theme */
+:root {
+    --background-color: #f4f6f9;
+    --text-color: #222222;
+    --card-color: #ffffff;
+}
+
+/* Dark Theme */
+.dark-theme {
+    --background-color: #1e293b;
+    --text-color: #ffffff;
+    --card-color: #334155;
+}
+
+body {
+    background-color: var(--background-color);
+    color: var(--text-color);
+}
+
+.card {
+    background-color: var(--card-color);
+}
+header {
+    position: sticky;
+    top: 0;
+    background-color: var(--primary-color);
+    color: white;
+    padding: 1rem;
+    z-index: 100;
+}
+.heading-container {
+    position: relative;
+}
+
+.badge {
+    position: absolute;
+    top: 0;
+    right: 0;
+    background-color: orange;
+    color: black;
+    padding: 5px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+}
+button {
+    background-color: var(--primary-color);
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+button:hover {
+    background-color: var(--secondary-color);
+}
+
+button:focus-visible {
+    outline: 3px solid orange;
+    outline-offset: 3px;
+}
+
+a {
+    color: var(--primary-color);
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+a:hover {
+    color: var(--secondary-color);
+    text-decoration: underline;
+}
+
+a:focus-visible {
+    outline: 2px solid orange;
+    outline-offset: 3px;
+}

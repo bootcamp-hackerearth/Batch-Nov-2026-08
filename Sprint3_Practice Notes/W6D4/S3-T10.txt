@@ -1,0 +1,38 @@
+CSS3 Core: Selectors & Box Model – Notes
+
+1. CSS Introduction
+- CSS stands for Cascading Style Sheets.
+- CSS is used to style HTML elements.
+- It controls colors, fonts, spacing, borders and layouts.
+- CSS can be added using inline, internal and external stylesheets.
+
+
+2. CSS Selectors
+Selectors are used to target HTML elements for styling.
+- Element selector – Selects elements by tag name. Example: p
+- Class selector – Selects elements using a class. Example: .card
+- ID selector – Selects an element using its ID. Example: #header
+- Universal selector – Selects all elements. Example: *
+- Group selector – Applies styles to multiple elements. Example: h1, p
+- Descendant selector – Selects elements inside another element. Example: .container p
+
+
+3. CSS Specificity
+Specificity decides which CSS rule gets applied when multiple rules target the same element.
+
+Priority (highest to lowest):
+1. Inline styles
+2. ID selector
+3. Class selector
+4. Element selector
+If specificity is the same, the rule written last will be applied.
+
+
+4. CSS Box Model
+Every HTML element is treated as a rectangular box.
+
+The box model has four parts:
+1. Content – Actual text or image.
+2. Padding – Space between content and border.
+3. Border – Surrounds the padding and content.
+4. Margin – Space outside the border.

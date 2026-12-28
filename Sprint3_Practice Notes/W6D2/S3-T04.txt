@@ -1,0 +1,38 @@
+HTML Forms & Tables: Notes
+
+1. HTML Forms
+- Forms are used to collect user information.
+- <form> – Creates a form.
+- <input> – Accepts user input.
+- <label> – Provides a name for an input field.
+- <textarea> – Accepts multiple lines of text.
+- <select> – Creates a dropdown list.
+- <option> – Defines dropdown choices.
+- <button> – Creates a clickable button.
+
+Common input types:
+- text – Text input.
+- email – Email address.
+- password – Password.
+- number – Numeric input.
+- date – Date selection.
+- radio – Select one option.
+- checkbox – Select multiple options.
+- submit – Submit the form.
+
+2. HTML Tables
+- Tables are used to display data in rows and columns.
+- <table> – Creates a table.
+- <tr> – Defines a table row.
+- <th> – Defines a heading cell.
+- <td> – Defines a data cell.
+- <thead> – Groups table headings.
+- <tbody> – Groups table body content.
+- <tfoot> – Groups footer content.
+- <caption> – Provides a table title.
+
+Important attributes:
+- colspan – Merges multiple columns.
+- rowspan – Merges multiple rows.
+- scope="col" – Identifies a column heading.
+- scope="row" – Identifies a row heading.

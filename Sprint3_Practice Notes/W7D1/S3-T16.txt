@@ -1,0 +1,24 @@
+Flexbox: Flexbox arranges items in one direction at a time, as a row or a column. You set display: flex on the parent (the container), and its direct children become flex items.
+
+Two axes:
+
+- The main axis follows flex-direction. With row (the default) it's horizontal, and with column it's vertical.
+- The cross axis runs perpendicular to it.
+
+Container properties:
+
+- flex-direction: row, column, row-reverse or column-reverse
+- justify-content: positions items along the main axis (flex-start, center, flex-end, space-between, space-around, space-evenly)
+- align-items: positions items along the cross axis (stretch by default, center, flex-start, flex-end, baseline)
+- flex-wrap: nowrap by default; wrap lets items move to new lines
+- gap: space between items
+- align-content: spaces out the lines when items wrap
+
+Item properties:
+
+- flex-grow: how much of the spare space an item takes (default 0)
+- flex-shrink: how readily it shrinks when space is tight (default 1)
+- flex-basis: its starting size (default auto)
+- flex: shorthand for the three above, so flex: 1 shares space equally
+- align-self: overrides align-items for one item
+- order: changes the visual order, but not the screen reader or tab order

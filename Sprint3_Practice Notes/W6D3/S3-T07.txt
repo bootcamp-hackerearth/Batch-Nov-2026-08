@@ -1,0 +1,23 @@
+Accessibility & HTML Review –  Notes
+
+
+1. HTML Accessibility
+- Accessibility means making websites usable by everyone, including people with disabilities.
+- Use semantic HTML elements like <header>, <nav>, <main>, and <footer>.
+- Add alt text to images to describe them.
+- Use proper headings (h1 to h6) in order.
+- Use <label> for every form input.
+- Make sure websites can be used with a keyboard.
+- Use clear link text instead of "click here".
+
+
+2. HTML Review – Best Practices
+- Use proper HTML structure.
+- Use semantic elements instead of unnecessary <div> tags.
+- Maintain correct heading order.
+- Add alt text to meaningful images.
+- Use labels in forms.
+- Use tables only for tabular data.
+- Avoid duplicate IDs.
+- Write clean and properly indented code.
+- Test the website using keyboard navigation.
