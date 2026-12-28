@@ -1,4 +1,0 @@
-Python is easy to learn.
-Python is a programming language.
-Python is useful and Python is powerful.
-Programming is interesting.
