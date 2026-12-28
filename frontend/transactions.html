@@ -32,7 +32,7 @@
   <main class="container flex-grow-1 my-4">
   <h1 class="h3 mb-3">New Sale</h1>
 
-  <div id="result" class="alert d-none" role="alert"></div>
+  <div id="result" class="alert d-none" role="alert" aria-live="polite"></div>
 
   <form id="sale-form" class="row g-3">
     <div class="col-md-4">
@@ -86,6 +86,35 @@
       <button type="submit" class="btn btn-primary">Submit sale</button>
     </div>
   </form>
+
+  <h2 class="h4 mt-5">Return items</h2>
+<form id="return-form" class="row g-3">
+  <div class="col-md-6">
+    <label for="return_txn_id" class="form-label">Sale ID (txn_id)</label>
+    <input id="return_txn_id" class="form-control" required
+           pattern="[0-9a-fA-F\-]{36}" title="The 36-character sale ID">
+  </div>
+  <div class="col-md-2">
+    <label for="return_line_no" class="form-label">Line no.</label>
+    <input id="return_line_no" type="number" class="form-control" required min="1" step="1" value="1">
+  </div>
+  <div class="col-md-2">
+    <label for="return_qty" class="form-label">Quantity</label>
+    <input id="return_qty" type="number" class="form-control" required min="1" step="1" value="1">
+  </div>
+  <div class="col-md-2">
+    <label for="refund_tender" class="form-label">Refund to</label>
+    <select id="refund_tender" class="form-select" required>
+      <option value="cash">Cash</option>
+      <option value="card">Card</option>
+      <option value="upi">UPI</option>
+      <option value="gift_card">Gift card</option>
+    </select>
+  </div>
+  <div class="col-12">
+    <button type="submit" class="btn btn-warning">Return items</button>
+  </div>
+</form>
 </main>
 
   <footer class="app-footer text-center py-3">

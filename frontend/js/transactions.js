@@ -58,3 +58,40 @@ form.addEventListener("submit", async (event) => {
     show("danger", "Cannot reach the server. Is the API running?");
   }
 });
+
+const returnForm = document.getElementById("return-form");
+
+returnForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!returnForm.checkValidity()) {
+    returnForm.classList.add("was-validated");
+    return;
+  }
+
+  const txnId = returnForm.return_txn_id.value.trim();
+  const qty = Number(returnForm.return_qty.value);
+  if (!confirm(`Return ${qty} item(s) from sale ${txnId}?`)) {
+    return;
+  }
+
+  try {
+    const response = await fetch(`${API}/transactions/${txnId}/returns`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        lines: [{ line_no: Number(returnForm.return_line_no.value), qty }],
+        refund_tender: returnForm.refund_tender.value,
+      }),
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      show("danger", `${response.status}: ${data.error}`);
+      return;
+    }
+    show("success", `Return saved. Refund ${data.refund_amount}. Return ID ${data.return_id}`);
+    returnForm.reset();
+    returnForm.classList.remove("was-validated");
+  } catch (error) {
+    show("danger", "Cannot reach the server. Is the API running?");
+  }
+});
