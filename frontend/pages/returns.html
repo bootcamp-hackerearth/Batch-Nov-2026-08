@@ -1,0 +1,43 @@
+<section class="page-heading">
+  <h1 class="page-title">Receipt Return</h1>
+  <p>Process a customer return using the original transaction details.</p>
+</section>
+
+<div class="mx-auto" style="max-width: 640px">
+  <div id="returnMessage" class="alert d-none" role="alert" aria-live="polite"></div>
+
+  <div class="card">
+    <div class="card-body p-4">
+      <h2 class="h5 mb-0">Receipt Return</h2>
+      <p class="text-secondary">Transaction Details</p>
+
+      <form id="returnForm">
+        <div class="mb-3">
+          <label for="return_txn_id" class="form-label">Transaction ID</label>
+          <input id="return_txn_id" class="form-control" required
+                 pattern="[0-9a-fA-F\-]{36}" title="The 36-character transaction ID">
+        </div>
+        <div class="mb-3">
+          <label for="return_line_no" class="form-label">Transaction Line Number</label>
+          <input id="return_line_no" type="number" class="form-control" required min="1" step="1" value="1">
+        </div>
+        <div class="mb-3">
+          <label for="return_qty" class="form-label">Return Quantity</label>
+          <input id="return_qty" type="number" class="form-control" required min="1" step="1" value="1">
+        </div>
+        <div class="mb-4">
+          <label for="refund_tender" class="form-label">Refund Method</label>
+          <select id="refund_tender" class="form-select" required>
+            <option value="" selected disabled>Select payment method</option>
+            <option value="cash">Cash</option>
+            <option value="card">Card</option>
+            <option value="upi">UPI</option>
+            <option value="gift_card">Gift card</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Process Return</button>
+        <button type="reset" class="btn btn-outline-secondary">Cancel</button>
+      </form>
+    </div>
+  </div>
+</div>
