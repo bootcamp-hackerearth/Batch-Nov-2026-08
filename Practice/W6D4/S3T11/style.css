@@ -1,0 +1,93 @@
+
+/* 1. Global selector and box-sizing */
+* {
+    box-sizing: border-box;
+}
+
+/* 2. Element selector */
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f173f5;
+    margin: 0;
+    padding: 2rem;
+}
+
+/* 3. Class selector */
+.container {
+    max-width: 500px;
+    margin: 2rem auto;
+}
+
+/* 4. Card styling: padding, border and margin */
+.registration-card {
+    background-color: rgb(97, 92, 92);
+    padding: 2rem;
+    border: 1px solid #d5dbe3;
+    border-radius: 10px;
+    margin: 1rem 0;
+}
+
+/* 5. Heading selectors */
+h1 {
+    color: #243b53;
+    text-align: center;
+    margin-bottom: 0.5rem;
+}
+
+.description {
+    color: #627d98;
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+
+/* 6. Group selector */
+label,
+input {
+    display: block;
+    width: 100%;
+}
+
+/* 7. Input styling */
+label {
+    margin-bottom: 0.4rem;
+    font-weight: bold;
+    color: #334e68;
+}
+
+input {
+    padding: 0.75rem;
+    margin-bottom: 1.2rem;
+    border: 1px solid #bcccdc;
+    border-radius: 5px;
+    font-size: 1rem;
+}
+
+/* 8. ID selector */
+#email {
+    background-color: #f8fafc;
+}
+
+/* 9. Button styling */
+button {
+    width: 100%;
+    padding: 0.8rem;
+    border: none;
+    border-radius: 5px;
+    background-color: #1769aa;
+    color: white;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+/* 10. Success message: hidden by default */
+.success-message {
+    display: none;
+    margin-top: 1rem;
+    padding: 1rem;
+    border: 1px solid #198754;
+    border-radius: 5px;
+    background-color: #e8f5e9;
+    color: #146c43;
+    text-align: center;
+    font-size: 1rem;
+}
