@@ -142,9 +142,75 @@
 
         </section>
 
-        <section id="returns">
+        <section id="returns" class="container my-4">
             <h2>Returns</h2>
-            <p>Manage customer product returns.</p>
+            <p>Process a return for an existing transaction.</p>
+
+            <form id="returnForm">
+                <div class="mb-3">
+                    <label for="returnTxnId" class="form-label">
+                        Transaction ID
+                    </label>
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="returnTxnId"
+                        required
+                        placeholder="Enter transaction UUID"
+                    >
+                </div>
+
+                <div class="mb-3">
+                    <label for="returnLineNo" class="form-label">
+                        Transaction Line Number
+                    </label>
+                    <input
+                        type="number"
+                        class="form-control"
+                        id="returnLineNo"
+                        min="1"
+                        value="1"
+                        required
+                    >
+                </div>
+
+                <div class="mb-3">
+                    <label for="returnQty" class="form-label">
+                        Return Quantity
+                    </label>
+                    <input
+                        type="number"
+                        class="form-control"
+                        id="returnQty"
+                        min="1"
+                        value="1"
+                        required
+                    >
+                </div>
+
+                <div class="mb-3">
+                    <label for="refundTender" class="form-label">
+                        Refund Method
+                    </label>
+                    <select
+                        class="form-select"
+                        id="refundTender"
+                        required
+                    >
+                        <option value="cash">Cash</option>
+                        <option value="card">Card</option>
+                        <option value="upi">UPI</option>
+                        <option value="gift_card">Gift Card</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-warning">
+                    Process Return
+                </button>
+            </form>
+
+            <p id="returnStatus" class="mt-3" role="status"
+            aria-live="polite"></p>
         </section>
 
     </main>
@@ -275,6 +341,7 @@
             }
         });
     </script>
+    <script src="{{ url_for('static', filename='js/returns.js') }}" defer></script>
 
 </body>
 </html>

@@ -13,8 +13,9 @@ load_dotenv()
 
 app = Flask(
     __name__,
-    template_folder="../templates",
-    static_folder="../static"
+    template_folder="../frontend/templates",
+    static_folder="../frontend",
+    static_url_path="/static"
 )
 
 database_url = os.getenv(
