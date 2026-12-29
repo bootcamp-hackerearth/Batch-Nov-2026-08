@@ -1,56 +1,88 @@
-# RET-CP-02 | POS & In-Store Transaction Management (Pod 08)
+# RetailGrid POS Central – Sprint 3 Frontend
 
-A Python-based Point of Sale (POS) transaction core supporting in-store sales, discounts with manager overrides, receipt/no-receipt returns, split tenders, offline queueing, batch synchronisation, voiding, and end-of-day reconciliation.
+## About
 
-## Problem Statement
-Store POS terminals often fail when central connectivity drops, and inconsistent till-level discount/return enforcement leads to revenue loss and reconciliation gaps. This project keeps stores transacting safely offline, enforces exact business rules at every till, and reconciles all transactions without duplication.
+This branch contains the common frontend structure and UI setup for our POS Central project.
 
-## Features Implemented (Sprint 1)
-| ID | Feature | Summary |
-| :--- | :--- | :--- |
-| **F-01** | Create a sale | 1+ lines, 1+ tenders, idempotent on `txn_id` |
-| **F-02** | Discounts | Up to 10% line / 15% total; manager PIN + reason code logged above limit |
-| **F-03** | Returns with receipt | Quantity <= remaining sold, within 30 days of `business_date` |
-| **F-04** | Returns without receipt | Customer mobile required, ₹2,000/day cap, manager PIN above ₹1,000 |
-| **F-05** | Tenders | Cash, card (gateway token only), UPI, gift card; cash change only |
-| **F-06** | Offline operation | Local queue during outage; max 5,000 txns or 4 hours (blocks card/UPI after limit) |
-| **F-07** | Synchronisation | Batch sync (up to 500 txns) with `txn_id` deduplication |
-| **F-08** | End-of-day reconciliation | `sum(grand_total) - sum(refunds) == sum(tenders) - change` |
-| **F-09** | Void | Same-business-day manager void logged in `approval_log` |
+All team members should follow the same layout, styling, and navigation to maintain a consistent UI.
 
-## Key Business & Security Rules (`R-01`–`R-08`)
-- **Paise Integer Math (`R-06`):** All money amounts are stored and computed in integer paise internally and formatted to 2 decimals for display.
-- **PCI-DSS Scope (`R-07`):** Full 13–16 digit card numbers are never stored, logged, or sent to the central service — only payment gateway tokens (or gift card last 4 digits).
-- **Exact Tender Settlement (`R-08`):** A sale completes only when `sum(tenders) - change == grand_total`.
+## Project Folder Structure
 
-## Project Structure (TDD Section 20)
 ```text
 pos/
-├── config.py           # Environment-backed till configuration (TDD Sec 19)
-├── domain/             # Models, totals, tenders, discounts, returns, exceptions
-├── till/               # Sale service, void service, local offline queue
-├── sync/               # Batch deduplication and sync client
-├── reports/            # End-of-day reconciliation
-├── data/sample/        # Sample SKU catalog (sample_sku.csv)
-└── tests/unit/         # Automated pytest suite (T-01 to T-08)
+└── frontend/
+    ├── index.html
+    ├── pages/
+    │   ├── login.html
+    │   ├── dashboard.html
+    │   ├── transactions.html
+    │   ├── returns.html
+    │   ├── no_receipt_returns.html
+    │   ├── sync.html
+    │   └── reconciliation.html
+    │
+    ├── css/
+    │   ├── common.css
+    │   ├── dashboard.css
+    │   ├── transactions.css
+    │   ├── returns.css
+    │   ├── no_receipt_returns.css
+    │   ├── sync.css
+    │   └── reconciliation.css
+    │
+    ├── js/
+    │   ├── app.js
+    │   ├── dashboard.js
+    │   ├── transactions.js
+    │   ├── returns.js
+    │   ├── no_receipt_returns.js
+    │   ├── sync.js
+    │   └── reconciliation.js
+    │
+    └── vendor/
+        └── bootstrap/
+            ├── bootstrap.min.css
+            └── bootstrap.bundle.min.js
 ```
 
-## Quick Start (On a Member Branch)
-```bash
-python3 -m venv env
-source env/bin/activate
-pip install -r requirements.txt
-python -m pytest -v
-```
+## Common Files
 
-## Pod 08 Member Branches
-| Member | Branch |
-| :--- | :--- |
-| Abel Jorlin | `abel-day-tasks` |
-| Amirtha | `amirtha-day-tasks` |
-| Anne | `anne-day-tasks` |
-| Gokul | `gokul-day-tasks` |
-| Kiruthihashree | `kiruthihashree-day-tasks` |
+- `index.html` – Main layout with header, sidebar, and footer.
+- `css/common.css` – Shared styles for all pages.
+- `js/app.js` – Handles navigation and page loading.
+- `vendor/bootstrap/` – Bootstrap files.
 
-## Project Status
-Sprint 1 Complete — Python Core & `pytest` Acceptance Suite (`T-01`–`T-08`)
+## Page Development
+
+Each member can work on their assigned page using separate HTML, CSS, and JS files.
+
+- Dashboard
+- Transactions
+- Returns
+- No-Receipt Returns
+- Synchronization
+- Reconciliation
+
+Page HTML files should contain only their page content. Do not duplicate the common header, sidebar, or footer.
+
+## Team Guidelines
+
+1. Do not modify the common layout without discussing it with the team.
+2. Reuse `common.css` for shared styling.
+3. Keep page-specific styles in separate CSS files.
+4. Keep page-specific JavaScript in separate JS files.
+5. Maintain the same RetailGrid theme across all pages.
+6. Test your page before pushing changes.
+
+## Demo Login
+
+- **Username:** `demo`
+- **Password:** `demo123`
+
+*Note: This is only a frontend demo login, not real authentication.*
+
+## Run the Frontend
+
+Open `pos/frontend/index.html` using VS Code Live Server.
+
+Keep the UI consistent and follow the shared structure while developing your assigned module.
