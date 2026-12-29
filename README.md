@@ -2,9 +2,11 @@
 
 ## About
 
-This branch contains the common frontend structure and UI setup for our POS Central project.
+This branch contains the common frontend structure and UI setup for the POS Central project.
 
-All team members should follow the same layout, styling, and navigation to maintain a consistent UI.
+It establishes a shared layout, styling, navigation, and design system to maintain a consistent user interface across all project modules.
+
+The frontend is developed using HTML, CSS, JavaScript, and Bootstrap 5, following a modular structure for easier development and integration.
 
 ## Project Folder Structure
 
@@ -12,6 +14,7 @@ All team members should follow the same layout, styling, and navigation to maint
 pos/
 └── frontend/
     ├── index.html
+    │
     ├── pages/
     │   ├── login.html
     │   ├── dashboard.html
@@ -47,18 +50,29 @@ pos/
 
 ## Common Files
 
-- `index.html` – Main application layout with header, sidebar, and footer.
-- `pages/login.html` – Login page for demo employee access.
-- `pages/dashboard.html` – Dashboard page displaying POS summary and quick actions.
-- `css/common.css` – Shared styles for all pages.
-- `css/dashboard.css` – Dashboard-specific styles.
-- `js/app.js` – Handles navigation, authentication flow, and page loading.
+- `index.html` – Main application layout with the common header, sidebar, content area, and footer.
+- `pages/login.html` – Login page providing demo employee access.
+- `pages/dashboard.html` – Dashboard displaying POS summary information and quick actions.
+- `css/common.css` – Shared styles for common layout components and UI elements.
+- `css/dashboard.css` – Dashboard-specific styling.
+- `js/app.js` – Handles common navigation, demo login flow, and page loading.
 - `js/dashboard.js` – Handles dashboard data and functionality.
-- `vendor/bootstrap/` – Bootstrap CSS and JavaScript files.
+- `vendor/bootstrap/` – Locally stored Bootstrap 5 CSS and JavaScript files.
+
+Each module also has its own HTML, CSS, and JavaScript files to maintain separation of responsibilities.
+
+## UI Wireframes and Reference Screenshots
+
+UI wireframes and browser screenshots of the implemented HTML pages are included as frontend design references.
+
+- **UI Wireframes:** Illustrate the planned page structure, layout, navigation, and component placement.
+- **HTML Output Screenshots:** Show the actual browser-rendered implementation of the frontend pages.
+
+These references document the frontend design and demonstrate consistency across the RetailGrid POS Central application.
 
 ## Page Development
 
-Each member can work on their assigned page using separate HTML, CSS, and JS files.
+The frontend consists of the following modules:
 
 - Dashboard
 - Transactions
@@ -67,26 +81,55 @@ Each member can work on their assigned page using separate HTML, CSS, and JS fil
 - Synchronization
 - Reconciliation
 
-Page HTML files should contain only their page content. Do not duplicate the common header, sidebar, or footer.
+Each module follows a modular implementation approach:
 
-## Team Guidelines
+- Individual HTML files contain only their respective page content.
+- Shared header, sidebar, and footer components are maintained in the common application layout.
+- Shared styling is maintained in `common.css`.
+- Module-specific styling is maintained in separate CSS files.
+- Module functionality is maintained in separate JavaScript files.
 
-1. Do not modify the common layout without discussing it with the team.
-2. Reuse `common.css` for shared styling.
-3. Keep page-specific styles in separate CSS files.
-4. Keep page-specific JavaScript in separate JS files.
-5. Maintain the same RetailGrid theme across all pages.
-6. Test your page before pushing changes.
+## Frontend Design Standards
 
+The RetailGrid POS Central frontend follows a common design system to provide a uniform user experience across all modules.
+
+- A consistent color palette, typography, and visual identity.
+- A shared application layout consisting of a header, sidebar, main content area, and footer.
+- Reusable UI components, including buttons, cards, tables, forms, and navigation elements.
+- Bootstrap 5 integration for responsive layouts and UI components.
+- Centralized styling of common elements through `common.css`.
+- Modular CSS and JavaScript files for individual page requirements.
+- Responsive layouts supporting desktop, tablet, and mobile devices.
+- Consistent spacing, alignment, and component placement throughout the application.
+
+## Development Approach
+
+The frontend follows a modular and reusable development approach.
+
+- A common application layout is shared across all modules to maintain structural consistency.
+- Shared styles and UI components are organized in `common.css`.
+- Individual modules have dedicated HTML, CSS, and JavaScript files.
+- The provided UI wireframes and browser screenshots document the intended design and current implementation.
+- Common navigation and layout components are integrated through the main application structure.
+- Frontend pages are designed to work with the existing POS Central Flask backend APIs.
+- Page functionality, navigation, and responsive behavior are considered as part of frontend implementation and integration.
 ## Demo Login
 
-- **Username:** `demo`
-- **Password:** `demo123`
+| Field | Value |
+|---|---|
+| Username | `demo` |
+| Password | `demo123` |
 
-*Note: This is only a frontend demo login, not real authentication.*
+*Note: The login functionality is a frontend-only demo implementation. It does not provide production-level authentication or backend security.*
 
 ## Run the Frontend
 
-Open `pos/frontend/index.html` using VS Code Live Server.
+The frontend can be launched using the VS Code Live Server extension.
 
-Keep the UI consistent and follow the shared structure while developing your assigned module.
+1. Open the project in VS Code.
+2. Navigate to `pos/frontend/index.html`.
+3. Right-click the file.
+4. Select **Open with Live Server**.
+5. The RetailGrid POS Central frontend will open in the browser.
+
+The frontend uses a modular page structure and shared design components to support consistent development, testing, and integration across all POS Central modules.
