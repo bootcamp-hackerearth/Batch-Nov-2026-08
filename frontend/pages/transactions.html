@@ -1,0 +1,138 @@
+<section class="page-heading">
+  <h1 class="page-title">Create Transaction</h1>
+  <p>Add items to the cart and complete the sale.</p>
+</section>
+
+<div id="result" class="alert d-none" role="alert" aria-live="polite"></div>
+
+<div class="card mb-3"><div class="card-body">
+  <h2 class="section-title">Transaction Details</h2>
+  <div class="row g-3">
+    <div class="col-md-4">
+      <label for="store_id" class="form-label">Store ID</label>
+      <input id="store_id" class="form-control sale-input" maxlength="20" placeholder="Example: STORE001">
+    </div>
+    <div class="col-md-4">
+      <label for="till_id" class="form-label">Till ID</label>
+      <input id="till_id" class="form-control sale-input" maxlength="20" placeholder="Example: TILL001">
+    </div>
+    <div class="col-md-4">
+      <label for="cashier_id" class="form-label">Cashier ID</label>
+      <input id="cashier_id" class="form-control sale-input" required maxlength="50" placeholder="Example: CASHIER001">
+    </div>
+    <div class="col-md-6">
+      <label for="business_date" class="form-label">Business Date</label>
+      <input id="business_date" type="date" class="form-control sale-input">
+    </div>
+    <div class="col-12 form-check ms-2">
+      <input id="offline" type="checkbox" class="form-check-input sale-input">
+      <label for="offline" class="form-check-label">Offline transaction</label>
+    </div>
+  </div>
+</div></div>
+
+<div class="card mb-3"><div class="card-body">
+  <h2 class="section-title">Add Item</h2>
+  <div class="row g-3 align-items-end">
+    <div class="col-md-3">
+      <label for="sku_id" class="form-label">SKU ID</label>
+      <input id="sku_id" class="form-control line-input" required maxlength="30" pattern="[A-Za-z0-9_\-]+">
+    </div>
+    <div class="col-md-2">
+      <label for="unit_price" class="form-label">Unit Price</label>
+      <input id="unit_price" type="number" class="form-control line-input" required min="0" step="0.01">
+    </div>
+    <div class="col-md-2">
+      <label for="qty" class="form-label">Quantity</label>
+      <input id="qty" type="number" class="form-control line-input" required min="1" step="1" value="1">
+    </div>
+    <div class="col-md-2">
+      <label for="discount" class="form-label">Discount %</label>
+      <input id="discount" type="number" class="form-control line-input" min="0" max="100" step="0.01" value="0">
+    </div>
+    <div class="col-md-2">
+      <label for="tax_rate" class="form-label">Tax Rate</label>
+      <select id="tax_rate" class="form-select line-input">
+        <option value="5">5%</option><option value="12">12%</option>
+        <option value="18" selected>18%</option><option value="28">28%</option>
+      </select>
+    </div>
+    <div class="col-md-1">
+      <button type="button" id="addLine" class="btn btn-primary w-100">Add</button>
+    </div>
+  </div>
+</div></div>
+
+<div class="card mb-3"><div class="card-body">
+  <h2 class="section-title">Shopping Cart</h2>
+  <div class="table-responsive">
+    <table class="table table-bordered mb-0">
+      <thead><tr>
+        <th>SKU ID</th><th>Unit Price</th><th>Quantity</th><th>Discount %</th>
+        <th>Tax Rate</th><th>Line Total</th><th>Action</th>
+      </tr></thead>
+      <tbody id="cartBody"></tbody>
+    </table>
+  </div>
+</div></div>
+
+<div class="card mb-3"><div class="card-body">
+  <h2 class="section-title">Payment Details</h2>
+  <div class="row g-3">
+    <div class="col-md-4">
+      <label for="method" class="form-label">Payment Method</label>
+      <select id="method" class="form-select sale-input" required>
+        <option value="cash">Cash</option><option value="card">Card</option>
+        <option value="upi">UPI</option><option value="gift_card">Gift card</option>
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label for="amount" class="form-label">Payment Amount (₹)</label>
+      <input id="amount" type="number" class="form-control sale-input" required min="0.01" step="0.01" placeholder="Enter payment amount">
+    </div>
+    <div class="col-md-4">
+      <label for="reference" class="form-label">Payment Reference</label>
+      <input id="reference" class="form-control sale-input" maxlength="100" pattern="[A-Za-z0-9\-]{4,}"
+             title="Gateway token or last 4 digits; never a full card number" placeholder="Required for card, UPI and gift card">
+    </div>
+  </div>
+</div></div>
+
+<div class="card mb-3"><div class="card-body">
+  <h2 class="section-title">Manager Approval</h2>
+  <p class="text-secondary">Required if line discount exceeds 10% or total discount exceeds 15% of subtotal.</p>
+  <div class="row g-3">
+    <div class="col-md-4">
+      <label for="manager_id" class="form-label">Manager ID</label>
+      <input id="manager_id" class="form-control sale-input" maxlength="50">
+    </div>
+    <div class="col-md-4">
+      <label for="manager_pin" class="form-label">Manager PIN</label>
+      <input id="manager_pin" type="password" class="form-control sale-input" maxlength="20" autocomplete="off">
+    </div>
+    <div class="col-md-4">
+      <label for="reason_code" class="form-label">Reason Code</label>
+      <select id="reason_code" class="form-select sale-input">
+        <option value="">Select reason</option>
+        <option value="customer_request">Customer request</option>
+        <option value="damaged_item">Damaged item</option>
+        <option value="price_match">Price match</option>
+      </select>
+    </div>
+  </div>
+</div></div>
+
+<div class="card mb-3"><div class="card-body">
+  <h2 class="section-title">Transaction Summary</h2>
+  <div class="d-flex justify-content-between"><span>Subtotal</span><span id="sumSubtotal">₹0.00</span></div>
+  <div class="d-flex justify-content-between"><span>Discount</span><span id="sumDiscount">₹0.00</span></div>
+  <div class="d-flex justify-content-between"><span>Tax</span><span id="sumTax">₹0.00</span></div>
+  <hr>
+  <div class="d-flex justify-content-between fw-bold fs-5"><span>Grand Total</span><span id="sumTotal">₹0.00</span></div>
+</div></div>
+
+<div class="d-flex gap-2 mb-4">
+  <button type="button" id="submitSale" class="btn btn-primary">Submit Transaction</button>
+  <button type="button" id="resetSale" class="btn btn-outline-primary">Reset Form</button>
+  <a href="#dashboard" data-page="dashboard" class="btn btn-outline-primary">Back to Dashboard</a>
+</div>
