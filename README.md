@@ -47,10 +47,14 @@ pos/
 
 ## Common Files
 
-- `index.html` – Main layout with header, sidebar, and footer.
+- `index.html` – Main application layout with header, sidebar, and footer.
+- `pages/login.html` – Login page for demo employee access.
+- `pages/dashboard.html` – Dashboard page displaying POS summary and quick actions.
 - `css/common.css` – Shared styles for all pages.
-- `js/app.js` – Handles navigation and page loading.
-- `vendor/bootstrap/` – Bootstrap files.
+- `css/dashboard.css` – Dashboard-specific styles.
+- `js/app.js` – Handles navigation, authentication flow, and page loading.
+- `js/dashboard.js` – Handles dashboard data and functionality.
+- `vendor/bootstrap/` – Bootstrap CSS and JavaScript files.
 
 ## Page Development
 
