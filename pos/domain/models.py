@@ -65,6 +65,7 @@ class Txn_line:
     tax_rate: int=18
     line_total: int=0
 
+
     def __post_init__(self)-> None:
         #check qty, line no, disc % and gst rate
         if isinstance(self.qty, bool) or not isinstance(self.qty, int):
