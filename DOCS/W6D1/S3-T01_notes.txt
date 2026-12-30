@@ -1,0 +1,9 @@
+semantic tags:
+- <header>: top bar with logo or page title
+- <nav>: navigation links
+- <main>: main content of the page
+- <section>: groups related content together
+- <footer>: bottom info
+
+where used in RET-CP-02:
+- pos/frontend/index.html uses <nav> sidebar, <header> topbar, and <main> for the POS pages
