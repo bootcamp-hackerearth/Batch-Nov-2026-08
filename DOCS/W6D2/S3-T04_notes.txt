@@ -1,0 +1,30 @@
+html forms nad tables
+
+
+forms:
+    used to get user input and submit it 
+    used in login pages , registration pages, data required fields,etc
+
+    attributes of form:
+        action="url" : where the data is submitted
+        method= "get" or "post" : how the data is submitted
+    
+    label is used labelling text near to input box
+
+    html5 validation attributes:
+        required, minlength, min/max, pattern
+
+    
+    tables:
+        used to display data in tabular format
+
+        semantic table tags:
+            <thead> : table header
+            <tbody> : table body
+            <tfoot> : table footer
+            <tr> : table row
+            <th> : table header cell
+            <td> : table data cell
+
+used in new sale form , to post to api/v1/transactions
+

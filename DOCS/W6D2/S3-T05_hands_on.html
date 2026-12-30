@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html">
+<head>
+<title>POS Form and Table Practice</title>
+</head>
+<body>
+  <h2>Add Sale Item</h2>
+  <form>
+    <label for="sku">SKU ID:</label>
+    <input id="sku" type="text" required minlength="2" pattern="[A-Za-z0-9-]+" placeholder="01"><br><br>
+
+    <label for="qty">Qty:</label>
+    <input id="qty" type="number" required min="1" max="100" value="1"><br><br>
+
+    <label for="disc">Discount %:</label>
+    <input id="disc" type="number" min="0" max="100" value="0"><br><br>
+
+    <button type="submit">Add Item</button>
+  </form>
+
+  <h2>Sample Bill Table</h2>
+  <table border="1" cellpadding="6">
+    <thead>
+      <tr>
+        <th>Line</th>
+        <th>SKU</th>
+        <th>Qty</th>
+        <th>Total (INR)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1</td>
+        <td>01</td>
+        <td>2</td>
+        <td>2124.00</td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td>02</td>
+        <td>1</td>
+        <td>149.00</td>
+      </tr>
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="3"><strong>Grand Total</strong></td>
+        <td><strong>2273.00</strong></td>
+      </tr>
+    </tfoot>
+  </table>
+</body>
+</html>
