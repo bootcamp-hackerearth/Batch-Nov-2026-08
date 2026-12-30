@@ -1,0 +1,295 @@
+
+/* ==========================================
+   POS CENTRAL
+   SPRINT 3 - RECEIPT RETURNS PAGE STYLES
+========================================== */
+
+
+/* ==========================================
+   1. PAGE HEADING
+========================================== */
+
+.page-heading {
+    width: 100%;
+    margin-bottom: 1.8rem;
+}
+
+.page-heading h1 {
+    color: var(--primary-color);
+    font-size: 1.8rem;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 0.5rem;
+}
+
+.page-heading p {
+    color: var(--muted-color, #6c757d);
+    font-size: 1rem;
+    margin-bottom: 0;
+    line-height: 1.6;
+}
+
+
+/* ==========================================
+   2. RETURN FORM CARD
+========================================== */
+
+.app-main .dashboard-card {
+    width: 100%;
+    max-width: 1050px;
+    margin: 0 auto;
+    border: 1px solid var(--border-color, #dee2e6);
+    border-radius: var(--card-radius, 12px);
+    background-color: var(--card-background, #ffffff);
+    box-shadow: var(--card-shadow, 0 2px 8px rgba(0, 0, 0, 0.06));
+    overflow: hidden;
+}
+
+.app-main .dashboard-card .card-body {
+    width: 100%;
+    padding: 2rem;
+}
+
+
+/* ==========================================
+   3. FORM LABELS
+========================================== */
+
+#returnForm .form-label {
+    display: block;
+    width: 100%;
+    color: var(--text-color, #212529);
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.4;
+    margin-bottom: 0.6rem;
+}
+
+
+/* ==========================================
+   4. FORM INPUTS
+========================================== */
+
+#returnForm .form-control,
+#returnForm .form-select {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid var(--border-color, #dee2e6);
+    border-radius: 7px;
+    background-color: #ffffff;
+    color: var(--text-color, #212529);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    box-shadow: none;
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+#returnForm .form-control:focus,
+#returnForm .form-select:focus {
+    border-color: var(--secondary-color);
+    box-shadow: 0 0 0 0.2rem rgba(69, 123, 157, 0.18);
+    outline: none;
+}
+
+#returnForm .form-control::placeholder {
+    color: #9aa0a6;
+    font-size: 0.9rem;
+    opacity: 1;
+}
+
+#returnForm input[type="number"] {
+    width: 100%;
+    max-width: 100%;
+}
+
+#returnForm textarea.form-control {
+    min-height: 100px;
+    resize: vertical;
+}
+
+#returnForm .text-muted {
+    display: block;
+    margin-top: 0.4rem;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--muted-color, #6c757d) !important;
+}
+
+
+/* ==========================================
+   5. FORM FIELD SPACING
+========================================== */
+
+#returnForm .mb-3 {
+    margin-bottom: 1.4rem !important;
+}
+
+/* Consistent spacing between Bootstrap columns */
+
+#returnForm .row {
+    row-gap: 0.2rem;
+}
+
+/* Prevent input overflow */
+
+#returnForm .row > * {
+    min-width: 0;
+}
+
+
+/* ==========================================
+   6. PROCESS AND CANCEL BUTTONS
+========================================== */
+
+#returnForm .btn {
+    min-height: 44px;
+    padding: 0.65rem 1.5rem;
+    border-radius: 7px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-right: 0.4rem;
+    transition: background-color 0.2s ease,
+                border-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+#returnForm .btn-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+#returnForm .btn-primary:hover {
+    background-color: var(--secondary-color);
+    border-color: var(--secondary-color);
+}
+
+#returnForm .btn-secondary {
+    background-color: #6c757d;
+    border-color: #6c757d;
+}
+
+#returnForm .btn-secondary:hover {
+    background-color: #565e64;
+    border-color: #565e64;
+}
+
+#returnForm .btn:focus-visible {
+    outline: 3px solid rgba(69, 123, 157, 0.35);
+    outline-offset: 2px;
+}
+
+
+/* ==========================================
+   7. RETURN RESPONSE MESSAGE
+========================================== */
+
+#returnMessage {
+    width: 100%;
+    padding: 0;
+    border-radius: 7px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    line-height: 1.5;
+    margin-top: 1rem;
+}
+
+#returnMessage:empty {
+    display: none;
+}
+
+
+/* ==========================================
+   8. INPUT VALIDATION
+========================================== */
+
+#returnForm .form-control:invalid:not(:placeholder-shown) {
+    border-color: var(--danger-color, #dc3545);
+}
+
+#returnForm .form-control:focus:invalid {
+    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.15);
+}
+
+
+/* ==========================================
+   9. RESPONSIVE DESIGN
+========================================== */
+
+/* Tablets */
+
+@media (max-width: 768px) {
+
+    .page-heading {
+        margin-bottom: 1.4rem;
+    }
+
+    .page-heading h1 {
+        font-size: 1.6rem;
+    }
+
+    .app-main .dashboard-card {
+        max-width: 100%;
+    }
+
+    .app-main .dashboard-card .card-body {
+        padding: 1.5rem;
+    }
+
+    #returnForm .mb-3 {
+        margin-bottom: 1.2rem !important;
+    }
+
+}
+
+
+/* Mobile phones */
+
+@media (max-width: 576px) {
+
+    .page-heading {
+        margin-bottom: 1.2rem;
+    }
+
+    .page-heading h1 {
+        font-size: 1.4rem;
+    }
+
+    .page-heading p {
+        font-size: 0.9rem;
+    }
+
+    .app-main .dashboard-card {
+        border-radius: 9px;
+    }
+
+    .app-main .dashboard-card .card-body {
+        padding: 1rem;
+    }
+
+    #returnForm .form-label {
+        font-size: 0.9rem;
+    }
+
+    #returnForm .form-control,
+    #returnForm .form-select {
+        min-height: 44px;
+        font-size: 0.9rem;
+    }
+
+    #returnForm .mb-3 {
+        margin-bottom: 1rem !important;
+    }
+
+    #returnForm .btn {
+        width: 100%;
+        margin: 0 0 0.65rem;
+    }
+
+    #returnForm .btn:last-child {
+        margin-bottom: 0;
+    }
+
+}
