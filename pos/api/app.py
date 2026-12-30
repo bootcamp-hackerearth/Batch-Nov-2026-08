@@ -10,8 +10,10 @@ from flask_migrate import Migrate
 from pos.api.transactions import transactions_bp
 from pos.database.extensions import db
 
+# Load environment variables
 load_dotenv()
 
+# Initialize Flask application
 app = Flask(
     __name__,
     template_folder="../frontend/templates",
@@ -25,7 +27,7 @@ database_url = os.getenv(
     "sqlite:///pos_transactions.db"
 )
 
-# Resolve relative SQLite paths from the project root
+# Resolve relative SQLite paths from project root
 if database_url.startswith("sqlite:///"):
     sqlite_path = database_url[len("sqlite:///"):]
 
@@ -37,6 +39,7 @@ if database_url.startswith("sqlite:///"):
             database=str((project_root / sqlite_path).resolve())
         ).render_as_string(hide_password=False)
 
+# Flask configuration
 app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
 app.config["SQLALCHEMY_DATABASE_URI"] = database_url
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
@@ -48,26 +51,45 @@ migrate = Migrate(app, db)
 # Register API blueprint
 app.register_blueprint(transactions_bp)
 
-# Frontend page routes
+
+# ==========================================
+# FRONTEND PAGE ROUTES
+# ==========================================
+
+# Login page
 @app.route("/", methods=["GET"])
+@app.route("/login", methods=["GET"])
+def login_page():
+    return render_template("login.html")
+
+
+# Dashboard page
+@app.route("/dashboard", methods=["GET"])
 def home():
     return render_template("index.html")
 
 
+# New Sale / Transaction page
 @app.route("/transactions", methods=["GET"])
 def transaction_page():
     return render_template("transaction.html")
 
 
+# Returns page
 @app.route("/returns", methods=["GET"])
 def returns_page():
     return render_template("return.html")
 
 
+# Void Transaction page
 @app.route("/void", methods=["GET"])
 def void_page():
     return render_template("void.html")
 
+
+# ==========================================
+# APPLICATION ENTRY POINT
+# ==========================================
 
 if __name__ == "__main__":
     app.run(debug=True)
