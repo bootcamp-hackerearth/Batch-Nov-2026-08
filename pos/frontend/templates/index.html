@@ -4,66 +4,156 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>POS Management System</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <title>RetailGrid | POS Dashboard</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Shared RetailGrid styles -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/common.css') }}">
+
+    <!-- Dashboard styles -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
 </head>
+
 <body>
 
-    <header>
-        <h1>POS Management System</h1>
-        <p>Point of Sale and In-Store Transaction Management</p>
+<div class="app-layout">
+
+    <!-- HEADER -->
+    <header class="app-header">
+        <nav class="main-navbar">
+
+            <a class="navbar-brand" href="/">
+                <span class="brand-icon">POS</span>
+                RetailGrid
+            </a>
+
+            <div class="header-actions">
+                <span class="badge bg-success">POS System Active</span>
+            </div>
+
+        </nav>
     </header>
 
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-        <div class="container">
-            <a class="navbar-brand" href="/">POS System</a>
-            <div class="navbar-nav">
-                <a class="nav-link active" href="/">Home</a>
-                <a class="nav-link" href="/transactions">New Sale</a>
-                <a class="nav-link" href="/returns">Returns</a>
-                <a class="nav-link" href="/void">Void Transaction</a>
-            </div>
-        </div>
-    </nav>
 
-    <main class="container my-4">
+    <!-- SIDEBAR -->
+    <aside class="app-sidebar">
+
+        <h6 class="sidebar-heading">Main Menu</h6>
+
+        <nav class="sidebar-nav">
+
+            <a href="/" class="sidebar-link active">
+                <span>⌂</span>
+                Dashboard
+            </a>
+
+            <a href="/transactions" class="sidebar-link">
+                <span>＋</span>
+                New Sale
+            </a>
+
+            <a href="/returns" class="sidebar-link">
+                <span>↩</span>
+                Returns
+            </a>
+
+            <a href="/void" class="sidebar-link">
+                <span>✕</span>
+                Void Transaction
+            </a>
+
+        </nav>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="app-main">
+
+        <div class="page-heading">
+            <h1 class="page-title">POS Dashboard</h1>
+
+            <p>
+                Welcome to RetailGrid.
+                Manage in-store sales and transactions.
+            </p>
+        </div>
+
+
+        <!-- SUMMARY CARDS -->
         <section>
-            <h2>Welcome</h2>
-            <p>Manage in-store sales and transactions using the POS system.</p>
+
+            <h2 class="section-title">POS Operations</h2>
+
+            <div class="dashboard-grid">
+
+                <div class="dashboard-card">
+                    <h3 class="card-title">New Sale</h3>
+                    <span class="dashboard-number">01</span>
+                    <p>Create a new customer transaction.</p>
+                </div>
+
+                <div class="dashboard-card">
+                    <h3 class="card-title">Returns</h3>
+                    <span class="dashboard-number">02</span>
+                    <p>Process existing transaction returns.</p>
+                </div>
+
+                <div class="dashboard-card">
+                    <h3 class="card-title">Void</h3>
+                    <span class="dashboard-number">03</span>
+                    <p>Cancel transactions with manager approval.</p>
+                </div>
+
+                <div class="dashboard-card">
+                    <h3 class="card-title">System</h3>
+                    <span class="dashboard-number">Active</span>
+                    <p>POS management application.</p>
+                </div>
+
+            </div>
+
         </section>
 
-        <div class="row g-3 mt-3">
-            <div class="col-md-4">
-                <div class="card p-3 h-100">
-                    <h5>New Sale</h5>
-                    <p>Create a new customer transaction.</p>
-                    <a href="/transactions" class="btn btn-primary">Create Sale</a>
-                </div>
+
+        <!-- QUICK ACTIONS -->
+        <section class="quick-actions-card p-4">
+
+            <h2 class="section-title">Quick Actions</h2>
+
+            <div class="quick-actions-grid">
+
+                <a href="/transactions">
+                    Create New Sale
+                </a>
+
+                <a href="/returns">
+                    Process Return
+                </a>
+
+                <a href="/void">
+                    Void Transaction
+                </a>
+
             </div>
 
-            <div class="col-md-4">
-                <div class="card p-3 h-100">
-                    <h5>Returns</h5>
-                    <p>Process returns for existing transactions.</p>
-                    <a href="/returns" class="btn btn-warning">Process Return</a>
-                </div>
-            </div>
+        </section>
 
-            <div class="col-md-4">
-                <div class="card p-3 h-100">
-                    <h5>Void Transaction</h5>
-                    <p>Cancel transactions with manager approval.</p>
-                    <a href="/void" class="btn btn-danger">Void Transaction</a>
-                </div>
-            </div>
-        </div>
     </main>
 
-    <footer>
-        <p>Copyright 2026 POS Management System</p>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+        <p>Copyright 2026 RetailGrid | POS Management System</p>
     </footer>
+
+</div>
 
 </body>
 </html>
