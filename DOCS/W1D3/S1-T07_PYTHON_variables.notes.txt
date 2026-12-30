@@ -1,0 +1,30 @@
+python setup, variables & data types
+------------------------------------
+
+setup:
+- python 3.11+, check with `python3 --version`
+- vscode + python extension, select interpreter
+
+variables:
+- dynamically typed (no type keyword needed, type belongs to the value)
+- naming: snake_case for variables (`unit_price`), UPPER_CASE for constants (`STORE_ID`)
+
+basic data types:
+- int: whole numbers (`qty = 2`, `price_paise = 118000`)
+- float: decimals (`rate = 1.65`) -> avoid for money because binary float has rounding bugs (0.1 + 0.2 != 0.3)
+- str: text in quotes (`store_id = "S001"`)
+- bool: `True` or `False`
+- None: empty / no value (`synced_at = None`)
+- check type with `type(x)`
+
+type conversion & conditionals:
+- `int("10")`, `float("12.5")`, `str(100)`
+- `if cond: ... elif cond2: ... else: ...` (indentation = 4 spaces)
+
+env vars / secrets:
+- never hardcode passwords, DB URLs, or API keys in code
+- put secrets in `.env` (listed in `.gitignore`), read via `os.getenv()`
+
+where used in RET-CP-02:
+- R-06: every money amount stored & calculated in paise (int) internally, displayed with 2 decimals
+- `config.py` holds till settings like `STORE_ID`, `TILL_ID`, `LINE_DISCOUNT_LIMIT_PCT`

@@ -1,0 +1,67 @@
+RET-CP-02 user stories (F-01 to F-09) 
+--------------------------------------------------------------------
+
+F-01 Create a sale
+As a cashier, I want to create a sale with one or more lines and tenders so that customers can check out.
+AC:
+- each line has sku_id, qty (>= 1), unit_price (GST-inclusive, 2 decimals), optional line_discount_pct
+- totals (subtotal, discount_total, tax_total, grand_total) computed per algorithm
+- idempotent on txn_id (same txn_id returns 200 without duplicate row)
+
+F-02 Discounts
+As a cashier, I want to give line discounts up to 10% and request manager approval above limits so pricing stays controlled.
+AC:
+- line_discount_pct <= 10% and total discount <= 15% of subtotal allowed without approval
+- above 10% line or 15% total requires manager_id, manager_pin, and reason_code (price_match, damaged, loyalty_goodwill, other)
+- returns 403 if approval missing/invalid; logs approved override in approval_log
+
+F-03 Returns with receipt
+As a cashier, I want to process a return against an original receipt so customers get accurate refunds.
+AC:
+- references original_txn_id and lists lines + qty_returned
+- qty_returned <= qty_sold - qty_already_returned (else 422)
+- allowed only within 30 days of sale business_date (else 422)
+
+F-04 Returns without receipt
+As a cashier, I want to process a no-receipt return using customer mobile so valid returns still work with fraud limits.
+AC:
+- customer mobile number is mandatory
+- max 2000 INR per mobile per calendar day (403 if limit reached)
+- return > 1000 INR requires manager PIN (403 without valid PIN)
+
+F-05 Tenders
+As a cashier, I want to accept cash, card, UPI, and gift card payments so customers can pay using any supported method.
+AC:
+- allowed methods: cash, card (gateway token only), upi (gateway ref), gift_card (card ref + balance check)
+- sum(tenders) - change == grand_total; reject with 422 if tender short
+- change given only on cash; full card number never stored or logged (PCI-DSS)
+
+F-06 Offline operation
+As a cashier, I want the till to save completed sales locally when central service is down so trading never stops.
+AC:
+- stores completed txns in local SQLite queue with offline=True
+- limit: 5000 txns or 4 hours offline, whichever comes first
+- after limit: shows "Offline limit reached, contact store manager" and blocks card & UPI (cash still allowed)
+
+F-07 Synchronisation
+As a store system, I want queued offline transactions synced in batches when network returns so central records stay accurate.
+AC:
+- posts batches of up to 500 txns to POST /api/v1/sync (>500 -> 400)
+- deduplicates by txn_id (already synced -> listed in duplicates, not re-inserted)
+- invalid txns go to rejected list with reason
+
+F-08 End-of-day reconciliation
+As a finance user/store manager, I want an end-of-day reconciliation check per till so mismatches are caught.
+AC:
+- checks: sum(grand_total of completed txns) - sum(refunds) == sum(tender amounts) - change
+- returns difference and any exceptions via GET /api/v1/reconciliation
+
+F-09 Void
+As a store manager, I want to void a same-day completed transaction so billing mistakes can be reversed.
+AC:
+- only manager can void (403 if not manager)
+- allowed only on same business_date (422 if previous day)
+- updates status to voided and writes an approval_log row
+
+
+

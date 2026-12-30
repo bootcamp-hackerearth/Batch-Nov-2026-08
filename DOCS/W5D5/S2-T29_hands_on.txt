@@ -1,0 +1,19 @@
+pip install flask-migrate
+export FLASK_APP=pos.central:create_app
+export DATABASE_URL=mysql+pymysql://root@localhost:3306/pos_db
+
+flask db init
+flask db migrate
+flask db upgrade
+
+# add a column in a model, then migrate + upgrade again
+fro example
+        add this in any table class definition  note = db.Column(db.String(100), nullable=True)
+
+
+and then try these commands, it will upadte teh database , we can also rollback using downgrade to last state before migration 
+flask db migrate -m "add note column"
+flask db upgrade
+
+# undo last migration if needed
+flask db downgrade

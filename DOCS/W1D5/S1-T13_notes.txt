@@ -1,0 +1,43 @@
+functions, scope & comprehensions
+
+
+functions:
+  -> function definition:
+        def function_name(arg1,arg2):
+            docstrings
+            return value
+  
+
+  -> function call:
+        function_name(arg1,arg2)
+
+scope:
+  -> local scope: inside function
+  -> global scope: inside module
+  -> nonlocal scope: inside nested function
+  -> built-in scope: inside built-in functions
+
+
+list comprehension:
+  -> syntax:
+        [expression for item in iterable if condition]
+  -> example:
+        [item for item in iterable if condition]
+
+dict comprehension:
+  -> syntax:
+        {key:value for item in iterable if condition}
+  -> example:
+        {key:value for item in iterable if condition}
+
+set comprehension:
+  -> syntax:
+        {expression for item in iterable if condition}
+  -> example:
+        {item for item in iterable if condition}
+
+
+
+related to our pos system:
+
+POS connection: Pure functions for totals & tender validation; comprehensions for summing lines and filtering tenders.

@@ -1,0 +1,29 @@
+agile and scrum 
+
+
+
+agile : 
+
+    build software or project in small working increments instead of one big release of the entire software at once
+    get feedback early , adjust priorities or backlogs based on the feedback in every sprint
+    better team coordination 
+
+scrum roles:
+    product owner: decides what to build
+    scrum master: ensures smooth workflow
+    developers: build software
+
+scrum events: daily scrum, sprint planning, sprint review, sprint retrospective
+
+
+user stories: these are client side stories like " i want this feature to build , with this thing,etc"
+
+
+
+
+how do we create user stories from our functional requirements of capstone project
+    AC = exact conditions to mark the story Done (Given / When / Then or bullet checks)
+    breaks pos feature into user stories using AC
+    tracks what have we done , to do , in slack or github board or  excel sheet
+    
+     

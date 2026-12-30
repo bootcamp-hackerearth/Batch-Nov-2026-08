@@ -1,0 +1,51 @@
+Migrations (Flask-Migrate + Alembic)
+====================================
+
+Migrations are version control for the database tables.
+Each file in versions/ is one schema change, and flask db upgrade
+replays the changes in order.
+
+Files
+-----
+alembic.ini          settings + logging for alembic (auto generated, dont edit)
+env.py               connects alembic to our flask app and its db (short version)
+script.py.mako       template used when a new migration file is created
+versions/*.py        the real changes, oldest first
+
+Our two migrations
+------------------
+1aeea8395850_initial_tables.py   creates txn, txn_line, tender, return_line, approval_log
+5f31e4fe68ac_add_notes_to_txn.py adds the nullable txn.notes column
+
+Commands (run from repo root)
+-----------------------------
+export FLASK_APP=pos.central:create_app
+
+flask db upgrade            apply all pending migrations
+flask db downgrade          undo the last migration
+flask db downgrade base     undo everything (drops our tables)
+flask db current            show which revision the db is on
+flask db history            list all revisions
+flask db migrate -m "msg"   compare models.py with db and write a new file
+flask db stamp head         mark an existing db as up to date (no sql run)
+
+What happens on upgrade
+-----------------------
+1. alembic reads the alembic_version table to see the last revision applied.
+2. it runs upgrade() of every newer file, in revision order.
+3. it saves the new revision id in alembic_version.
+
+downgrade() does the opposite (drop table / drop column), and alembic
+moves the version back one step.
+
+Rules
+-----
+- never edit a migration that is already applied, add a new one instead.
+- upgrade() and downgrade() must do opposite things.
+- a migration file only describes the change, the models.py file is the
+  current schema we compare against.
+
+Why the alembic_version table exists
+------------------------------------
+It is one row with the current revision id, so alembic knows what is
+already applied and does not run the same file twice.

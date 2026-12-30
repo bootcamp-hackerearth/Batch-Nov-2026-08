@@ -1,0 +1,30 @@
+OOP pillars, modules & virtual environments
+
+
+OOP pillars, modules & virtual environments
+------------------------------------------
+
+4 OOP pillars (quick summary):
+
+- Encapsulation: bundle data + methods, hide internals ('_balance'), expose controlled access via '@property' (read-only getter or validated setter)
+- Abstraction: hide complexity, enforce interface using 'abc.ABC' + '@abstractmethod'
+- Inheritance: child class reuses/extends parent class ('class Circle(Shape):')
+- Polymorphism: different classes share same method name ('shape.area()') and caller works on any of them
+
+modules & packages:
+
+- module = a '.py' file ('totals.py')
+- package = folder containing '__init__.py' ('pos/domain/')
+- import: 'from pos.domain.totals import calculate_totals'
+
+virtual environments (venv):
+- isolates project dependencies from system Python
+- create: 'python3 -m venv .venv'
+- activate (linux): 'source .venv/bin/activate'
+- save deps: 'pip freeze > requirements.txt'
+- install deps: 'pip install -r requirements.txt'
+
+where used in RET-CP-02:
+- 'pos/' organized as packages ('till/', 'central/', 'domain/', 'sync/', 'reports/')
+- '.venv' + 'requirements.txt' (pytest, requests, etc.) for reproducible sprint setup
+- '@property' on computed fields so totals can't be corrupted externally

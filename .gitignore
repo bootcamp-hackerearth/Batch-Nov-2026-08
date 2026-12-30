@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+env/
+venv/
+.venv/
+.env
+cli.py
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+.DS_Store
+.vscode/
+antigravity_export

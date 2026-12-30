@@ -1,0 +1,15 @@
+sql dml, queries & transactions
+-------------------------------
+
+dml commands:
+- INSERT INTO -> add new rows
+- SELECT ... WHERE ... ORDER BY -> read/filter rows
+- UPDATE / DELETE -> change or remove rows
+
+transactions:
+- START TRANSACTION -> group multiple queries as one unit
+- COMMIT -> save all changes together
+- ROLLBACK -> undo everything if any step fails (keeps db clean)
+
+where used in RET-CP-02:
+- saving return_line rows + updating txn.status together in one db.session.commit()

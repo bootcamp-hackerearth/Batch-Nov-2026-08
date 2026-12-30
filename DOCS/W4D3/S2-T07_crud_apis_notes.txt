@@ -1,0 +1,20 @@
+crid apis , validation and cors
+
+
+
+crud -> http methods:
+  create = post (201)
+  read = get(200)
+  update= patch/put(200)
+  delete= delete(204/200)
+
+
+validation and crs handlers:
+    check required fiels before saving or returnign something 
+    @app.errorhander(valuerror)- it catches error of specific format and replace it wil clean json 
+
+cors:
+  cross origin resource sharing
+  allow access to resource from diff domain  
+  browsers block fronened on one port and backend on diff port 
+  

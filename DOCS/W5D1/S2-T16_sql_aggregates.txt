@@ -1,0 +1,22 @@
+sql aggrgate and grouping 
+
+
+
+aggregate functions:
+    -count(*)
+    - sum(col)
+    - avg(col)
+    - min(col)
+    - max(col)
+
+
+grouping and filtering:
+
+    - group by col -> puts matching rows into groups
+    - HAVING -> filters groups after grouping ( where filters rows betfire grouping)
+    - CASE WHEN ....THEN .... ELSE ....END -> if/else label inside SELECT 
+
+where used in POS:
+    - summing daily no-receipt refunds and EOD sales/tenders in MYSQL
+
+    

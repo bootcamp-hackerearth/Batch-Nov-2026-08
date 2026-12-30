@@ -1,0 +1,18 @@
+inheritance & method overriding
+-------------------------------
+
+inheritance:
+- child class reuses attributes/methods from parent class: 'class Manager(Employee):'
+- 'super().__init__(...)' calls the parent's constructor so we don't repeat setup code
+
+method overriding & polymorphism:
+- child class defines a method with the same name as parent to change behavior (e.g. 'calculate_salary()')
+- polymorphism: a function like 'run_payroll(employees)' works on any subclass of 'Employee'
+
+multiple inheritance & MRO:
+- class can inherit from a base class + a small Mixin (e.g. 'class Consultant(Engineer, BonusMixin):')
+- MRO (Method Resolution Order): 'Consultant.__mro__' shows the order Python searches for methods
+
+where used in RET-CP-02:
+- base error/exception hierarchy ('PosError' -> 'ValidationError', 'ApprovalRequiredError')
+- offline vs online till storage sharing a common save interface

@@ -1,0 +1,30 @@
+1. discounts.py — allow_discount
+
+
+Step 1: If needs_manager_approval is False (discount is within 10% line / 15% total), 
+        it returns None and lets the sale proceed.
+
+Step 2: If True, it checks that manager_id and manager_pin are provided and match manager_pins.
+
+Step 3: It checks that reason_code is one of 
+        VALID_DISCOUNT_REASON (price_match, damaged, loyalty_goodwill, other).
+
+Step 4: If everything passes, it returns an Approval_log object (action="discount_override").
+
+
+2. returns.py — process_return_with_receipt
+
+
+Step 1 (Receipt checks): Rejects if original_txn.status == "voided", if requested_items is empty, 
+        or if returndate is more than 30 days after original_txn.business_date.
+
+Step 2 (Setup): Builds a dictionary lines_by_itemno_on_txn_list ({line_no: Txn_line}) for fast lookup, 
+        and copies already_returned into projected to track how much of each line has been returned.
+
+Step 3 (Loop through requested_items): For each item the customer wants to return:
+        Checks qty >= 1 and that line_no exists on the original receipt.
+        Checks qty <= origi.qty - already (cannot return more than remaining quantity).
+        Computes refund_amount proportionally and appends a ReturnLine object to return_lines.
+
+Step 4 (Finish): Checks if all lines are fully returned ("returned" vs "partially_returned") 
+    and returns return_id, total refund_amount, and return_lines.

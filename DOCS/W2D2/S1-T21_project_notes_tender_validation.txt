@@ -1,0 +1,11 @@
+Tender validation (F-05)
+------------------------
+
+
+
+
+sum_tenders = sum(tender.amount)
+IF sum_tenders < grand_total THEN reject 'tender short'
+cash_due = grand_total minus non-cash tenders
+IF cash tender > cash_due THEN change = cash tender - cash_due, else change = 0
+IF sum_tenders - change != grand_total THEN reject

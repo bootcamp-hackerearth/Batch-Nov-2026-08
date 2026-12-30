@@ -1,0 +1,17 @@
+dunder (magic) methods
+----------------------
+
+dunder = double underscore methods (e.g. __init__, __str__) that let our classes work with Python built-ins (+, ==, <, len(), in, for, print)
+
+common dunder methods:
+- __repr__(self): developer-friendly string (shown in lists/debugging)
+- __str__(self): user-friendly string (used by print())
+- __eq__(self, other) / __lt__(self, other): enables ==, <, and sorted()
+- __add__ / __sub__ / __mul__: enables +, -, * operators
+- __len__(self): enables len(obj)
+- __iter__(self): enables 'for x in obj:'
+- __contains__(self, item): enables 'item in obj'
+
+where used in RET-CP-02:
+- 'Money(paise)' value object with __add__, __sub__, __eq__, __str__ (formats paise as "100.00 INR")
+- used in EOD reconciliation (F-08) to sum totals, refunds, tenders, and compute difference cleanly

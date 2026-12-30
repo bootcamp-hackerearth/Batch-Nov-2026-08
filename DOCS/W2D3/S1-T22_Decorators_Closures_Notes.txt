@@ -1,0 +1,18 @@
+decorators & closures
+---------------------
+
+
+
+closures:
+- nested function that captures/remembers variables from its enclosing function even after the outer function finishes
+- used for stateful helper functions without creating a full class (e.g., `make_multiplier(3)`)
+
+decorators:
+- function that wraps another function to add behavior (logging, timing, retry, auth check) without changing its code
+- syntax: `@my_decorator` above `def fn():` (same as `fn = my_decorator(fn)`)
+- always use `@functools.wraps(func)` on the inner wrapper so `__name__` and `__doc__` are preserved
+- decorator with arguments (like `@retry(max_attempts=3)`): needs 3 nested defs (outer takes args -> middle takes func -> inner wrapper)
+
+where used in RET-CP-02:
+- `@retry(max_attempts=3)` around sync HTTP calls (`POST /api/v1/sync`) when network is flaky
+- logging/audit decorator for manager overrides (`discount_override`, `void`)

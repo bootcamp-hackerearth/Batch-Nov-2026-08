@@ -1,0 +1,21 @@
+exceptions, context managers & type hints
+-----------------------------------------
+
+exceptions:
+- 'try': code that might fail
+- 'except SomeError as e': handle specific error
+- 'else': runs only if NO exception occurred
+- 'finally': always runs (cleanup)
+- custom exceptions: 'class InvalidAmountError(Exception): pass'
+
+context managers ('with'):
+- 'with open("data.json", "w") as f:' -> automatically closes file even if an error happens
+
+type hints:
+- 'def add(a: int, b: int) -> int:' -> documents expected types; checked statically with 'mypy'
+
+where used in RET-CP-02:
+- custom POS exceptions ('TenderShortError', 'OfflineLimitError', 'ApprovalRequiredError')
+- 'with open(...)' to safely read/write POS JSON files
+- type hints on all 'pos/domain/' functions
+

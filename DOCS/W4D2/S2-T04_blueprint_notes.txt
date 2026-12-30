@@ -1,0 +1,14 @@
+blueprints and app factory
+
+
+app factory(create_app):
+
+    -function that builds and configures the flask app 
+    -helps run clean test apps in pytest and avoids circular imports
+
+blueprints:
+    -splits routes into seperate files instead of putting everthing in __init__.py 
+    -bp=Blueprint('students', __name__, url_prefix='/students')
+    -connected in create_app() with app.register_blueprint(bp)
+
+

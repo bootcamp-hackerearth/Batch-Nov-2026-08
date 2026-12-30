@@ -1,0 +1,11 @@
+gross = qty * unit_price	Full price before any discount
+2	discount = round(gross * line_discount_pct / 100)	Money saved on this line
+3	line_total = gross - discount	What you actually pay for this line
+4	tax_component = round(line_total * tax_rate / (100 + tax_rate))	Tax embedded in the price (GST style)
+5	excluding_tax = line_total - tax_component	Price without tax (your revenue)
+6	total_with_tax = line_total + tax_component	Final price including tax (customer pays)
+
+7	total_amount = sum(line_total for each line)	Total price before tax
+8	total_tax = round(total_amount * tax_rate / (100 + tax_rate))	Total tax
+9	total_excluding_tax = total_amount - total_tax	Your total revenue
+10	total_including_tax = total_amount + total_tax	What customers pay in total

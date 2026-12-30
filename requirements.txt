@@ -1,0 +1,8 @@
+pytest
+requests
+mypy
+python-dotenv
+flask
+flask-sqlalchemy
+pymysql
+flask-migrate

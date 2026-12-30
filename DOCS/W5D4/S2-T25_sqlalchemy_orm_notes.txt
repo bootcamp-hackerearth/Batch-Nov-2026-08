@@ -1,0 +1,34 @@
+sqlalchemy orm models and crud in flask
+
+
+orm idea:
+
+    - class maps to table, object maps to row
+    - now raw sql needed for basic crud, just class operation just like we access instance attributes with objects
+
+    -db=SQLAlchemy() and then db.init_app(app)
+
+model:
+    - class Transcation(db.Model) with __tablename__ specifying the table name
+    - columns - > db.Column(db.Integer, primary_key=true), db.String, db.Numberic
+    - to_dict for json response
+
+relationship:
+    -db.ForeignKey on chuld table
+    -db.eraltionship() on both sides with back_populates
+    -no need to manually specify the join between two tables
+
+
+session crud:
+    - create -> db.session.add()+ commit()
+    read-> Model.query.filer_by() or db.session.get(Model,id)
+    -update:  change attribute directly then commit()
+    --delete -> db.session.delete() on obnejcts assigned via session get or scaler adn then commit()
+
+    rollback-> undoes the uncommited changes just like we do in git
+
+
+
+used in models.py in pos/central on TxnModel , Txmlinemodel ,TenderModel
+
+
