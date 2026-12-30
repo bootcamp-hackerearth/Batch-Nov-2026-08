@@ -1,0 +1,79 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS Learning Lab - S3-T14</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Sticky Header -->
+    <header class="site-header">
+        <h1>CSS Learning Lab</h1>
+
+        <div class="header-actions">
+            <button id="themeToggle" class="theme-button" type="button">
+                Switch to Dark Theme
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+
+        <section class="content-card">
+            <span class="status-badge">New</span>
+            <h2>CSS Typography</h2>
+            <p>
+                Typography controls the appearance of text using
+                font family, font size, font weight and line height.
+            </p>
+            <button class="primary-button" type="button">
+                Explore Typography
+            </button>
+        </section>
+
+        <section class="content-card">
+            <span class="status-badge">Learning</span>
+            <h2>CSS Positioning</h2>
+            <p>
+                CSS positioning controls where elements appear
+                on a webpage using static, relative, absolute,
+                fixed and sticky properties.
+            </p>
+            <a href="#variables" class="learn-link">Learn More</a>
+        </section>
+
+        <section class="content-card" id="variables">
+            <span class="status-badge">Practice</span>
+            <h2>CSS Variables</h2>
+            <p>
+                CSS variables store reusable values such as
+                colours, font sizes and spacing.
+            </p>
+            <button class="primary-button" type="button">
+                View Variables
+            </button>
+        </section>
+
+        <section class="content-card">
+            <h2>Interactive CSS</h2>
+            <p>
+                Hover over buttons and links. Use the Tab key
+                to test keyboard focus styles.
+            </p>
+            <a href="#top" class="learn-link">Back to Top</a>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <p>CSS Learning Lab | S3-T14 Practice</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

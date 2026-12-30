@@ -1,0 +1,256 @@
+
+/* =================================
+   GLOBAL CSS VARIABLES - LIGHT THEME
+================================= */
+
+:root {
+    --primary-color: #5b21b6;
+    --secondary-color: #ede9fe;
+    --text-color: #1f2937;
+    --background-color: #f8fafc;
+    --card-background: #ffffff;
+    --border-color: #e5e7eb;
+
+    --font-family: Arial, Helvetica, sans-serif;
+    --heading-size: 28px;
+    --body-size: 16px;
+
+    --spacing: 20px;
+    --border-radius: 10px;
+
+    --transition-speed: 0.3s;
+}
+
+/* =================================
+   DARK THEME
+================================= */
+
+[data-theme="dark"] {
+    --primary-color: #c4b5fd;
+    --secondary-color: #312e81;
+    --text-color: #f1f5f9;
+    --background-color: #111827;
+    --card-background: #1f2937;
+    --border-color: #374151;
+}
+
+/* =================================
+   GLOBAL STYLES
+================================= */
+
+* {
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    font-family: var(--font-family);
+    font-size: var(--body-size);
+    color: var(--text-color);
+    background-color: var(--background-color);
+    line-height: 1.6;
+    transition: background-color var(--transition-speed),
+                color var(--transition-speed);
+}
+
+/* =================================
+   STICKY HEADER
+================================= */
+
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 15px 30px;
+    background-color: var(--primary-color);
+    color: white;
+
+    transition: background-color var(--transition-speed);
+}
+
+.site-header h1 {
+    margin: 0;
+    font-size: var(--heading-size);
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+[data-theme="dark"] .site-header {
+    color: #111827;
+}
+
+/* =================================
+   HEADER BUTTON
+================================= */
+
+.theme-button {
+    padding: 10px 16px;
+    border: 1px solid currentColor;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    transition: background-color var(--transition-speed),
+                transform var(--transition-speed);
+}
+
+.theme-button:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+}
+
+/* =================================
+   MAIN CONTENT
+================================= */
+
+.container {
+    max-width: 1000px;
+    margin: 30px auto;
+    padding: var(--spacing);
+}
+
+.content-card {
+    position: relative;
+
+    background-color: var(--card-background);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+
+    padding: 35px 25px 25px;
+    margin-bottom: var(--spacing);
+
+    transition: transform var(--transition-speed),
+                box-shadow var(--transition-speed),
+                background-color var(--transition-speed);
+}
+
+.content-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+.content-card h2 {
+    color: var(--primary-color);
+    font-size: 22px;
+    font-weight: 600;
+}
+
+.content-card p {
+    font-size: var(--body-size);
+    line-height: 1.7;
+}
+
+/* =================================
+   POSITIONED BADGE
+================================= */
+
+.status-badge {
+    position: absolute;
+    top: 12px;
+    right: 15px;
+
+    padding: 4px 12px;
+    border-radius: 20px;
+
+    background-color: var(--primary-color);
+    color: white;
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+[data-theme="dark"] .status-badge {
+    color: #111827;
+}
+
+/* =================================
+   BUTTON STYLES
+================================= */
+
+.primary-button {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 6px;
+
+    background-color: var(--primary-color);
+    color: white;
+
+    font-size: 14px;
+    cursor: pointer;
+
+    transition: background-color var(--transition-speed),
+                transform var(--transition-speed);
+}
+
+[data-theme="dark"] .primary-button {
+    color: #111827;
+}
+
+.primary-button:hover {
+    background-color: #7c3aed;
+    transform: translateY(-2px);
+}
+
+.primary-button:focus-visible,
+.theme-button:focus-visible,
+.learn-link:focus-visible {
+    outline: 3px solid #f59e0b;
+    outline-offset: 4px;
+}
+
+/* =================================
+   LINK STYLES
+================================= */
+
+.learn-link {
+    display: inline-block;
+    color: var(--primary-color);
+    font-weight: 600;
+    text-decoration: none;
+
+    transition: color var(--transition-speed),
+                transform var(--transition-speed);
+}
+
+.learn-link:hover {
+    color: #7c3aed;
+    text-decoration: underline;
+    transform: translateX(4px);
+}
+
+/* =================================
+   FOOTER
+================================= */
+
+.site-footer {
+    text-align: center;
+    padding: var(--spacing);
+    background-color: var(--secondary-color);
+    color: var(--text-color);
+}
+
+/* =================================
+   RESPONSIVE DESIGN
+================================= */
+
+@media (max-width: 600px) {
+    .site-header {
+        flex-direction: column;
+        gap: 12px;
+        padding: 15px;
+    }
+
+    .site-header h1 {
+        font-size: 23px;
+    }
+
+    .container {
+        padding: 15px;
+    }
+}
