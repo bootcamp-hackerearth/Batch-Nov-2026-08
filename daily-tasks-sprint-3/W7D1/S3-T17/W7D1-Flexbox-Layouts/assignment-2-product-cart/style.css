@@ -1,0 +1,103 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f7f5ff;
+    padding: 30px;
+}
+
+.page-header {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.page-header h1 {
+    color: #4b12a8;
+    margin-bottom: 10px;
+}
+
+.page-header p {
+    color: #666;
+}
+
+.trainee-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 25px;
+    max-width: 1200px;
+    margin: auto;
+}
+
+.trainee-card {
+    flex: 1 1 250px;
+    max-width: 350px;
+    padding: 25px;
+    background-color: white;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+}
+
+.profile-icon {
+    width: 70px;
+    height: 70px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    background-color: #4b12a8;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.trainee-card h2 {
+    color: #333;
+    font-size: 20px;
+    margin-bottom: 8px;
+}
+
+.trainee-card p {
+    color: #666;
+    margin-bottom: 12px;
+}
+
+.trainee-id {
+    color: #4b12a8 !important;
+    font-weight: bold;
+}
+
+.status {
+    display: inline-block;
+    padding: 7px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.active {
+    background-color: #dcfce7;
+    color: #15803d;
+}
+
+.pending {
+    background-color: #fef3c7;
+    color: #b45309;
+}
+
+.inactive {
+    background-color: #fee2e2;
+    color: #b91c1c;
+}
+
+.trainee-card:hover {
+    transform: translateY(-5px);
+    transition: transform 0.2s ease;
+}
