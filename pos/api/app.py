@@ -10,10 +10,18 @@ from flask_migrate import Migrate
 from pos.api.transactions import transactions_bp
 from pos.database.extensions import db
 
-# Load environment variables
+
+# ==========================================
+# LOAD ENVIRONMENT VARIABLES
+# ==========================================
+
 load_dotenv()
 
-# Initialize Flask application
+
+# ==========================================
+# INITIALIZE FLASK APPLICATION
+# ==========================================
+
 app = Flask(
     __name__,
     template_folder="../frontend/templates",
@@ -21,7 +29,11 @@ app = Flask(
     static_url_path="/static"
 )
 
-# Database configuration
+
+# ==========================================
+# DATABASE CONFIGURATION
+# ==========================================
+
 database_url = os.getenv(
     "DATABASE_URL",
     "sqlite:///pos_transactions.db"
@@ -29,9 +41,11 @@ database_url = os.getenv(
 
 # Resolve relative SQLite paths from project root
 if database_url.startswith("sqlite:///"):
+
     sqlite_path = database_url[len("sqlite:///"):]
 
     if not Path(sqlite_path).is_absolute():
+
         project_root = Path(__file__).resolve().parents[2]
 
         database_url = URL.create(
@@ -39,16 +53,28 @@ if database_url.startswith("sqlite:///"):
             database=str((project_root / sqlite_path).resolve())
         ).render_as_string(hide_password=False)
 
-# Flask configuration
+
+# ==========================================
+# FLASK CONFIGURATION
+# ==========================================
+
 app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
 app.config["SQLALCHEMY_DATABASE_URI"] = database_url
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
-# Initialize database and migrations
+
+# ==========================================
+# INITIALIZE DATABASE AND MIGRATIONS
+# ==========================================
+
 db.init_app(app)
 migrate = Migrate(app, db)
 
-# Register API blueprint
+
+# ==========================================
+# REGISTER API BLUEPRINT
+# ==========================================
+
 app.register_blueprint(transactions_bp)
 
 
@@ -75,10 +101,16 @@ def transaction_page():
     return render_template("transaction.html")
 
 
-# Returns page
+# Receipt-based Return page
 @app.route("/returns", methods=["GET"])
 def returns_page():
     return render_template("return.html")
+
+
+# No-Receipt Return page
+@app.route("/returns/no-receipt", methods=["GET"])
+def no_receipt_returns_page():
+    return render_template("no_receipt_return.html")
 
 
 # Void Transaction page
