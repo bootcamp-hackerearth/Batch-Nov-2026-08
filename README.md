@@ -1,56 +1,135 @@
-# RET-CP-02 | POS & In-Store Transaction Management (Pod 08)
+# RetailGrid POS Central – Sprint 3 Frontend
 
-A Python-based Point of Sale (POS) transaction core supporting in-store sales, discounts with manager overrides, receipt/no-receipt returns, split tenders, offline queueing, batch synchronisation, voiding, and end-of-day reconciliation.
+## About
 
-## Problem Statement
-Store POS terminals often fail when central connectivity drops, and inconsistent till-level discount/return enforcement leads to revenue loss and reconciliation gaps. This project keeps stores transacting safely offline, enforces exact business rules at every till, and reconciles all transactions without duplication.
+This branch contains the common frontend structure and UI setup for the POS Central project.
 
-## Features Implemented (Sprint 1)
-| ID | Feature | Summary |
-| :--- | :--- | :--- |
-| **F-01** | Create a sale | 1+ lines, 1+ tenders, idempotent on `txn_id` |
-| **F-02** | Discounts | Up to 10% line / 15% total; manager PIN + reason code logged above limit |
-| **F-03** | Returns with receipt | Quantity <= remaining sold, within 30 days of `business_date` |
-| **F-04** | Returns without receipt | Customer mobile required, ₹2,000/day cap, manager PIN above ₹1,000 |
-| **F-05** | Tenders | Cash, card (gateway token only), UPI, gift card; cash change only |
-| **F-06** | Offline operation | Local queue during outage; max 5,000 txns or 4 hours (blocks card/UPI after limit) |
-| **F-07** | Synchronisation | Batch sync (up to 500 txns) with `txn_id` deduplication |
-| **F-08** | End-of-day reconciliation | `sum(grand_total) - sum(refunds) == sum(tenders) - change` |
-| **F-09** | Void | Same-business-day manager void logged in `approval_log` |
+It establishes a shared layout, styling, navigation, and design system to maintain a consistent user interface across all project modules.
 
-## Key Business & Security Rules (`R-01`–`R-08`)
-- **Paise Integer Math (`R-06`):** All money amounts are stored and computed in integer paise internally and formatted to 2 decimals for display.
-- **PCI-DSS Scope (`R-07`):** Full 13–16 digit card numbers are never stored, logged, or sent to the central service — only payment gateway tokens (or gift card last 4 digits).
-- **Exact Tender Settlement (`R-08`):** A sale completes only when `sum(tenders) - change == grand_total`.
+The frontend is developed using HTML, CSS, JavaScript, and Bootstrap 5, following a modular structure for easier development and integration.
 
-## Project Structure (TDD Section 20)
+## Project Folder Structure
+
 ```text
 pos/
-├── config.py           # Environment-backed till configuration (TDD Sec 19)
-├── domain/             # Models, totals, tenders, discounts, returns, exceptions
-├── till/               # Sale service, void service, local offline queue
-├── sync/               # Batch deduplication and sync client
-├── reports/            # End-of-day reconciliation
-├── data/sample/        # Sample SKU catalog (sample_sku.csv)
-└── tests/unit/         # Automated pytest suite (T-01 to T-08)
+└── frontend/
+    ├── index.html
+    │
+    ├── pages/
+    │   ├── login.html
+    │   ├── dashboard.html
+    │   ├── transactions.html
+    │   ├── returns.html
+    │   ├── no_receipt_returns.html
+    │   ├── sync.html
+    │   └── reconciliation.html
+    │
+    ├── css/
+    │   ├── common.css
+    │   ├── dashboard.css
+    │   ├── transactions.css
+    │   ├── returns.css
+    │   ├── no_receipt_returns.css
+    │   ├── sync.css
+    │   └── reconciliation.css
+    │
+    ├── js/
+    │   ├── app.js
+    │   ├── dashboard.js
+    │   ├── transactions.js
+    │   ├── returns.js
+    │   ├── no_receipt_returns.js
+    │   ├── sync.js
+    │   └── reconciliation.js
+    │
+    └── vendor/
+        └── bootstrap/
+            ├── bootstrap.min.css
+            └── bootstrap.bundle.min.js
 ```
 
-## Quick Start (On a Member Branch)
-```bash
-python3 -m venv env
-source env/bin/activate
-pip install -r requirements.txt
-python -m pytest -v
-```
+## Common Files
 
-## Pod 08 Member Branches
-| Member | Branch |
-| :--- | :--- |
-| Abel Jorlin | `abel-day-tasks` |
-| Amirtha | `amirtha-day-tasks` |
-| Anne | `anne-day-tasks` |
-| Gokul | `gokul-day-tasks` |
-| Kiruthihashree | `kiruthihashree-day-tasks` |
+- `index.html` – Main application layout with the common header, sidebar, content area, and footer.
+- `pages/login.html` – Login page providing demo employee access.
+- `pages/dashboard.html` – Dashboard displaying POS summary information and quick actions.
+- `css/common.css` – Shared styles for common layout components and UI elements.
+- `css/dashboard.css` – Dashboard-specific styling.
+- `js/app.js` – Handles common navigation, demo login flow, and page loading.
+- `js/dashboard.js` – Handles dashboard data and functionality.
+- `vendor/bootstrap/` – Locally stored Bootstrap 5 CSS and JavaScript files.
 
-## Project Status
-Sprint 1 Complete — Python Core & `pytest` Acceptance Suite (`T-01`–`T-08`)
+Each module also has its own HTML, CSS, and JavaScript files to maintain separation of responsibilities.
+
+## UI Wireframes and Reference Screenshots
+
+UI wireframes and browser screenshots of the implemented HTML pages are included as frontend design references.
+
+- **UI Wireframes:** Illustrate the planned page structure, layout, navigation, and component placement.
+- **HTML Output Screenshots:** Show the actual browser-rendered implementation of the frontend pages.
+
+These references document the frontend design and demonstrate consistency across the RetailGrid POS Central application.
+
+## Page Development
+
+The frontend consists of the following modules:
+
+- Dashboard
+- Transactions
+- Returns
+- No-Receipt Returns
+- Synchronization
+- Reconciliation
+
+Each module follows a modular implementation approach:
+
+- Individual HTML files contain only their respective page content.
+- Shared header, sidebar, and footer components are maintained in the common application layout.
+- Shared styling is maintained in `common.css`.
+- Module-specific styling is maintained in separate CSS files.
+- Module functionality is maintained in separate JavaScript files.
+
+## Frontend Design Standards
+
+The RetailGrid POS Central frontend follows a common design system to provide a uniform user experience across all modules.
+
+- A consistent color palette, typography, and visual identity.
+- A shared application layout consisting of a header, sidebar, main content area, and footer.
+- Reusable UI components, including buttons, cards, tables, forms, and navigation elements.
+- Bootstrap 5 integration for responsive layouts and UI components.
+- Centralized styling of common elements through `common.css`.
+- Modular CSS and JavaScript files for individual page requirements.
+- Responsive layouts supporting desktop, tablet, and mobile devices.
+- Consistent spacing, alignment, and component placement throughout the application.
+
+## Development Approach
+
+The frontend follows a modular and reusable development approach.
+
+- A common application layout is shared across all modules to maintain structural consistency.
+- Shared styles and UI components are organized in `common.css`.
+- Individual modules have dedicated HTML, CSS, and JavaScript files.
+- The provided UI wireframes and browser screenshots document the intended design and current implementation.
+- Common navigation and layout components are integrated through the main application structure.
+- Frontend pages are designed to work with the existing POS Central Flask backend APIs.
+- Page functionality, navigation, and responsive behavior are considered as part of frontend implementation and integration.
+## Demo Login
+
+| Field | Value |
+|---|---|
+| Username | `demo` |
+| Password | `demo123` |
+
+*Note: The login functionality is a frontend-only demo implementation. It does not provide production-level authentication or backend security.*
+
+## Run the Frontend
+
+The frontend can be launched using the VS Code Live Server extension.
+
+1. Open the project in VS Code.
+2. Navigate to `pos/frontend/index.html`.
+3. Right-click the file.
+4. Select **Open with Live Server**.
+5. The RetailGrid POS Central frontend will open in the browser.
+
+The frontend uses a modular page structure and shared design components to support consistent development, testing, and integration across all POS Central modules.
