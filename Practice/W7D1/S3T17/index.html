@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- Defines the character encoding -->
+    <meta charset="UTF-8">
+
+    <!-- Makes the page responsive on mobile, tablet and desktop -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Browser tab title -->
+    <title>S3-T17 - Flexbox Layout Practice</title>
+
+    <!-- Connects the external CSS file to this HTML page -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Main heading of our practice page -->
+    <h1>Flexbox Layout Practice</h1>
+
+    <!-- =========================================
+         EXERCISE 1: NAVBAR
+         ========================================= -->
+
+    <h2 id="navbar">Exercise 1: Navigation Bar</h2>
+
+    <!--
+        A nav element contains navigation links.
+        The navbar class will use display: flex.
+        justify-content: space-between separates
+        the logo and navigation links.
+    -->
+    <nav class="navbar">
+
+        <!-- Website logo or brand name -->
+        <div class="logo">RetailGrid</div>
+
+        <!-- Navigation links -->
+        <div class="nav-links">
+            <a href="#navbar">Home</a>
+            <a href="#products">Products</a>
+            <a href="#layout">Dashboard</a>
+        </div>
+
+    </nav>
+
+
+    <!-- =========================================
+         EXERCISE 2: PRODUCT CARDS
+         ========================================= -->
+
+    <h2 id="products">Exercise 2: Product Cards</h2>
+
+    <!--
+        This parent container holds all product cards.
+        Flexbox arranges the cards in a row.
+        flex-wrap allows cards to move to the next row
+        when there is not enough horizontal space.
+    -->
+    <div class="product-container">
+
+        <!-- Individual product card -->
+        <div class="product-card">
+            <h3>Rice</h3>
+            <p>Price: ₹60</p>
+        </div>
+
+        <div class="product-card">
+            <h3>Sugar</h3>
+            <p>Price: ₹45</p>
+        </div>
+
+        <div class="product-card">
+            <h3>Milk</h3>
+            <p>Price: ₹30</p>
+        </div>
+
+        <div class="product-card">
+            <h3>Bread</h3>
+            <p>Price: ₹40</p>
+        </div>
+
+        <div class="product-card">
+            <h3>Tea</h3>
+            <p>Price: ₹120</p>
+        </div>
+
+    </div>
+
+
+    <!-- =========================================
+         EXERCISE 3: THREE-COLUMN LAYOUT
+         ========================================= -->
+
+    <h2 id="layout">Exercise 3: Three-Column Layout</h2>
+
+    <!--
+        This parent container holds three child cards.
+        Flexbox places them side by side.
+    -->
+    <div class="three-column-layout">
+
+        <!-- Left card -->
+        <div class="layout-card">
+            <h3>Left Card</h3>
+            <p>Flex Grow: 1</p>
+        </div>
+
+        <!-- Middle card: designed to be twice as wide -->
+        <div class="layout-card middle-card">
+            <h3>Middle Card</h3>
+            <p>Flex Grow: 2</p>
+        </div>
+
+        <!-- Right card -->
+        <div class="layout-card">
+            <h3>Right Card</h3>
+            <p>Flex Grow: 1</p>
+        </div>
+
+    </div>
+
+</body>
+</html>
