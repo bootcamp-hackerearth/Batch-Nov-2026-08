@@ -1,15 +1,11 @@
 
 /* ==========================================
-   RETAILGRID
-   SPRINT 3 - COMMON STYLES
-   Shared by all five team members
+   RETAILGRID - SPRINT 3
+   COMMON STYLES
+   Shared application styles
 ========================================== */
 
-
-/* ==========================================
-   1. CSS VARIABLES
-========================================== */
-
+/* 1. CSS VARIABLES */
 :root {
     --primary-color: #4b12a8;
     --secondary-color: #6d28d9;
@@ -19,30 +15,35 @@
     --card-background: #ffffff;
 
     --text-color: #25213a;
-    --muted-color: #77718a;
+    --muted-color: #625b71;
 
     --border-color: #e5e0ef;
     --footer-color: #351078;
 
-    --success-color: #198754;
+    --success-color: #16834a;
     --danger-color: #dc3545;
     --warning-color: #f0ad4e;
 
     --font-main: "Inter", Arial, Helvetica, sans-serif;
 
+    --font-size-small: 0.85rem;
+    --font-size-base: 1rem;
+    --font-size-heading: 1.9rem;
+
+    --spacing-small: 8px;
+    --spacing-medium: 16px;
+    --spacing-large: 24px;
+
     --card-radius: 12px;
     --card-shadow: 0 3px 12px rgba(75, 18, 168, 0.07);
 
-    --header-height: 72px;
+    --header-height: 66px;
     --sidebar-width: 250px;
-    --footer-height: 54px;
+
+    --transition-speed: 0.2s;
 }
 
-
-/* ==========================================
-   2. GLOBAL RESET
-========================================== */
-
+/* 2. RESET AND GLOBAL TYPOGRAPHY */
 * {
     box-sizing: border-box;
 }
@@ -56,29 +57,26 @@ body {
     margin: 0;
 
     font-family: var(--font-main);
-    background-color: var(--background-color);
-    color: var(--text-color);
-
+    font-size: var(--font-size-base);
     line-height: 1.6;
+
+    color: var(--text-color);
+    background-color: var(--background-color);
 }
 
 body.modal-open {
     overflow: hidden;
 }
 
-
-/* ==========================================
-   3. COMMON ELEMENTS
-========================================== */
+h1, h2, h3, h4, h5, h6 {
+    line-height: 1.3;
+}
 
 a {
     text-decoration: none;
 }
 
-button,
-input,
-select,
-textarea {
+button, input, select, textarea {
     font-family: inherit;
 }
 
@@ -92,22 +90,15 @@ button:disabled,
     cursor: not-allowed;
 }
 
-
-/* ==========================================
-   4. MAIN APPLICATION LAYOUT
-========================================== */
-
+/* 3. APPLICATION GRID */
 .app-layout {
     display: grid;
 
     grid-template-columns:
-        var(--sidebar-width)
-        minmax(0, 1fr);
+        var(--sidebar-width) minmax(0, 1fr);
 
     grid-template-rows:
-        var(--header-height)
-        minmax(0, 1fr)
-        var(--footer-height);
+        var(--header-height) minmax(0, 1fr) auto;
 
     grid-template-areas:
         "header header"
@@ -118,11 +109,7 @@ button:disabled,
     width: 100%;
 }
 
-
-/* ==========================================
-   5. HEADER
-========================================== */
-
+/* 4. COMMON HEADER */
 .app-header {
     grid-area: header;
 
@@ -132,251 +119,193 @@ button:disabled,
 
     display: flex;
     align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-medium);
 
     width: 100%;
     min-width: 0;
+    min-height: var(--header-height);
 
-    padding: 0 30px;
+    padding: 10px 24px;
 
     background-color: var(--primary-color);
+    color: #ffffff;
 
     border-bottom: 3px solid var(--accent-color);
-
     box-shadow: 0 2px 10px rgba(53, 16, 120, 0.15);
 }
 
-.main-navbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    width: 100%;
-    min-width: 0;
-}
-
-
-/* ==========================================
-   6. BRANDING
-========================================== */
-
+/* 5. EMPLOYEE BRAND */
 .header-brand {
     display: flex;
     align-items: center;
     gap: 10px;
-
-    color: #ffffff;
-
-    font-size: 1.2rem;
-    font-weight: 700;
+    min-width: 0;
 }
 
-.header-brand a,
-.header-brand .navbar-brand,
-.main-navbar .navbar-brand {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-
-    margin: 0;
-
-    color: #ffffff !important;
-
-    font-size: 1.2rem;
+.header-brand-name {
+    color: #ffffff;
+    font-size: 1.15rem;
     font-weight: 750;
 }
 
-.header-brand a:hover,
-.header-brand .navbar-brand:hover,
-.main-navbar .navbar-brand:hover {
-    color: var(--accent-color) !important;
-}
-
-.brand-icon {
-    display: inline-flex;
+.header-brand .brand-icon {
+    display: flex;
     align-items: center;
     justify-content: center;
 
-    min-width: 42px;
-    min-height: 36px;
+    width: 42px;
+    height: 36px;
 
-    padding: 5px 8px;
+    background-color: #c4b5fd;
+    color: #351078;
 
-    background-color: var(--accent-color);
-    color: var(--primary-color);
-
-    border-radius: 7px;
+    border-radius: 8px;
 
     font-size: 0.9rem;
     font-weight: 800;
-    letter-spacing: 0.5px;
 }
 
-
-/* ==========================================
-   7. HEADER CONNECTION STATUS
-========================================== */
-
-.header-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-}
-
-.header-status .badge,
-.main-navbar .badge {
-    padding: 7px 12px;
-
-    font-size: 0.78rem;
-    font-weight: 600;
-}
-
-
-/* ==========================================
-   8. HEADER USER INFORMATION
-========================================== */
-
+/* 6. HEADER ACTIONS */
 .header-actions {
     display: flex;
     align-items: center;
     justify-content: flex-end;
-
-    gap: 18px;
+    gap: 15px;
+    min-width: 0;
 }
 
+.header-status {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 6px 12px;
+
+    background-color: #16834a;
+    color: #ffffff;
+
+    border-radius: 7px;
+
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* 7. EMPLOYEE DETAILS */
 .header-user {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 9px;
 }
 
-.user-avatar {
+.header-user-avatar {
     display: flex;
     align-items: center;
     justify-content: center;
 
-    width: 38px;
-    height: 38px;
-    min-width: 38px;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
 
     border-radius: 50%;
 
-    color: var(--primary-color);
-    background-color: var(--accent-color);
+    background-color: #c4b5fd;
+    color: #351078;
 
-    font-size: 14px;
     font-weight: 800;
 }
 
-.user-details {
+.header-user-details {
     display: flex;
     flex-direction: column;
     gap: 2px;
 }
 
-.user-name {
+.header-user-name {
     color: #ffffff;
-
-    font-size: 13px;
+    font-size: 0.78rem;
     font-weight: 700;
 }
 
-.user-role {
-    color: #e2d7ff;
-
-    font-size: 11px;
+.header-user-role {
+    color: #e9d5ff;
+    font-size: 0.68rem;
 }
 
+.header-logout {
+    padding: 8px 14px;
 
-/* ==========================================
-   9. SIDEBAR NAVIGATION
-========================================== */
+    border: 1px solid #c4b5fd;
+    border-radius: 7px;
 
+    background: transparent;
+    color: #ffffff;
+
+    font-size: 0.78rem;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        background-color var(--transition-speed),
+        color var(--transition-speed);
+}
+
+.header-logout:hover {
+    background-color: #ffffff;
+    color: var(--primary-color);
+}
+
+/* 8. SIDEBAR */
 .app-sidebar {
     grid-area: sidebar;
 
     position: sticky;
     top: var(--header-height);
-
     align-self: start;
 
     width: 100%;
-
     height: calc(100vh - var(--header-height));
-    min-height: calc(100vh - var(--header-height));
 
-    padding: 28px 16px;
+    padding: 26px 16px;
 
-    background-color: #351078;
+    background-color: var(--footer-color);
     color: #ffffff;
-
-    border-right: 1px solid rgba(255, 255, 255, 0.08);
 
     overflow-y: auto;
     overflow-x: hidden;
 
     z-index: 100;
-
-    scrollbar-width: thin;
-    scrollbar-color: var(--secondary-color) #351078;
 }
-
-
-/* Sidebar scrollbar */
-
-.app-sidebar::-webkit-scrollbar {
-    width: 5px;
-}
-
-.app-sidebar::-webkit-scrollbar-track {
-    background-color: #351078;
-}
-
-.app-sidebar::-webkit-scrollbar-thumb {
-    background-color: var(--secondary-color);
-    border-radius: 10px;
-}
-
-
-/* Sidebar heading */
 
 .sidebar-heading {
-    padding: 0 13px;
-
     margin: 0 0 18px;
+    padding: 0 12px;
 
-    color: #c5b4ed;
+    color: #d8c9f5;
 
     font-size: 0.72rem;
     font-weight: 700;
 
-    letter-spacing: 1.5px;
+    letter-spacing: 1.3px;
     text-transform: uppercase;
 }
-
-
-/* Navigation container */
 
 .sidebar-nav,
 .sidebar-navigation {
     display: flex;
     flex-direction: column;
-
     gap: 9px;
 }
-
-
-/* Navigation links */
 
 .sidebar-link {
     position: relative;
 
     display: flex;
     align-items: center;
-
     gap: 12px;
 
     min-height: 46px;
-
     padding: 11px 14px;
 
     color: #eee8ff;
@@ -390,14 +319,11 @@ button:disabled,
     white-space: nowrap;
 
     transition:
-        background-color 0.2s ease,
-        color 0.2s ease,
-        border-color 0.2s ease,
-        transform 0.2s ease;
+        background-color var(--transition-speed),
+        color var(--transition-speed),
+        border-color var(--transition-speed),
+        transform var(--transition-speed);
 }
-
-
-/* Navigation icons */
 
 .sidebar-link span {
     display: inline-flex;
@@ -407,46 +333,27 @@ button:disabled,
     width: 24px;
     min-width: 24px;
 
-    color: inherit;
-
     font-size: 1.15rem;
-    font-weight: 600;
 }
-
-
-/* Navigation hover */
 
 .sidebar-link:hover {
     color: #ffffff;
-
-    background-color: rgba(167, 139, 250, 0.15);
-
-    border-color: rgba(167, 139, 250, 0.25);
-
+    background-color: rgba(167, 139, 250, 0.2);
+    border-color: rgba(167, 139, 250, 0.3);
     transform: translateX(3px);
 }
 
-
-/* Active navigation */
-
 .sidebar-link.active {
     color: #ffffff;
-
-    background-color: rgba(167, 139, 250, 0.22);
-
-    border-color: rgba(167, 139, 250, 0.35);
-
+    background-color: rgba(167, 139, 250, 0.25);
+    border-color: rgba(167, 139, 250, 0.4);
     font-weight: 700;
 }
-
-
-/* Active navigation indicator */
 
 .sidebar-link.active::before {
     content: "";
 
     position: absolute;
-
     left: -1px;
     top: 8px;
     bottom: 8px;
@@ -454,72 +361,58 @@ button:disabled,
     width: 4px;
 
     background-color: var(--accent-color);
-
     border-radius: 0 4px 4px 0;
 }
 
-
-/* ==========================================
-   10. MAIN CONTENT
-========================================== */
-
+/* 9. MAIN CONTENT */
 .app-main {
     grid-area: main;
 
     width: 100%;
-    max-width: 100%;
-
     min-width: 0;
 
     padding: 34px clamp(20px, 3vw, 46px) 48px;
 }
 
-
-/* Page heading */
+.page-heading {
+    margin-bottom: var(--spacing-large);
+}
 
 .page-title,
 .page-heading h1 {
+    margin-bottom: 8px;
+
     color: var(--primary-color);
 
-    font-size: 1.9rem;
+    font-size: var(--font-size-heading);
     font-weight: 750;
-
-    margin-bottom: 8px;
 }
 
-
-/* Section heading */
+.page-heading p {
+    color: var(--muted-color);
+    font-size: 0.95rem;
+}
 
 .section-title {
+    margin-bottom: 14px;
+
     color: var(--primary-color);
 
     font-size: 1.3rem;
     font-weight: 700;
-
-    margin-bottom: 14px;
 }
 
+/* 10. CARDS */
+.card,
+.dashboard-card {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
 
-/* Page description */
-
-.page-heading p,
-.app-main > div > p {
-    color: var(--muted-color);
-    line-height: 1.6;
-}
-
-
-/* ==========================================
-   11. COMMON CARD STYLES
-========================================== */
-
-.dashboard-card,
-.card {
     background-color: var(--card-background);
     color: var(--text-color);
 
     border: 1px solid var(--border-color) !important;
-
     border-radius: var(--card-radius) !important;
 
     box-shadow: var(--card-shadow);
@@ -529,34 +422,19 @@ button:disabled,
     color: var(--text-color);
 }
 
-.card,
-.dashboard-card {
-    width: 100%;
-    max-width: 100%;
-
-    min-width: 0;
-}
-
-
-/* ==========================================
-   12. COMMON BUTTON STYLES
-========================================== */
-
+/* 11. BUTTONS */
 .btn {
     padding: 10px 15px;
 
-    font-weight: 600;
-
     border-radius: 7px;
 
+    font-weight: 600;
+
     transition:
-        background-color 0.2s ease,
-        color 0.2s ease,
-        border-color 0.2s ease;
+        background-color var(--transition-speed),
+        color var(--transition-speed),
+        border-color var(--transition-speed);
 }
-
-
-/* Primary button */
 
 .btn-primary {
     background-color: var(--primary-color);
@@ -568,9 +446,6 @@ button:disabled,
     border-color: var(--secondary-color);
 }
 
-
-/* Outline primary */
-
 .btn-outline-primary {
     color: var(--secondary-color);
     border-color: var(--secondary-color);
@@ -579,15 +454,10 @@ button:disabled,
 .btn-outline-primary:hover {
     background-color: var(--primary-color);
     border-color: var(--primary-color);
-
     color: #ffffff;
 }
 
-
-/* ==========================================
-   13. COMMON FORM CONTROLS
-========================================== */
-
+/* 12. FORM CONTROLS */
 .form-control,
 .form-select,
 textarea {
@@ -600,29 +470,19 @@ textarea {
 .form-select:focus {
     border-color: var(--secondary-color);
 
-    box-shadow:
-        0 0 0 0.2rem rgba(109, 40, 217, 0.15);
+    box-shadow: 0 0 0 0.2rem rgba(109, 40, 217, 0.18);
 }
 
-
-/* ==========================================
-   14. COMMON STATUS MESSAGES
-========================================== */
-
+/* 13. STATUS MESSAGES */
 #apiStatus,
 #apiMessage,
 #returnMessage,
 #noReceiptReturnMessage {
     border-radius: 7px;
-
     font-weight: 500;
 }
 
-
-/* ==========================================
-   15. FOOTER
-========================================== */
-
+/* 14. FOOTER */
 .site-footer {
     grid-area: footer;
 
@@ -632,8 +492,7 @@ textarea {
 
     width: 100%;
     min-width: 0;
-
-    min-height: var(--footer-height);
+    min-height: 54px;
 
     margin: 0;
     padding: 12px 20px;
@@ -644,56 +503,33 @@ textarea {
     border-top: 3px solid var(--accent-color);
 
     text-align: center;
-
     font-size: 0.85rem;
-    font-weight: 500;
 }
 
 .site-footer p {
     margin: 0;
-
     color: #ffffff;
-
-    line-height: 1.6;
 }
 
-.site-footer a {
-    color: var(--accent-color);
-    font-weight: 600;
-}
-
-.site-footer a:hover {
-    color: #ffffff;
-    text-decoration: underline;
-}
-
-
-/* ==========================================
-   16. ACCESSIBILITY
-========================================== */
-
+/* 15. KEYBOARD ACCESSIBILITY */
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-    outline: 3px solid var(--accent-color);
+    outline: 3px solid #f0ad4e;
     outline-offset: 3px;
 }
 
-
-/* ==========================================
-   17. RESPONSIVE DESIGN - TABLETS
-========================================== */
-
+/* 16. TABLET */
 @media (max-width: 991.98px) {
-
     :root {
         --sidebar-width: 210px;
     }
 
     .app-header {
-        padding: 0 20px;
+        padding-right: 18px;
+        padding-left: 18px;
     }
 
     .app-sidebar {
@@ -703,24 +539,15 @@ textarea:focus-visible {
     .app-main {
         padding: 28px 22px 38px;
     }
-
 }
 
-
-/* ==========================================
-   18. RESPONSIVE DESIGN - MOBILE
-========================================== */
-
+/* 17. MOBILE */
 @media (max-width: 760px) {
-
     .app-layout {
         grid-template-columns: minmax(0, 1fr);
 
         grid-template-rows:
-            64px
-            auto
-            minmax(0, 1fr)
-            auto;
+            auto auto minmax(0, 1fr) auto;
 
         grid-template-areas:
             "header"
@@ -730,13 +557,19 @@ textarea:focus-visible {
     }
 
     .app-header {
-        min-height: 64px;
+        position: sticky;
+        top: 0;
 
-        padding: 0 16px;
+        min-height: 64px;
+        padding: 10px 14px;
     }
 
-    .main-navbar .navbar-brand {
-        font-size: 1.05rem;
+    .header-brand-name {
+        font-size: 1rem;
+    }
+
+    .header-actions {
+        gap: 9px;
     }
 
     .app-sidebar {
@@ -744,15 +577,12 @@ textarea:focus-visible {
         top: auto;
 
         height: auto;
-        min-height: auto;
-
         padding: 12px;
 
         border-right: none;
-
         border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 
-        overflow: hidden;
+        overflow: visible;
     }
 
     .sidebar-heading {
@@ -762,33 +592,23 @@ textarea:focus-visible {
 
     .sidebar-nav,
     .sidebar-navigation {
-        display: flex;
         flex-direction: row;
-
         gap: 8px;
 
         width: 100%;
-        max-width: 100%;
-
         overflow-x: auto;
         overflow-y: hidden;
 
         padding: 3px 3px 9px;
 
         white-space: nowrap;
-
         -webkit-overflow-scrolling: touch;
-
-        scrollbar-width: thin;
     }
 
     .sidebar-link {
         flex: 0 0 auto;
-
         min-height: 42px;
-
         padding: 9px 13px;
-
         font-size: 0.84rem;
     }
 
@@ -799,7 +619,6 @@ textarea:focus-visible {
     .sidebar-link.active::before {
         left: 9px;
         right: 9px;
-
         top: auto;
         bottom: -1px;
 
@@ -818,15 +637,6 @@ textarea:focus-visible {
         font-size: 1.6rem;
     }
 
-    .app-main .row {
-        --bs-gutter-x: 1rem;
-        max-width: 100%;
-    }
-
-    .app-main .card-body {
-        padding: 16px;
-    }
-
     .app-main .btn {
         max-width: 100%;
         white-space: normal;
@@ -836,70 +646,58 @@ textarea:focus-visible {
         padding: 12px 16px;
         font-size: 0.8rem;
     }
-
 }
 
-
-/* ==========================================
-   19. SMALL MOBILE SCREENS
-========================================== */
-
-@media (max-width: 600px) {
-
-    .header-actions {
-        gap: 9px;
+/* 18. SMALL PHONES */
+@media (max-width: 520px) {
+    .app-header {
         flex-wrap: wrap;
+        padding: 10px 12px;
     }
 
-    .user-details {
+    .header-actions {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .header-user-details {
         display: none;
     }
 
-    .user-avatar {
+    .header-user-avatar {
         width: 32px;
         height: 32px;
-        min-width: 32px;
     }
 
-}
-
-
-/* ==========================================
-   20. VERY SMALL PHONES
-========================================== */
-
-@media (max-width: 520px) {
-
-    .app-header {
-        padding: 0 12px;
+    .header-status {
+        padding: 5px 8px;
+        font-size: 0.7rem;
     }
 
-    .main-navbar .navbar-brand {
-        font-size: 0.95rem;
-    }
-
-    .brand-icon {
-        font-size: 0.8rem;
+    .header-logout {
+        padding: 7px 10px;
     }
 
     .app-main {
         padding: 22px 13px 30px;
     }
 
+    .page-title,
+    .page-heading h1 {
+        font-size: 1.45rem;
+    }
+
     .site-footer {
         padding: 12px;
         font-size: 0.78rem;
     }
-
 }
 
+/* 19. VERY SMALL PHONES */
 @media (max-width: 375px) {
-
     .sidebar-link {
         gap: 8px;
-
         padding: 8px 10px;
-
         font-size: 0.8rem;
     }
 
@@ -907,23 +705,9 @@ textarea:focus-visible {
         padding-right: 10px;
         padding-left: 10px;
     }
-
-    .app-main .card-body {
-        padding: 13px;
-    }
-
-    .page-title,
-    .page-heading h1 {
-        font-size: 1.4rem;
-    }
-
 }
 
-
-/* ==========================================
-   21. GLOBAL OVERFLOW PREVENTION
-========================================== */
-
+/* 20. OVERFLOW PREVENTION */
 .app-layout,
 .app-header,
 .app-sidebar,
@@ -937,141 +721,13 @@ textarea:focus-visible {
     overflow-wrap: anywhere;
 }
 
-
-/* ==========================================
-   22. REDUCE MOTION ACCESSIBILITY
-========================================== */
-
+/* 21. REDUCED MOTION */
 @media (prefers-reduced-motion: reduce) {
-
     *,
     *::before,
     *::after {
         scroll-behavior: auto !important;
         transition-duration: 0.01ms !important;
         animation-duration: 0.01ms !important;
-    }
-
-}
-
-
-/* =====================================
-   COMMON EMPLOYEE HEADER
-===================================== */
-
-.app-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 12px 22px;
-    background: #4b12a8;
-    color: #ffffff;
-    min-height: 66px;
-    width: 100%;
-}
-
-.header-brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.header-brand .brand-icon {
-    width: 42px;
-    height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #c4b5fd;
-    color: #4b12a8;
-    border-radius: 8px;
-    font-weight: 800;
-}
-
-.header-brand-name {
-    color: #ffffff;
-    font-size: 18px;
-    font-weight: 750;
-}
-
-.header-actions {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-}
-
-.header-status {
-    background: #16834a;
-    color: #ffffff;
-    padding: 6px 12px;
-    border-radius: 7px;
-    font-size: 12px;
-    font-weight: 700;
-}
-
-.header-user {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-}
-
-.header-user-avatar {
-    width: 34px;
-    height: 34px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    background: #c4b5fd;
-    color: #4b12a8;
-    font-weight: 800;
-}
-
-.header-user-details {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-}
-
-.header-user-name {
-    color: #ffffff;
-    font-size: 12px;
-    font-weight: 700;
-}
-
-.header-user-role {
-    color: #e9d5ff;
-    font-size: 10px;
-}
-
-.header-logout {
-    padding: 9px 15px;
-    border: 1px solid #a78bfa;
-    border-radius: 7px;
-    background: transparent;
-    color: #ffffff;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.header-logout:hover {
-    background: #6d28d9;
-}
-
-@media (max-width: 600px) {
-    .app-header {
-        flex-wrap: wrap;
-        padding: 12px;
-    }
-
-    .header-actions {
-        flex-wrap: wrap;
-        gap: 9px;
-    }
-
-    .header-user-details {
-        display: none;
     }
 }
