@@ -101,9 +101,43 @@
       if (!response.ok) { show("danger", `${response.status}: ${data.error}`); return; }
       show("success", `Sale saved. Total ${data.grand_total} (tax ${data.tax_total}). ID ${data.txn_id}`);
       $("resetSale").click();
+      $("void_txn_id").value = data.txn_id;
       result.className = "alert alert-success";
     } catch (error) {
       show("danger", "Cannot reach the server. Is the API running?");
+    }
+  });
+
+  const voidMessage = $("voidResult");
+
+  function showVoid(kind, text) {
+    voidMessage.className = `alert alert-${kind}`;
+    voidMessage.textContent = text;
+  }
+
+  $("voidSale").addEventListener("click", async () => {
+    if (![...document.querySelectorAll(".void-input")].every((i) => i.reportValidity())) return;
+    const txnId = $("void_txn_id").value.trim();
+    if (!confirm(`Void sale ${txnId}? This cannot be undone.`)) return;
+
+    try {
+      const response = await fetch(`${API}/transactions/${txnId}/void`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          manager_id: $("void_manager_id").value.trim(),
+          manager_pin: $("void_manager_pin").value,
+          reason_code: $("void_reason").value,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        showVoid("danger", `${response.status}: ${data.error}`);
+        return;
+      }
+      showVoid("success", `Sale ${txnId} voided. Status: ${data.status}`);
+    } catch (error) {
+      showVoid("danger", "Cannot reach the server. Is the API running?");
     }
   });
 

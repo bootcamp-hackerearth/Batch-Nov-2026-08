@@ -136,3 +136,35 @@
   <button type="button" id="resetSale" class="btn btn-outline-primary">Reset Form</button>
   <a href="#dashboard" data-page="dashboard" class="btn btn-outline-primary">Back to Dashboard</a>
 </div>
+
+<div class="card mb-4"><div class="card-body">
+  <h2 class="section-title">Void Sale</h2>
+  <p class="text-secondary">Manager approval and a reason are required. Only a completed sale from today can be voided.</p>
+  <div id="voidResult" class="alert d-none" role="alert" aria-live="polite"></div>
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label for="void_txn_id" class="form-label">Transaction ID</label>
+      <input id="void_txn_id" class="form-control void-input" required pattern="[0-9a-fA-F\-]{36}">
+    </div>
+    <div class="col-md-3">
+      <label for="void_manager_id" class="form-label">Manager ID</label>
+      <input id="void_manager_id" class="form-control void-input" required maxlength="50">
+    </div>
+    <div class="col-md-3">
+      <label for="void_manager_pin" class="form-label">Manager PIN</label>
+      <input id="void_manager_pin" type="password" class="form-control void-input" required maxlength="20" autocomplete="off">
+    </div>
+    <div class="col-md-6">
+      <label for="void_reason" class="form-label">Reason Code</label>
+      <select id="void_reason" class="form-select void-input" required>
+        <option value="" selected disabled>Select reason</option>
+        <option value="customer_request">Customer request</option>
+        <option value="damaged_item">Damaged item</option>
+        <option value="price_match">Price match</option>
+      </select>
+    </div>
+    <div class="col-12">
+      <button type="button" id="voidSale" class="btn btn-danger">Void Sale</button>
+    </div>
+  </div>
+</div></div>
