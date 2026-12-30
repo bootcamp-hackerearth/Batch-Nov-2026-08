@@ -1,0 +1,267 @@
+
+<!-- ==========================================
+     RETAILGRID - RECONCILIATION PAGE
+     Content only. Common layout is in index.html.
+========================================== -->
+
+<!-- PAGE HEADING -->
+
+<div class="page-heading mb-4">
+
+    <h1 class="page-title">
+        Transaction Reconciliation
+    </h1>
+
+    <p class="text-secondary">
+        Compare sales, tenders and refunds for a selected store,
+        till and business date.
+    </p>
+
+</div>
+
+
+<!-- =====================================
+     API MESSAGE
+====================================== -->
+
+<div
+    id="reconciliationMessage"
+    class="alert d-none"
+    role="status"
+    aria-live="polite">
+</div>
+
+
+<!-- =====================================
+     1. RECONCILIATION FILTERS
+====================================== -->
+
+<section class="card dashboard-card mb-4">
+
+    <div class="card-body">
+
+        <h2 class="section-title mb-3">
+            Reconciliation Filters
+        </h2>
+
+        <form id="reconciliationForm" novalidate>
+
+            <div class="row g-3">
+
+                <!-- STORE ID -->
+
+                <div class="col-12 col-md-4">
+
+                    <label for="storeId" class="form-label">
+                        Store ID
+                    </label>
+
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="storeId"
+                        maxlength="50"
+                        placeholder="Example: STORE001"
+                        required>
+
+                    <div class="invalid-feedback">
+                        Enter the store ID.
+                    </div>
+
+                </div>
+
+
+                <!-- TILL ID -->
+
+                <div class="col-12 col-md-4">
+
+                    <label for="tillId" class="form-label">
+                        Till ID
+                    </label>
+
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="tillId"
+                        maxlength="50"
+                        placeholder="Example: TILL001"
+                        required>
+
+                    <div class="invalid-feedback">
+                        Enter the till ID.
+                    </div>
+
+                </div>
+
+
+                <!-- BUSINESS DATE -->
+
+                <div class="col-12 col-md-4">
+
+                    <label for="businessDate" class="form-label">
+                        Business Date
+                    </label>
+
+                    <input
+                        type="date"
+                        class="form-control"
+                        id="businessDate"
+                        required>
+
+                    <div class="invalid-feedback">
+                        Select a business date.
+                    </div>
+
+                </div>
+
+
+                <!-- LOAD BUTTON -->
+
+                <div class="col-12">
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary"
+                        id="loadReconciliationBtn">
+
+                        Load Reconciliation
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================
+     2. RECONCILIATION RESULTS
+====================================== -->
+
+<section
+    id="reconciliationResults"
+    class="card dashboard-card mb-4"
+    hidden>
+
+    <div class="card-body">
+
+        <!-- RESULTS HEADING -->
+
+        <div class="d-flex justify-content-between
+                    align-items-center flex-wrap gap-2 mb-3">
+
+            <h2 class="section-title mb-0">
+                Reconciliation Summary
+            </h2>
+
+            <span
+                id="balanceStatus"
+                class="badge">
+            </span>
+
+        </div>
+
+
+        <!-- STORE AND DATE INFORMATION -->
+
+        <div class="reconciliation-meta mb-4">
+
+            <p>
+                <strong>Store:</strong>
+                <span id="resultStoreId">-</span>
+            </p>
+
+            <p>
+                <strong>Till:</strong>
+                <span id="resultTillId">-</span>
+            </p>
+
+            <p>
+                <strong>Business Date:</strong>
+                <span id="resultBusinessDate">-</span>
+            </p>
+
+            <p>
+                <strong>Transaction Count:</strong>
+                <span id="transactionCount">0</span>
+            </p>
+
+        </div>
+
+
+        <!-- SEARCH RECONCILIATION DETAILS -->
+
+        <div class="mb-3">
+
+            <label
+                for="reconciliationSearch"
+                class="form-label fw-semibold">
+
+                Search reconciliation details
+
+            </label>
+
+            <input
+                type="search"
+                class="form-control"
+                id="reconciliationSearch"
+                placeholder="Search sales, refunds, tenders or difference..."
+                autocomplete="off">
+
+            <small class="text-secondary">
+                Search the displayed reconciliation summary.
+            </small>
+
+        </div>
+
+
+        <!-- RECONCILIATION TABLE -->
+
+        <div class="table-responsive">
+
+            <table
+                class="table table-bordered table-hover align-middle"
+                id="reconciliationTable">
+
+                <thead>
+
+                    <tr>
+
+                        <th scope="col">
+                            Description
+                        </th>
+
+                        <th scope="col" class="text-end">
+                            Amount
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="reconciliationTableBody">
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- NO SEARCH RESULTS -->
+
+        <p
+            id="noSearchResults"
+            class="text-secondary text-center d-none">
+
+            No matching reconciliation details found.
+
+        </p>
+
+    </div>
+
+</section>

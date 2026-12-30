@@ -1,12 +1,13 @@
 
 /* ==========================================
    POS CENTRAL - TRANSACTIONS
+   SPRINT 3 - PRODUCT CATALOGUE, CART
+   TRANSACTION HISTORY AND VOID
 ========================================== */
 
 const API_BASE_URL = "http://127.0.0.1:5000/api/v1";
 
 const form = document.getElementById("transactionForm");
-const productContainer = document.getElementById("productContainer");
 
 const apiMessage = document.getElementById("apiMessage");
 const approvalWarning = document.getElementById("approvalWarning");
@@ -17,6 +18,14 @@ const paymentReference = document.getElementById("paymentReference");
 
 const submitButton = document.getElementById("submitTransaction");
 
+const productCatalogue = document.getElementById("productCatalogue");
+const cartBody = document.getElementById("cartBody");
+const refreshProductsBtn = document.getElementById("refreshProductsBtn");
+const productLoading = document.getElementById("productLoading");
+
+let products = [];
+let cart = [];
+
 let transactionTotals = {
     subtotal: 0,
     discount: 0,
@@ -26,174 +35,449 @@ let transactionTotals = {
 };
 
 
-// Set today's date as the default business date.
+// ==========================================
+// 1. INITIAL BUSINESS DATE
+// ==========================================
+
 document.getElementById("businessDate").value =
     new Date().toISOString().slice(0, 10);
 
 
-// Money formatting
+// ==========================================
+// 2. MONEY FORMATTING
+// ==========================================
+
 function money(value) {
     return Number(value).toFixed(2);
 }
 
-
-// Round to two decimal places.
 function roundMoney(value) {
     return Math.round((value + Number.EPSILON) * 100) / 100;
 }
 
 
-// Display message
+// ==========================================
+// 3. API MESSAGE
+// ==========================================
+
 function showMessage(message, type) {
 
     apiMessage.textContent = message;
-
     apiMessage.className = `alert alert-${type}`;
 
 }
 
-
-// Clear message
 function clearMessage() {
 
     apiMessage.textContent = "";
-
     apiMessage.className = "alert d-none";
 
 }
 
 
-// Add product row
-function addProductRow() {
+// ==========================================
+// 4. LOAD PRODUCTS FROM BACKEND
+// ==========================================
 
-    const row = document.createElement("div");
+async function loadProducts() {
 
-    row.className = "product-row border rounded p-3 mb-3";
+    productLoading.textContent = "Loading products...";
+    productCatalogue.innerHTML = "";
 
-    row.innerHTML = `
-        <div class="row g-3 align-items-end">
+    refreshProductsBtn.disabled = true;
 
-            <div class="col-12 col-md-2">
-                <label class="form-label">Line Number</label>
-                <input type="number"
-                    class="form-control line-no"
-                    readonly>
+    try {
+
+        const response = await fetch(
+            `${API_BASE_URL}/products`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.message ||
+                data.error ||
+                "Unable to load products."
+            );
+
+        }
+
+        // Backend returns an array of active products.
+        if (!Array.isArray(data)) {
+
+            throw new Error(
+                "Unexpected product catalogue response."
+            );
+
+        }
+
+        products = data.filter(
+            product => product.is_active
+        );
+
+        renderProductCatalogue();
+
+        productLoading.textContent = products.length
+            ? `${products.length} products available`
+            : "No active products available.";
+
+    } catch (error) {
+
+        console.error("Product loading error:", error);
+
+        productLoading.textContent =
+            "Unable to load products. Please try again.";
+
+        productCatalogue.innerHTML = `
+            <div class="alert alert-danger">
+                ${error.message}
             </div>
+        `;
 
-            <div class="col-12 col-md-2">
-                <label class="form-label">SKU ID</label>
-                <input type="text"
-                    class="form-control sku-id"
-                    required
-                    maxlength="50"
-                    placeholder="SKU002">
-            </div>
+    } finally {
 
-            <div class="col-6 col-md-2">
-                <label class="form-label">Quantity</label>
-                <input type="number"
-                    class="form-control qty"
-                    min="1"
-                    step="1"
-                    value="1"
-                    required>
-            </div>
+        refreshProductsBtn.disabled = false;
 
-            <div class="col-6 col-md-2">
-                <label class="form-label">Unit Price (₹)</label>
-                <input type="number"
-                    class="form-control unit-price"
-                    min="0.01"
-                    step="0.01"
-                    required>
-            </div>
-
-            <div class="col-6 col-md-2">
-                <label class="form-label">Discount %</label>
-                <input type="number"
-                    class="form-control discount"
-                    min="0"
-                    max="100"
-                    step="0.01"
-                    value="0"
-                    required>
-            </div>
-
-            <div class="col-6 col-md-2">
-                <label class="form-label">Tax Rate</label>
-                <select class="form-select tax-rate" required>
-                    <option value="5">5%</option>
-                    <option value="12">12%</option>
-                    <option value="18" selected>18%</option>
-                    <option value="28">28%</option>
-                </select>
-            </div>
-
-            <div class="col-12">
-                <div class="d-flex justify-content-between align-items-center">
-
-                    <small class="text-secondary line-total">
-                        Line Total: ₹0.00
-                    </small>
-
-                    <button type="button"
-                        class="btn btn-sm btn-outline-danger remove-product">
-                        Remove
-                    </button>
-
-                </div>
-            </div>
-
-        </div>
-    `;
-
-    productContainer.appendChild(row);
-
-    updateLineNumbers();
-
-    calculateTotals();
+    }
 
 }
 
 
-// Update line numbers and remove button states
-function updateLineNumbers() {
+// ==========================================
+// 5. DISPLAY PRODUCT CATALOGUE
+// ==========================================
 
-    const rows = document.querySelectorAll(".product-row");
+function renderProductCatalogue() {
 
-    rows.forEach((row, index) => {
+    productCatalogue.innerHTML = "";
 
-        row.querySelector(".line-no").value = index + 1;
+    if (products.length === 0) {
 
-        row.querySelector(".remove-product").disabled =
-            rows.length === 1;
+        productCatalogue.innerHTML = `
+            <p class="text-secondary">
+                No products found in the catalogue.
+            </p>
+        `;
+
+        return;
+
+    }
+
+    products.forEach(product => {
+
+        const card = document.createElement("div");
+
+        card.className = "product-card";
+
+        const name = document.createElement("h6");
+        name.textContent = product.product_name;
+
+        const sku = document.createElement("p");
+        sku.className = "product-sku";
+        sku.textContent = `SKU: ${product.sku_id}`;
+
+        const price = document.createElement("p");
+        price.className = "product-price";
+        price.textContent = `₹${money(product.unit_price)}`;
+
+        const tax = document.createElement("p");
+        tax.className = "text-secondary small";
+        tax.textContent = `Tax rate: ${product.tax_rate}%`;
+
+        const addButton = document.createElement("button");
+
+        addButton.type = "button";
+        addButton.className = "btn btn-primary btn-sm";
+        addButton.textContent = "Add to Cart";
+
+        addButton.addEventListener("click", () => {
+
+            addToCart(product.sku_id);
+
+        });
+
+        card.append(name, sku, price, tax, addButton);
+
+        productCatalogue.appendChild(card);
 
     });
 
 }
 
 
-// Calculate subtotal, discount, tax and grand total
-function calculateTotals() {
+// ==========================================
+// 6. ADD PRODUCT TO CART
+// ==========================================
 
-    const rows = document.querySelectorAll(".product-row");
+function addToCart(skuId) {
+
+    const product = products.find(
+        item => item.sku_id === skuId
+    );
+
+    if (!product) {
+
+        showMessage(
+            "Product not found in catalogue.",
+            "danger"
+        );
+
+        return;
+
+    }
+
+    const existingItem = cart.find(
+        item => item.sku_id === skuId
+    );
+
+    if (existingItem) {
+
+        existingItem.qty += 1;
+
+    } else {
+
+        cart.push({
+
+            sku_id: product.sku_id,
+
+            product_name: product.product_name,
+
+            unit_price: Number(product.unit_price),
+
+            tax_rate: Number(product.tax_rate),
+
+            qty: 1,
+
+            line_discount_pct: 0
+
+        });
+
+    }
+
+    renderCart();
+
+    calculateTotals();
+
+    showMessage(
+        `${product.product_name} added to cart.`,
+        "success"
+    );
+
+}
+
+
+// ==========================================
+// 7. DISPLAY SHOPPING CART
+// ==========================================
+
+function renderCart() {
+
+    cartBody.innerHTML = "";
+
+    if (cart.length === 0) {
+
+        cartBody.innerHTML = `
+            <tr>
+                <td colspan="8"
+                    class="cart-empty-message">
+
+                    Your cart is empty.
+                    Add products from the catalogue.
+
+                </td>
+            </tr>
+        `;
+
+        return;
+
+    }
+
+    cart.forEach((item, index) => {
+
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td class="cart-product-name"></td>
+
+            <td></td>
+
+            <td>₹${money(item.unit_price)}</td>
+
+            <td>
+                <input
+                    type="number"
+                    class="form-control cart-qty"
+                    min="1"
+                    step="1"
+                    value="${item.qty}"
+                    data-index="${index}">
+            </td>
+
+            <td>
+                <input
+                    type="number"
+                    class="form-control cart-discount"
+                    min="0"
+                    max="100"
+                    step="0.01"
+                    value="${item.line_discount_pct}"
+                    data-index="${index}">
+            </td>
+
+            <td>${item.tax_rate}%</td>
+
+            <td class="cart-line-total">
+                ₹0.00
+            </td>
+
+            <td>
+                <button
+                    type="button"
+                    class="btn btn-sm btn-outline-danger remove-cart-item"
+                    data-index="${index}">
+
+                    Remove
+
+                </button>
+            </td>
+        `;
+
+        row.cells[0].textContent = item.product_name;
+        row.cells[1].textContent = item.sku_id;
+
+        cartBody.appendChild(row);
+
+    });
+
+    updateCartLineTotals();
+
+}
+
+
+// ==========================================
+// 8. UPDATE CART LINE TOTALS
+// ==========================================
+
+function updateCartLineTotals() {
+
+    const rows = cartBody.querySelectorAll("tr");
+
+    rows.forEach((row, index) => {
+
+        const item = cart[index];
+
+        if (!item) return;
+
+        const gross = roundMoney(
+            item.unit_price * item.qty
+        );
+
+        const discount = roundMoney(
+            gross * item.line_discount_pct / 100
+        );
+
+        const discountedAmount = roundMoney(
+            gross - discount
+        );
+
+        const tax = roundMoney(
+            discountedAmount * item.tax_rate / 100
+        );
+
+        const lineTotal = roundMoney(
+            discountedAmount + tax
+        );
+
+        const totalCell = row.querySelector(
+            ".cart-line-total"
+        );
+
+        if (totalCell) {
+
+            totalCell.textContent =
+                `₹${money(lineTotal)}`;
+
+        }
+
+    });
+
+}
+
+
+// ==========================================
+// 9. CART INPUT AND REMOVE EVENTS
+// ==========================================
+
+cartBody.addEventListener("input", function (event) {
+
+    const index = Number(event.target.dataset.index);
+
+    if (!Number.isInteger(index) || !cart[index]) {
+        return;
+    }
+
+    if (event.target.classList.contains("cart-qty")) {
+
+        cart[index].qty = Number(event.target.value);
+
+    }
+
+    if (event.target.classList.contains("cart-discount")) {
+
+        cart[index].line_discount_pct =
+            Number(event.target.value);
+
+    }
+
+    calculateTotals();
+
+});
+
+
+cartBody.addEventListener("click", function (event) {
+
+    const button = event.target.closest(
+        ".remove-cart-item"
+    );
+
+    if (!button) return;
+
+    const index = Number(button.dataset.index);
+
+    if (!Number.isInteger(index) || !cart[index]) {
+        return;
+    }
+
+    cart.splice(index, 1);
+
+    renderCart();
+
+    calculateTotals();
+
+});
+
+
+// ==========================================
+// 10. CALCULATE TRANSACTION TOTALS
+// ==========================================
+
+function calculateTotals() {
 
     let subtotal = 0;
     let discount = 0;
     let tax = 0;
 
     let requiresApproval = false;
+    let hasInvalidValues = false;
 
-    rows.forEach((row) => {
+    cart.forEach(item => {
 
-        const qty = Number(row.querySelector(".qty").value);
-
-        const price = Number(row.querySelector(".unit-price").value);
-
-        const discountPct =
-            Number(row.querySelector(".discount").value);
-
-        const taxRate = Number(row.querySelector(".tax-rate").value);
+        const qty = Number(item.qty);
+        const price = Number(item.unit_price);
+        const discountPct = Number(item.line_discount_pct);
+        const taxRate = Number(item.tax_rate);
 
         if (
             !Number.isInteger(qty) ||
@@ -202,70 +486,77 @@ function calculateTotals() {
             price <= 0 ||
             !Number.isFinite(discountPct) ||
             discountPct < 0 ||
-            discountPct > 100
+            discountPct > 100 ||
+            !Number.isFinite(taxRate) ||
+            taxRate < 0
         ) {
 
-            row.querySelector(".line-total").textContent =
-                "Line Total: Invalid values";
+            hasInvalidValues = true;
 
             return;
 
         }
 
-        // Gross amount before discount
-        const grossAmount = roundMoney(price * qty);
+        const gross = roundMoney(
+            price * qty
+        );
 
-        // Discount amount
-        const discountAmount =
-            roundMoney(grossAmount * discountPct / 100);
+        const discountAmount = roundMoney(
+            gross * discountPct / 100
+        );
 
-        // Amount after discount
-        const discountedAmount =
-            roundMoney(grossAmount - discountAmount);
+        const discountedAmount = roundMoney(
+            gross - discountAmount
+        );
 
-        // Tax is calculated after discount
-        const taxAmount =
-            roundMoney(discountedAmount * taxRate / 100);
+        const taxAmount = roundMoney(
+            discountedAmount * taxRate / 100
+        );
 
-        // Final line amount
-        const finalLineTotal =
-            roundMoney(discountedAmount + taxAmount);
-
-        subtotal += grossAmount;
+        subtotal += gross;
         discount += discountAmount;
         tax += taxAmount;
 
-        row.querySelector(".line-total").textContent =
-            `Line Total: ₹${money(finalLineTotal)}`;
-
-        // R-01
         if (discountPct > 10) {
+
             requiresApproval = true;
+
         }
 
     });
 
     subtotal = roundMoney(subtotal);
+
     discount = roundMoney(discount);
+
     tax = roundMoney(tax);
 
-    const grandTotal = roundMoney(subtotal - discount + tax);
+    const grandTotal = roundMoney(
+        subtotal - discount + tax
+    );
 
-    // R-02
     const totalDiscountPercentage = subtotal > 0
         ? (discount / subtotal) * 100
         : 0;
 
     if (totalDiscountPercentage > 15) {
+
         requiresApproval = true;
+
     }
 
     transactionTotals = {
+
         subtotal,
+
         discount,
+
         tax,
+
         grandTotal,
+
         requiresApproval
+
     };
 
     document.getElementById("subtotal").textContent =
@@ -288,56 +579,40 @@ function calculateTotals() {
         !requiresApproval
     );
 
-    // Automatically update payment amount
     if (paymentAmount) {
+
         paymentAmount.value = money(grandTotal);
+
     }
+
+    updateCartLineTotals();
+
+    return !hasInvalidValues;
 
 }
 
 
-// Add product button
-document.getElementById("addProductBtn").addEventListener(
+// ==========================================
+// 11. REFRESH PRODUCT CATALOGUE
+// ==========================================
+
+refreshProductsBtn.addEventListener(
     "click",
-    addProductRow
+    loadProducts
 );
 
 
-// Remove product button
-productContainer.addEventListener("click", function (event) {
+// ==========================================
+// 12. PAYMENT REFERENCE VALIDATION
+// ==========================================
 
-    if (event.target.classList.contains("remove-product")) {
-
-        event.target.closest(".product-row").remove();
-
-        updateLineNumbers();
-
-        calculateTotals();
-
-    }
-
-});
-
-
-// Recalculate when product values change
-productContainer.addEventListener("input", function () {
-
-    calculateTotals();
-
-});
-
-productContainer.addEventListener("change", function () {
-
-    calculateTotals();
-
-});
-
-
-// Show or hide payment reference requirement
 paymentMethod.addEventListener("change", function () {
 
-    const referenceRequired =
-        ["card", "upi", "gift_card"].includes(paymentMethod.value);
+    const referenceRequired = [
+        "card",
+        "upi",
+        "gift_card"
+    ].includes(paymentMethod.value);
 
     paymentReference.required = referenceRequired;
 
@@ -348,49 +623,46 @@ paymentMethod.addEventListener("change", function () {
 });
 
 
-// Collect product lines
+// ==========================================
+// 13. COLLECT PRODUCT LINES
+// ==========================================
+
 function collectProductLines() {
 
-    const rows = document.querySelectorAll(".product-row");
+    return cart.map((item, index) => ({
 
-    const lines = [];
+        line_no: index + 1,
 
-    rows.forEach((row, index) => {
+        sku_id: item.sku_id,
 
-        lines.push({
+        qty: Number(item.qty),
 
-            line_no: index + 1,
+        // Backend catalogue is the source of truth.
+        unit_price: money(item.unit_price),
 
-            sku_id: row.querySelector(".sku-id").value.trim(),
+        line_discount_pct: money(
+            item.line_discount_pct
+        ),
 
-            qty: Number(row.querySelector(".qty").value),
+        tax_rate: Number(item.tax_rate)
 
-            unit_price: money(
-                row.querySelector(".unit-price").value
-            ),
-
-            line_discount_pct: money(
-                row.querySelector(".discount").value
-            ),
-
-            tax_rate: Number(
-                row.querySelector(".tax-rate").value
-            )
-
-        });
-
-    });
-
-    return lines;
+    }));
 
 }
 
 
-// Collect tender details
+// ==========================================
+// 14. COLLECT TENDER DETAILS
+// ==========================================
+
 function collectTenders() {
 
-    if (document.getElementById("transactionStatus").value === "open") {
+    if (
+        document.getElementById("transactionStatus").value === "open"
+    ) {
+
         return [];
+
     }
 
     const method = paymentMethod.value;
@@ -416,22 +688,31 @@ function collectTenders() {
 }
 
 
-// Build request payload
+// ==========================================
+// 15. BUILD TRANSACTION PAYLOAD
+// ==========================================
+
 function buildPayload() {
 
     const payload = {
 
-        store_id: document.getElementById("storeId").value.trim(),
+        store_id:
+            document.getElementById("storeId").value.trim(),
 
-        till_id: document.getElementById("tillId").value.trim(),
+        till_id:
+            document.getElementById("tillId").value.trim(),
 
-        cashier_id: document.getElementById("cashierId").value.trim(),
+        cashier_id:
+            document.getElementById("cashierId").value.trim(),
 
-        business_date: document.getElementById("businessDate").value,
+        business_date:
+            document.getElementById("businessDate").value,
 
-        status: document.getElementById("transactionStatus").value,
+        status:
+            document.getElementById("transactionStatus").value,
 
-        offline: document.getElementById("offline").checked,
+        offline:
+            document.getElementById("offline").checked,
 
         lines: collectProductLines(),
 
@@ -439,7 +720,6 @@ function buildPayload() {
 
     };
 
-    // Manager approval information
     if (transactionTotals.requiresApproval) {
 
         payload.manager_approval = {
@@ -462,11 +742,16 @@ function buildPayload() {
 }
 
 
-// Check manager approval inputs
+// ==========================================
+// 16. VALIDATE MANAGER APPROVAL
+// ==========================================
+
 function validateManagerApproval() {
 
     if (!transactionTotals.requiresApproval) {
+
         return true;
+
     }
 
     const managerId =
@@ -494,14 +779,16 @@ function validateManagerApproval() {
 }
 
 
-// Submit transaction
+// ==========================================
+// 17. SUBMIT TRANSACTION
+// ==========================================
+
 form.addEventListener("submit", async function (event) {
 
     event.preventDefault();
 
     clearMessage();
 
-    // HTML5 validation
     if (!form.checkValidity()) {
 
         form.classList.add("was-validated");
@@ -512,25 +799,36 @@ form.addEventListener("submit", async function (event) {
 
     }
 
-    // Business validation
-    if (!validateManagerApproval()) {
-        return;
-    }
-
-    const status =
-        document.getElementById("transactionStatus").value;
-
-    // Open transactions cannot contain tenders
-    if (status === "open" && transactionTotals.grandTotal <= 0) {
+    if (cart.length === 0) {
 
         showMessage(
-            "Enter valid product details before saving.",
+            "Please add at least one product to the cart.",
             "warning"
         );
 
         return;
 
     }
+
+    if (!calculateTotals()) {
+
+        showMessage(
+            "Please enter valid product quantities and discounts.",
+            "warning"
+        );
+
+        return;
+
+    }
+
+    if (!validateManagerApproval()) {
+
+        return;
+
+    }
+
+    const status =
+        document.getElementById("transactionStatus").value;
 
     if (status === "completed") {
 
@@ -596,16 +894,21 @@ form.addEventListener("submit", async function (event) {
             "success"
         );
 
-        console.log("Transaction response:", data);
+        console.log(
+            "Transaction response:",
+            data
+        );
+
+        // Refresh transaction history after successful creation.
+        await loadTransactionHistory(1);
 
         form.reset();
 
         form.classList.remove("was-validated");
 
-        // Restore one empty product row
-        productContainer.innerHTML = "";
+        cart = [];
 
-        addProductRow();
+        renderCart();
 
         document.getElementById("businessDate").value =
             new Date().toISOString().slice(0, 10);
@@ -614,20 +917,19 @@ form.addEventListener("submit", async function (event) {
 
         calculateTotals();
 
-    }
+    } catch (error) {
 
-    catch (error) {
-
-        console.error("Transaction API error:", error);
+        console.error(
+            "Transaction API error:",
+            error
+        );
 
         showMessage(
             "Transaction failed: " + error.message,
             "danger"
         );
 
-    }
-
-    finally {
+    } finally {
 
         submitButton.disabled = false;
 
@@ -638,7 +940,10 @@ form.addEventListener("submit", async function (event) {
 });
 
 
-// Reset form handling
+// ==========================================
+// 18. RESET FORM HANDLING
+// ==========================================
+
 form.addEventListener("reset", function () {
 
     setTimeout(() => {
@@ -647,9 +952,14 @@ form.addEventListener("reset", function () {
 
         paymentReference.required = false;
 
-        clearMessage();
+        paymentReference.placeholder =
+            "Required for card, UPI and gift card";
 
-        updateLineNumbers();
+        cart = [];
+
+        renderCart();
+
+        clearMessage();
 
         calculateTotals();
 
@@ -658,9 +968,513 @@ form.addEventListener("reset", function () {
 });
 
 
-// Initial setup
+// ==========================================
+// 19. VOID TRANSACTION
+// ==========================================
+
+const voidForm = document.getElementById("voidForm");
+
+const voidMessage = document.getElementById("voidMessage");
+
+const voidButton = document.getElementById("voidTransactionBtn");
+
+
+function showVoidMessage(message, type) {
+
+    voidMessage.textContent = message;
+
+    voidMessage.className = `alert alert-${type} mt-3`;
+
+}
+
+
+voidForm.addEventListener("submit", async function (event) {
+
+    event.preventDefault();
+
+    voidMessage.className = "alert d-none mt-3";
+
+    if (!voidForm.checkValidity()) {
+
+        voidForm.reportValidity();
+
+        return;
+
+    }
+
+    const txnId =
+        document.getElementById("voidTxnId").value.trim();
+
+    const managerId =
+        document.getElementById("voidManagerId").value.trim();
+
+    const managerPin =
+        document.getElementById("voidManagerPin").value;
+
+    const reasonCode =
+        document.getElementById("voidReasonCode").value;
+
+    const confirmed = window.confirm(
+        "Are you sure you want to void this transaction? This action cannot be undone."
+    );
+
+    if (!confirmed) {
+
+        showVoidMessage(
+            "Void operation cancelled.",
+            "secondary"
+        );
+
+        return;
+
+    }
+
+    const payload = {
+
+        manager_id: managerId,
+
+        manager_pin: managerPin,
+
+        reason_code: reasonCode
+
+    };
+
+    voidButton.disabled = true;
+
+    voidButton.textContent = "Processing...";
+
+    try {
+
+        const response = await fetch(
+            `${API_BASE_URL}/transactions/${encodeURIComponent(txnId)}/void`,
+            {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(payload)
+
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.error ||
+                data.message ||
+                JSON.stringify(data)
+            );
+
+        }
+
+        showVoidMessage(
+            data.message ||
+            "Transaction voided successfully.",
+            "success"
+        );
+
+        console.log(
+            "Void transaction response:",
+            data
+        );
+
+        // Refresh history after successful void.
+        await loadTransactionHistory(1);
+
+        voidForm.reset();
+
+    } catch (error) {
+
+        console.error(
+            "Void transaction error:",
+            error
+        );
+
+        showVoidMessage(
+            "Void failed: " + error.message,
+            "danger"
+        );
+
+    } finally {
+
+        voidButton.disabled = false;
+
+        voidButton.textContent = "Void Transaction";
+
+    }
+
+});
+
+
+// ==========================================
+// 20. TRANSACTION HISTORY ELEMENTS
+// ==========================================
+
+const historyBody = document.getElementById(
+    "transactionHistoryBody"
+);
+
+const historyMessage = document.getElementById(
+    "historyMessage"
+);
+
+const refreshHistoryBtn = document.getElementById(
+    "refreshHistoryBtn"
+);
+
+const previousHistoryBtn = document.getElementById(
+    "previousHistoryBtn"
+);
+
+const nextHistoryBtn = document.getElementById(
+    "nextHistoryBtn"
+);
+
+const historyPageInfo = document.getElementById(
+    "historyPageInfo"
+);
+
+const transactionDetails = document.getElementById(
+    "transactionDetails"
+);
+
+const transactionDetailsContent = document.getElementById(
+    "transactionDetailsContent"
+);
+
+const closeTransactionDetails = document.getElementById(
+    "closeTransactionDetails"
+);
+
+let historyPage = 1;
+
+let historyTotalPages = 1;
+
+const HISTORY_PAGE_SIZE = 20;
+
+
+// ==========================================
+// 21. DISPLAY HISTORY MESSAGE
+// ==========================================
+
+function showHistoryMessage(message, type = "info") {
+
+    historyMessage.textContent = message;
+
+    historyMessage.className = `alert alert-${type}`;
+
+}
+
+
+// ==========================================
+// 22. LOAD PREVIOUS TRANSACTIONS
+// ==========================================
+
+async function loadTransactionHistory(page = 1) {
+
+    historyPage = page;
+
+    historyBody.innerHTML = `
+        <tr>
+            <td colspan="6" class="text-center">
+                Loading transactions...
+            </td>
+        </tr>
+    `;
+
+    showHistoryMessage(
+        "Loading transaction history...",
+        "info"
+    );
+
+    refreshHistoryBtn.disabled = true;
+
+    try {
+
+        const response = await fetch(
+            `${API_BASE_URL}/transactions?page=${page}&per_page=${HISTORY_PAGE_SIZE}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.error ||
+                "Unable to load transaction history."
+            );
+
+        }
+
+        if (
+            !data ||
+            !Array.isArray(data.transactions) ||
+            !data.pagination
+        ) {
+
+            throw new Error(
+                "Unexpected transaction history response."
+            );
+
+        }
+
+        historyTotalPages = data.pagination.total_pages;
+
+        renderTransactionHistory(data.transactions);
+
+        historyPageInfo.textContent =
+            `Page ${data.pagination.page} of ${historyTotalPages} | Total transactions: ${data.pagination.total}`;
+
+        previousHistoryBtn.disabled =
+            page <= 1;
+
+        nextHistoryBtn.disabled =
+            page >= historyTotalPages;
+
+        if (data.transactions.length === 0) {
+
+            showHistoryMessage(
+                "No previous transactions found.",
+                "info"
+            );
+
+        } else {
+
+            showHistoryMessage(
+                `${data.pagination.total} transaction(s) found.`,
+                "success"
+            );
+
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Transaction history error:",
+            error
+        );
+
+        historyBody.innerHTML = `
+            <tr>
+                <td colspan="6"
+                    class="text-center text-danger">
+
+                    Unable to load transaction history.
+
+                </td>
+            </tr>
+        `;
+
+        showHistoryMessage(
+            error.message,
+            "danger"
+        );
+
+    } finally {
+
+        refreshHistoryBtn.disabled = false;
+
+    }
+
+}
+
+
+// ==========================================
+// 23. DISPLAY TRANSACTION HISTORY TABLE
+// ==========================================
+
+function renderTransactionHistory(transactions) {
+
+    historyBody.innerHTML = "";
+
+    if (transactions.length === 0) {
+
+        historyBody.innerHTML = `
+            <tr>
+                <td colspan="6"
+                    class="text-center text-secondary">
+
+                    No previous transactions available.
+
+                </td>
+            </tr>
+        `;
+
+        return;
+
+    }
+
+    transactions.forEach(transaction => {
+
+        const row = document.createElement("tr");
+
+        const idCell = document.createElement("td");
+
+        idCell.textContent = transaction.txn_id;
+
+        const dateCell = document.createElement("td");
+
+        dateCell.textContent = transaction.business_date;
+
+        const cashierCell = document.createElement("td");
+
+        cashierCell.textContent = transaction.cashier_id;
+
+        const totalCell = document.createElement("td");
+
+        totalCell.textContent =
+            `₹${money(transaction.grand_total)}`;
+
+        const statusCell = document.createElement("td");
+
+        statusCell.textContent = transaction.status;
+
+        const actionCell = document.createElement("td");
+
+        const viewButton = document.createElement("button");
+
+        viewButton.type = "button";
+
+        viewButton.className =
+            "btn btn-sm btn-outline-primary";
+
+        viewButton.textContent = "View Details";
+
+        viewButton.addEventListener("click", () => {
+
+            viewTransactionDetails(transaction.txn_id);
+
+        });
+
+        actionCell.appendChild(viewButton);
+
+        row.append(
+            idCell,
+            dateCell,
+            cashierCell,
+            totalCell,
+            statusCell,
+            actionCell
+        );
+
+        historyBody.appendChild(row);
+
+    });
+
+}
+
+
+// ==========================================
+// 24. VIEW INDIVIDUAL TRANSACTION DETAILS
+// ==========================================
+
+async function viewTransactionDetails(txnId) {
+
+    transactionDetails.classList.remove("d-none");
+
+    transactionDetailsContent.textContent =
+        "Loading transaction details...";
+
+    try {
+
+        const response = await fetch(
+            `${API_BASE_URL}/transactions/${encodeURIComponent(txnId)}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.error ||
+                "Unable to load transaction details."
+            );
+
+        }
+
+        transactionDetailsContent.textContent =
+            JSON.stringify(data, null, 2);
+
+        transactionDetails.scrollIntoView({
+
+            behavior: "smooth",
+
+            block: "start"
+
+        });
+
+    } catch (error) {
+
+        console.error(
+            "Transaction details error:",
+            error
+        );
+
+        transactionDetailsContent.textContent =
+            error.message;
+
+    }
+
+}
+
+
+// ==========================================
+// 25. TRANSACTION HISTORY BUTTON EVENTS
+// ==========================================
+
+refreshHistoryBtn.addEventListener("click", () => {
+
+    loadTransactionHistory(1);
+
+});
+
+
+previousHistoryBtn.addEventListener("click", () => {
+
+    if (historyPage > 1) {
+
+        loadTransactionHistory(historyPage - 1);
+
+    }
+
+});
+
+
+nextHistoryBtn.addEventListener("click", () => {
+
+    if (historyPage < historyTotalPages) {
+
+        loadTransactionHistory(historyPage + 1);
+
+    }
+
+});
+
+
+closeTransactionDetails.addEventListener("click", () => {
+
+    transactionDetails.classList.add("d-none");
+
+    transactionDetailsContent.textContent = "";
+
+});
+
+
+// ==========================================
+// 26. INITIAL SETUP
+// ==========================================
+
 paymentReference.required = false;
 
-updateLineNumbers();
+renderCart();
 
 calculateTotals();
+
+loadProducts();
+
+loadTransactionHistory(1);

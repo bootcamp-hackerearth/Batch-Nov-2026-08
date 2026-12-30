@@ -1,0 +1,471 @@
+
+/* ==========================================
+   RETAILGRID
+   SPRINT 3 - TRANSACTIONS PAGE STYLES
+========================================== */
+
+
+/* ==========================================
+   1. TRANSACTION PAGE INTRODUCTION
+========================================== */
+
+.app-main > div:first-child {
+    margin-bottom: 1.5rem;
+}
+
+.page-title {
+    color: var(--primary-color);
+    font-weight: 700;
+}
+
+
+/* ==========================================
+   2. TRANSACTION CARDS
+========================================== */
+
+.app-main .dashboard-card {
+    border: 1px solid var(--border-color);
+    border-radius: var(--card-radius, 12px);
+    background-color: var(--card-background);
+    box-shadow: var(--card-shadow, 0 2px 8px rgba(0, 0, 0, 0.06));
+    transition: box-shadow 0.2s ease;
+}
+
+.app-main .dashboard-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.09);
+}
+
+.app-main .card-body {
+    padding: 1.5rem;
+}
+
+.section-title {
+    color: var(--primary-color);
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+
+/* ==========================================
+   3. FORM LABELS AND INPUTS
+========================================== */
+
+#transactionForm .form-label {
+    color: var(--text-color, #212529);
+    font-weight: 600;
+    margin-bottom: 0.45rem;
+}
+
+#transactionForm .form-control,
+#transactionForm .form-select {
+    min-height: 42px;
+    border: 1px solid var(--border-color, #dee2e6);
+    border-radius: 6px;
+    font-size: 0.95rem;
+}
+
+#transactionForm .form-control:focus,
+#transactionForm .form-select:focus {
+    border-color: var(--secondary-color);
+    box-shadow: 0 0 0 0.2rem rgba(109, 40, 217, 0.15);
+}
+
+#transactionForm .form-control::placeholder {
+    color: #9aa0a6;
+    font-size: 0.9rem;
+}
+
+#transactionForm .form-check-input {
+    cursor: pointer;
+}
+
+#transactionForm .form-check-input:checked {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+#transactionForm .form-check-label {
+    cursor: pointer;
+}
+
+
+/* ==========================================
+   4. PRODUCT CATALOGUE
+========================================== */
+
+#productCatalogue {
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(190px, 1fr));
+
+    gap: 1rem;
+
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
+    overflow-wrap: anywhere;
+}
+
+.product-card {
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+
+    padding: 1rem;
+
+    background-color: #ffffff;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.product-card:hover {
+    transform: translateY(-3px);
+
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.09);
+}
+
+.product-card h6 {
+    color: var(--primary-color);
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.product-card .product-sku {
+    color: var(--muted-color, #6c757d);
+    font-size: 0.85rem;
+}
+
+.product-card .product-price {
+    color: var(--primary-color);
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin: 0.5rem 0;
+}
+
+.product-card .btn {
+    width: 100%;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+.product-card .btn-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.product-card .btn-primary:hover {
+    background-color: var(--secondary-color);
+    border-color: var(--secondary-color);
+}
+
+#productLoading {
+    color: var(--muted-color, #6c757d);
+    font-size: 0.9rem;
+}
+
+
+/* ==========================================
+   5. PRODUCT REFRESH BUTTON
+========================================== */
+
+#refreshProductsBtn {
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+#refreshProductsBtn:hover {
+    background-color: var(--primary-color);
+    color: #ffffff;
+}
+
+
+/* ==========================================
+   6. SHOPPING CART
+========================================== */
+
+.cart-table-wrapper {
+    width: 100%;
+    max-width: 100%;
+
+    overflow-x: auto;
+
+    -webkit-overflow-scrolling: touch;
+}
+
+.cart-table-wrapper table {
+    width: 100%;
+    min-width: 700px;
+
+    margin-bottom: 0;
+}
+
+#cartBody {
+    overflow-wrap: anywhere;
+}
+
+#cartBody tr {
+    vertical-align: middle;
+}
+
+#cartBody td {
+    padding: 0.75rem;
+    font-size: 0.9rem;
+}
+
+#cartBody .form-control,
+#cartBody .form-select {
+    min-height: 36px;
+    min-width: 65px;
+
+    font-size: 0.88rem;
+    border-radius: 5px;
+}
+
+#cartBody .cart-product-name {
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+#cartBody .cart-line-total {
+    color: var(--primary-color);
+    font-weight: 700;
+}
+
+#cartBody .remove-cart-item {
+    border-radius: 5px;
+}
+
+.cart-empty-message {
+    text-align: center;
+    color: var(--muted-color, #6c757d);
+    padding: 1.5rem;
+}
+
+
+/* ==========================================
+   7. PAYMENT DETAILS
+========================================== */
+
+#paymentReference {
+    width: 100%;
+}
+
+#paymentMethod,
+#paymentAmount,
+#paymentReference {
+    min-height: 42px;
+}
+
+#transactionForm .text-secondary {
+    color: var(--muted-color, #6c757d) !important;
+}
+
+
+/* ==========================================
+   8. MANAGER APPROVAL
+========================================== */
+
+#approvalWarning {
+    border-radius: 6px;
+    font-size: 0.92rem;
+    font-weight: 500;
+}
+
+#managerId,
+#managerPin,
+#reasonCode {
+    width: 100%;
+}
+
+
+/* ==========================================
+   9. TRANSACTION SUMMARY
+========================================== */
+
+#subtotal,
+#discountTotal,
+#taxTotal {
+    font-weight: 500;
+    color: var(--text-color, #212529);
+}
+
+#grandTotal {
+    color: var(--primary-color);
+    font-weight: 700;
+}
+
+#discountPercentage {
+    display: inline-block;
+    margin-top: 0.25rem;
+    font-size: 0.85rem;
+}
+
+#transactionForm hr {
+    border-color: var(--border-color);
+    opacity: 0.8;
+}
+
+
+/* ==========================================
+   10. API MESSAGE
+========================================== */
+
+#apiMessage {
+    border-radius: 6px;
+    font-weight: 500;
+    margin-bottom: 1.25rem;
+}
+
+
+/* ==========================================
+   11. SUBMIT AND RESET BUTTONS
+========================================== */
+
+#transactionForm > .d-flex .btn {
+    min-height: 42px;
+    padding: 0.55rem 1.2rem;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+#transactionForm > .d-flex .btn-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+#transactionForm > .d-flex .btn-primary:hover {
+    background-color: var(--secondary-color);
+    border-color: var(--secondary-color);
+}
+
+#transactionForm > .d-flex .btn-outline-secondary:hover {
+    background-color: #6c757d;
+    border-color: #6c757d;
+    color: #ffffff;
+}
+
+
+/* ==========================================
+   12. VALIDATION
+========================================== */
+
+#transactionForm .invalid-feedback {
+    font-size: 0.82rem;
+}
+
+#transactionForm .is-invalid {
+    border-color: var(--danger-color, #dc3545);
+}
+
+
+/* ==========================================
+   13. VOID TRANSACTION
+========================================== */
+
+#voidForm .form-control {
+    min-height: 42px;
+    border-radius: 6px;
+}
+
+#voidMessage {
+    border-radius: 6px;
+    font-weight: 500;
+}
+
+
+/* ==========================================
+   14. RESPONSIVE DESIGN - TABLETS
+========================================== */
+
+@media (max-width: 768px) {
+
+    .app-main .card-body {
+        padding: 1.2rem;
+    }
+
+    .section-title {
+        font-size: 1.1rem;
+    }
+
+    #productCatalogue {
+        grid-template-columns:
+            repeat(auto-fit, minmax(160px, 1fr));
+    }
+
+}
+
+
+/* ==========================================
+   15. RESPONSIVE DESIGN - MOBILE
+========================================== */
+
+@media (max-width: 576px) {
+
+    .app-main .card-body {
+        padding: 1rem;
+    }
+
+    .page-title {
+        font-size: 1.5rem;
+    }
+
+    #productCatalogue {
+        grid-template-columns: 1fr;
+    }
+
+    .product-card {
+        padding: 0.85rem;
+    }
+
+    #grandTotal {
+        font-size: 1.35rem !important;
+    }
+
+    #transactionForm > .d-flex {
+        flex-direction: column;
+    }
+
+    #transactionForm > .d-flex .btn {
+        width: 100%;
+    }
+
+    .cart-table-wrapper {
+        overflow-x: auto;
+        width: 100%;
+    }
+
+    .cart-table-wrapper table {
+        min-width: 650px;
+    }
+
+    #cartBody td {
+        white-space: nowrap;
+    }
+
+}
+
+
+/* ==========================================
+   16. ACCESSIBILITY
+========================================== */
+
+.product-card:focus-within {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
+
+/* ==========================================
+   17. REDUCE MOTION
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .product-card {
+        transition: none;
+    }
+
+}

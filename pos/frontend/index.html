@@ -7,318 +7,255 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <meta name="description"
-        content="POS Central - Point of Sale and In-Store Transaction Management">
+        content="RetailGrid POS Central - Point of Sale and In-Store Transaction Management">
 
-    <title>POS Central | Dashboard</title>
+    <title>RetailGrid | Dashboard</title>
 
     <!-- Bootstrap 5 CSS -->
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet">
+    <link rel="stylesheet"
+        href="vendor/bootstrap/bootstrap.min.css">
 
-    <!-- Custom CSS -->
-    <link rel="stylesheet" href="css/style.css">
+    <!-- Common CSS -->
+    <link rel="stylesheet"
+        href="css/common.css">
+
+    <!-- Page-specific CSS -->
+    <link rel="stylesheet"
+        href="css/dashboard.css"
+        id="pageStylesheet">
+
 </head>
 
 <body>
 
-    <!-- Header and Navigation -->
-    <header>
-        <nav class="navbar navbar-expand-lg navbar-dark main-navbar">
+    <div class="app-layout">
 
-            <div class="container-fluid px-4">
+        <!-- HEADER -->
+        <header class="app-header">
 
-                <!-- Application Logo / Name -->
-                <a class="navbar-brand fw-bold" href="index.html">
-                    <span class="brand-icon">POS</span>
-                    POS Central
+            <nav class="main-navbar">
+
+                <a class="navbar-brand fw-bold"
+                    href="#dashboard"
+                    data-page="dashboard">
+
+                    <span class="brand-icon">RG</span>
+
+                    <span>RetailGrid</span>
+
                 </a>
 
-                <!-- Mobile Navigation Button -->
-                <button
-                    class="navbar-toggler"
-                    type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#mainNavigation"
-                    aria-controls="mainNavigation"
-                    aria-expanded="false"
-                    aria-label="Toggle navigation">
+                <div class="header-actions">
 
-                    <span class="navbar-toggler-icon"></span>
-
-                </button>
-
-                <!-- Navigation Links -->
-                <div class="collapse navbar-collapse" id="mainNavigation">
-
-                    <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
-
-                        <li class="nav-item">
-                            <a class="nav-link active"
-                                aria-current="page"
-                                href="index.html">
-                                Dashboard
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link"
-                                href="pages/transactions.html">
-                                Transactions
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link"
-                                href="pages/returns.html">
-                                Returns
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link"
-                                href="pages/sync.html">
-                                Synchronization
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link"
-                                href="pages/reconciliation.html">
-                                Reconciliation
-                            </a>
-                        </li>
-
-                    </ul>
-
-                    <span class="badge rounded-pill ms-lg-3 mt-2 mt-lg-0"
+                    <span class="badge rounded-pill bg-success"
                         id="connectionBadge">
                         Checking...
                     </span>
 
-                </div>
+                    <div class="header-user">
 
-            </div>
+                        <div class="user-avatar"
+                            aria-hidden="true">
+                            <span>U</span>
+                        </div>
 
-        </nav>
-    </header>
+                        <div class="user-details">
 
+                            <span class="user-name"
+                                id="userName">
+                                User
+                            </span>
 
-    <!-- Main Content -->
-    <main class="container-fluid px-4 py-4">
+                            <span class="user-role"
+                                id="userRole">
+                                Employee
+                            </span>
 
-        <!-- Page Heading -->
-        <section class="mb-4">
-
-            <h1 class="page-title">
-                POS Dashboard
-            </h1>
-
-            <p class="text-secondary">
-                Welcome to POS & In-Store Transaction Management.
-            </p>
-
-        </section>
-
-
-        <!-- Backend Connection Status -->
-        <section class="mb-4">
-
-            <div class="alert alert-warning" id="apiStatus" role="status"
-                aria-live="polite">
-
-                Checking POS Central API connection...
-
-            </div>
-
-        </section>
-
-
-        <!-- Dashboard Summary Cards -->
-        <section class="row g-3 mb-4">
-
-            <div class="col-12 col-sm-6 col-xl-3">
-
-                <div class="card dashboard-card h-100">
-
-                    <div class="card-body">
-
-                        <h2 class="card-title">
-                            Total Transactions
-                        </h2>
-
-                        <p class="dashboard-number">--</p>
-
-                        <p class="text-secondary mb-0">
-                            Transaction records
-                        </p>
+                        </div>
 
                     </div>
+
+                    <button type="button"
+                        class="btn btn-outline-danger btn-sm"
+                        id="logoutButton">
+
+                        <span aria-hidden="true">↪</span>
+                        Logout
+
+                    </button>
 
                 </div>
 
-            </div>
+            </nav>
 
+        </header>
 
-            <div class="col-12 col-sm-6 col-xl-3">
 
-                <div class="card dashboard-card h-100">
+        <!-- SIDEBAR -->
+        <aside class="app-sidebar">
 
-                    <div class="card-body">
+            <h2 class="sidebar-heading">
+                MAIN MENU
+            </h2>
 
-                        <h2 class="card-title">
-                            Transaction Lines
-                        </h2>
+            <nav class="sidebar-navigation"
+                aria-label="Main navigation">
 
-                        <p class="dashboard-number">--</p>
+                <a class="sidebar-link active"
+                    aria-current="page"
+                    href="#dashboard"
+                    data-page="dashboard">
 
-                        <p class="text-secondary mb-0">
-                            Total transaction items
-                        </p>
+                    <span aria-hidden="true">▦</span>
+                    Dashboard
 
-                    </div>
+                </a>
 
-                </div>
+                <a class="sidebar-link"
+                    href="#transactions"
+                    data-page="transactions">
 
-            </div>
+                    <span aria-hidden="true">▤</span>
+                    Transactions
 
+                </a>
 
-            <div class="col-12 col-sm-6 col-xl-3">
+                <a class="sidebar-link"
+                    href="#returns"
+                    data-page="returns">
 
-                <div class="card dashboard-card h-100">
+                    <span aria-hidden="true">↩</span>
+                    Returns
 
-                    <div class="card-body">
+                </a>
 
-                        <h2 class="card-title">
-                            Tenders
-                        </h2>
+                <a class="sidebar-link"
+                    href="#no_receipt_returns"
+                    data-page="no_receipt_returns">
 
-                        <p class="dashboard-number">--</p>
+                    <span aria-hidden="true">▣</span>
+                    No-Receipt Returns
 
-                        <p class="text-secondary mb-0">
-                            Payment records
-                        </p>
+                </a>
 
-                    </div>
+                <a class="sidebar-link"
+                    href="#sync"
+                    data-page="sync">
 
-                </div>
+                    <span aria-hidden="true">⟳</span>
+                    Synchronization
 
-            </div>
+                </a>
 
+                <a class="sidebar-link"
+                    href="#reconciliation"
+                    data-page="reconciliation">
 
-            <div class="col-12 col-sm-6 col-xl-3">
+                    <span aria-hidden="true">≡</span>
+                    Reconciliation
 
-                <div class="card dashboard-card h-100">
+                </a>
 
-                    <div class="card-body">
+            </nav>
 
-                        <h2 class="card-title">
-                            Approvals
-                        </h2>
+        </aside>
 
-                        <p class="dashboard-number">--</p>
 
-                        <p class="text-secondary mb-0">
-                            Manager approval records
-                        </p>
+        <!-- DYNAMIC MAIN CONTENT -->
+        <main class="app-main"
+            id="mainContent"
+            tabindex="-1"
+            aria-live="polite">
 
-                    </div>
+            <section class="page-heading">
 
-                </div>
+                <h1 class="page-title">
+                    Loading Dashboard...
+                </h1>
 
-            </div>
+            </section>
 
-        </section>
+        </main>
 
 
-        <!-- Quick Actions -->
-        <section class="card dashboard-card">
+        <!-- FOOTER -->
+        <footer class="site-footer">
 
-            <div class="card-body">
-
-                <h2 class="section-title mb-3">
-                    Quick Actions
-                </h2>
-
-                <div class="row g-3">
-
-                    <div class="col-12 col-md-6 col-lg-3">
-
-                        <a href="pages/transactions.html"
-                            class="btn btn-primary w-100">
-
-                            Create Transaction
-
-                        </a>
-
-                    </div>
-
-
-                    <div class="col-12 col-md-6 col-lg-3">
-
-                        <a href="pages/returns.html"
-                            class="btn btn-outline-primary w-100">
-
-                            Process Return
-
-                        </a>
-
-                    </div>
-
-
-                    <div class="col-12 col-md-6 col-lg-3">
-
-                        <a href="pages/sync.html"
-                            class="btn btn-outline-primary w-100">
-
-                            Synchronize Data
-
-                        </a>
-
-                    </div>
-
-
-                    <div class="col-12 col-md-6 col-lg-3">
-
-                        <a href="pages/reconciliation.html"
-                            class="btn btn-outline-primary w-100">
-
-                            View Reconciliation
-
-                        </a>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </section>
-
-    </main>
-
-
-    <!-- Footer -->
-    <footer class="site-footer mt-auto">
-
-        <div class="container-fluid text-center py-3">
-
-            <p class="mb-0">
-                &copy; 2026 POS Central.
+            <p>
+                &copy; 2026 RetailGrid.
                 All rights reserved.
             </p>
 
+        </footer>
+
+    </div>
+
+
+    <!-- FLOATING HELP BUTTON -->
+    <button
+        type="button"
+        class="floating-help-button"
+        id="openHelpModal"
+        aria-label="Open help information">
+
+        Help ?
+
+    </button>
+
+
+    <!-- HELP MODAL -->
+    <div class="modal-overlay"
+        id="helpModal"
+        hidden>
+
+        <div class="modal-content-box"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modalTitle"
+            aria-describedby="modalDescription"
+            tabindex="-1">
+
+            <button
+                type="button"
+                class="modal-close-button"
+                id="closeHelpModal"
+                aria-label="Close help window">
+
+                &times;
+
+            </button>
+
+            <h2 id="modalTitle">
+                RetailGrid Help
+            </h2>
+
+            <p id="modalDescription">
+
+                Welcome to RetailGrid POS Central!
+
+                Use the sidebar to navigate between transactions,
+                returns, synchronization and reconciliation.
+
+            </p>
+
+            <button
+                type="button"
+                class="btn btn-primary"
+                id="modalOkButton">
+
+                Got it
+
+            </button>
+
         </div>
 
-    </footer>
+    </div>
 
 
-    <!-- Bootstrap JavaScript -->
-    <script
-        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
-    </script>
+    <!-- BOOTSTRAP JAVASCRIPT -->
+    <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
 
-    <!-- Custom JavaScript -->
+    <!-- COMMON POS JAVASCRIPT -->
     <script src="js/app.js"></script>
 
 </body>

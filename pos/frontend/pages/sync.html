@@ -1,0 +1,632 @@
+
+<!-- ==========================================
+     OFFLINE TRANSACTION SYNCHRONIZATION
+     Content fragment loaded by index.html
+========================================== -->
+
+<div class="page-heading mb-4">
+
+    <h1 class="page-title">
+        Offline Transaction Synchronization
+    </h1>
+
+    <p class="text-secondary">
+        Submit offline transactions to the central POS database.
+    </p>
+
+</div>
+
+
+<!-- API Status -->
+<div id="syncMessage"
+     class="alert d-none"
+     role="status"
+     aria-live="polite">
+</div>
+
+
+<!-- Synchronization Information -->
+<section class="card dashboard-card mb-4">
+
+    <div class="card-body">
+
+        <h2 class="section-title mb-3">
+            Synchronization Information
+        </h2>
+
+        <p class="text-secondary mb-2">
+            This page sends offline transactions to the Flask
+            synchronization API.
+        </p>
+
+        <div class="sync-info">
+            <span class="fw-semibold">API Endpoint:</span>
+            <code>POST /api/v1/sync</code>
+        </div>
+
+        <div class="sync-info mt-2">
+            <span class="fw-semibold">Maximum batch size:</span>
+            500 transactions
+        </div>
+
+        <div class="sync-info mt-2">
+            <span class="fw-semibold">Transaction mode:</span>
+            Offline
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- Sync Form -->
+<form id="syncForm" novalidate>
+
+    <!-- Transaction Details -->
+    <section class="card dashboard-card mb-4">
+
+        <div class="card-body">
+
+            <h2 class="section-title mb-3">
+                Transaction Details
+            </h2>
+
+            <div class="row g-3">
+
+                <div class="col-12 col-md-4">
+
+                    <label for="storeId" class="form-label">
+                        Store ID
+                    </label>
+
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="storeId"
+                        value="STORE001"
+                        maxlength="50"
+                        required>
+
+                    <div class="invalid-feedback">
+                        Enter the store ID.
+                    </div>
+
+                </div>
+
+
+                <div class="col-12 col-md-4">
+
+                    <label for="tillId" class="form-label">
+                        Till ID
+                    </label>
+
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="tillId"
+                        value="TILL001"
+                        maxlength="50"
+                        required>
+
+                    <div class="invalid-feedback">
+                        Enter the till ID.
+                    </div>
+
+                </div>
+
+
+                <div class="col-12 col-md-4">
+
+                    <label for="cashierId" class="form-label">
+                        Cashier ID
+                    </label>
+
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="cashierId"
+                        value="CASHIER001"
+                        maxlength="50"
+                        required>
+
+                    <div class="invalid-feedback">
+                        Enter the cashier ID.
+                    </div>
+
+                </div>
+
+
+                <div class="col-12 col-md-6">
+
+                    <label for="businessDate" class="form-label">
+                        Business Date
+                    </label>
+
+                    <input
+                        type="date"
+                        class="form-control"
+                        id="businessDate"
+                        required>
+
+                    <div class="invalid-feedback">
+                        Select the business date.
+                    </div>
+
+                </div>
+
+
+                <div class="col-12 col-md-6">
+
+                    <label for="transactionStatus"
+                           class="form-label">
+                        Transaction Status
+                    </label>
+
+                    <select
+                        class="form-select"
+                        id="transactionStatus"
+                        required>
+
+                        <option value="completed">
+                            Completed
+                        </option>
+
+                        <option value="open">
+                            Open
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+            <div class="form-check mt-3">
+
+                <input
+                    type="checkbox"
+                    class="form-check-input"
+                    id="offline"
+                    checked
+                    disabled>
+
+                <label class="form-check-label" for="offline">
+                    Offline transaction
+                </label>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Product Details -->
+    <section class="card dashboard-card mb-4">
+
+        <div class="card-body">
+
+            <div class="d-flex justify-content-between
+                        align-items-center flex-wrap gap-2 mb-3">
+
+                <h2 class="section-title mb-0">
+                    Product Details
+                </h2>
+
+                <button
+                    type="button"
+                    class="btn btn-outline-primary"
+                    id="addProductBtn">
+
+                    + Add Product
+
+                </button>
+
+            </div>
+
+
+            <div id="productContainer">
+
+                <div class="product-row border rounded p-3 mb-3">
+
+                    <div class="row g-3 align-items-end">
+
+                        <div class="col-12 col-md-2">
+
+                            <label class="form-label">
+                                Line Number
+                            </label>
+
+                            <input
+                                type="number"
+                                class="form-control line-no"
+                                value="1"
+                                readonly>
+
+                        </div>
+
+
+                        <div class="col-12 col-md-2">
+
+                            <label class="form-label">
+                                SKU ID
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control sku-id"
+                                maxlength="50"
+                                placeholder="SKU001"
+                                required>
+
+                            <div class="invalid-feedback">
+                                Enter SKU ID.
+                            </div>
+
+                        </div>
+
+
+                        <div class="col-6 col-md-2">
+
+                            <label class="form-label">
+                                Quantity
+                            </label>
+
+                            <input
+                                type="number"
+                                class="form-control qty"
+                                min="1"
+                                step="1"
+                                value="1"
+                                required>
+
+                            <div class="invalid-feedback">
+                                Quantity must be at least 1.
+                            </div>
+
+                        </div>
+
+
+                        <div class="col-6 col-md-2">
+
+                            <label class="form-label">
+                                Unit Price (₹)
+                            </label>
+
+                            <input
+                                type="number"
+                                class="form-control unit-price"
+                                min="0.01"
+                                step="0.01"
+                                placeholder="60.00"
+                                required>
+
+                            <div class="invalid-feedback">
+                                Enter a valid price.
+                            </div>
+
+                        </div>
+
+
+                        <div class="col-6 col-md-2">
+
+                            <label class="form-label">
+                                Discount %
+                            </label>
+
+                            <input
+                                type="number"
+                                class="form-control discount"
+                                min="0"
+                                max="100"
+                                step="0.01"
+                                value="0"
+                                required>
+
+                        </div>
+
+
+                        <div class="col-6 col-md-2">
+
+                            <label class="form-label">
+                                Tax Rate
+                            </label>
+
+                            <select class="form-select tax-rate">
+
+                                <option value="5">5%</option>
+                                <option value="12">12%</option>
+                                <option value="18">18%</option>
+                                <option value="28">28%</option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="col-12">
+
+                            <div class="d-flex justify-content-between
+                                        align-items-center flex-wrap gap-2">
+
+                                <small class="text-secondary line-total">
+                                    Line Total: ₹0.00
+                                </small>
+
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-outline-danger
+                                           remove-product"
+                                    disabled>
+
+                                    Remove
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Payment Details -->
+    <section class="card dashboard-card mb-4">
+
+        <div class="card-body">
+
+            <h2 class="section-title mb-3">
+                Payment Details
+            </h2>
+
+            <div class="row g-3">
+
+                <div class="col-12 col-md-4">
+
+                    <label for="paymentMethod" class="form-label">
+                        Payment Method
+                    </label>
+
+                    <select
+                        class="form-select"
+                        id="paymentMethod"
+                        required>
+
+                        <option value="cash">Cash</option>
+                        <option value="card">Card</option>
+                        <option value="upi">UPI</option>
+                        <option value="gift_card">Gift Card</option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="col-12 col-md-4">
+
+                    <label for="paymentAmount" class="form-label">
+                        Payment Amount (₹)
+                    </label>
+
+                    <input
+                        type="number"
+                        class="form-control"
+                        id="paymentAmount"
+                        min="0.01"
+                        step="0.01"
+                        readonly
+                        required>
+
+                </div>
+
+
+                <div class="col-12 col-md-4">
+
+                    <label for="paymentReference" class="form-label">
+                        Payment Reference
+                    </label>
+
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="paymentReference"
+                        placeholder="Required for non-cash payments">
+
+                </div>
+
+            </div>
+
+            <small class="text-secondary d-block mt-2">
+                Card, UPI and gift card payments require a reference.
+                Payment amount is calculated automatically.
+            </small>
+
+        </div>
+
+    </section>
+
+
+    <!-- Transaction Summary -->
+    <section class="card dashboard-card mb-4">
+
+        <div class="card-body">
+
+            <h2 class="section-title mb-3">
+                Transaction Summary
+            </h2>
+
+            <div class="row g-2">
+
+                <div class="col-6">Subtotal</div>
+
+                <div class="col-6 text-end" id="subtotal">
+                    ₹0.00
+                </div>
+
+
+                <div class="col-6">Discount</div>
+
+                <div class="col-6 text-end" id="discountTotal">
+                    ₹0.00
+                </div>
+
+
+                <div class="col-6">Tax</div>
+
+                <div class="col-6 text-end" id="taxTotal">
+                    ₹0.00
+                </div>
+
+
+                <div class="col-12">
+                    <hr>
+                </div>
+
+
+                <div class="col-6 fw-bold">
+                    Grand Total
+                </div>
+
+                <div class="col-6 text-end fw-bold fs-4"
+                     id="grandTotal">
+                    ₹0.00
+                </div>
+
+                <div class="col-12">
+
+                    <small id="discountPercentage"
+                           class="text-secondary">
+                        Total discount: 0%
+                    </small>
+
+                </div>
+
+            </div>
+
+            <div id="approvalWarning"
+                 class="alert alert-warning d-none mt-3"
+                 role="status">
+
+                Manager approval is required. The sync API
+                rejects transactions requiring manager approval.
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Submit -->
+    <div class="d-flex flex-wrap gap-2 mb-4">
+
+        <button
+            type="submit"
+            class="btn btn-primary"
+            id="syncButton">
+
+            Synchronize Transaction
+
+        </button>
+
+
+        <button
+            type="reset"
+            class="btn btn-outline-secondary"
+            id="resetSyncForm">
+
+            Reset Form
+
+        </button>
+
+
+        <a href="#dashboard"
+           class="btn btn-outline-secondary"
+           data-page="dashboard">
+
+            Back to Dashboard
+
+        </a>
+
+    </div>
+
+</form>
+
+
+<!-- Synchronization Results -->
+<section class="card dashboard-card mb-4"
+         id="syncResults"
+         aria-live="polite"
+         hidden>
+
+    <div class="card-body">
+
+        <h2 class="section-title mb-3">
+            Synchronization Results
+        </h2>
+
+        <div class="row g-3">
+
+            <div class="col-12 col-md-4">
+
+                <div class="sync-result-card">
+
+                    <span>Synced</span>
+
+                    <strong id="syncedCount">0</strong>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-12 col-md-4">
+
+                <div class="sync-result-card">
+
+                    <span>Duplicates</span>
+
+                    <strong id="duplicateCount">0</strong>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-12 col-md-4">
+
+                <div class="sync-result-card">
+
+                    <span>Rejected</span>
+
+                    <strong id="rejectedCount">0</strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="mt-4">
+
+            <h3 class="h6 fw-bold">
+                Rejected Transaction Details
+            </h3>
+
+            <ul id="rejectedList" class="sync-rejected-list">
+            </ul>
+
+        </div>
+
+    </div>
+
+</section>

@@ -1,0 +1,358 @@
+
+/* ==========================================
+   POS CENTRAL
+   SPRINT 3 - RECONCILIATION PAGE
+========================================== */
+
+
+/* ==========================================
+   1. PAGE HEADING
+========================================== */
+
+.page-heading {
+    width: 100%;
+    margin-bottom: 1.8rem;
+}
+
+.page-heading .page-title {
+    color: var(--primary-color);
+    font-size: 1.8rem;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 0.5rem;
+}
+
+.page-heading p {
+    color: var(--muted-color, #6c757d);
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: 0;
+}
+
+
+/* ==========================================
+   2. MAIN CONTENT CARDS
+========================================== */
+
+.app-main .dashboard-card {
+    width: 100%;
+    border: 1px solid var(--border-color, #dee2e6);
+    border-radius: var(--card-radius, 12px);
+    background-color: var(--card-background, #ffffff);
+    box-shadow: var(--card-shadow, 0 2px 8px rgba(0, 0, 0, 0.06));
+    margin-bottom: 1.5rem;
+}
+
+.app-main .dashboard-card .card-body {
+    padding: 1.75rem;
+}
+
+
+/* ==========================================
+   3. FILTER FORM
+========================================== */
+
+#reconciliationForm {
+    width: 100%;
+}
+
+#reconciliationForm .form-label {
+    display: block;
+    width: 100%;
+    color: var(--text-color, #212529);
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 0.6rem;
+}
+
+#reconciliationForm .form-control,
+#reconciliationForm .form-select {
+    display: block;
+    width: 100%;
+    min-height: 46px;
+    padding: 0.65rem 0.85rem;
+    border: 1px solid var(--border-color, #dee2e6);
+    border-radius: 7px;
+    background-color: #ffffff;
+    color: var(--text-color, #212529);
+    font-size: 0.95rem;
+    box-shadow: none;
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+#reconciliationForm .form-control:focus,
+#reconciliationForm .form-select:focus {
+    border-color: var(--secondary-color);
+    box-shadow: 0 0 0 0.2rem rgba(69, 123, 157, 0.18);
+    outline: none;
+}
+
+#reconciliationForm .mb-3 {
+    margin-bottom: 1.3rem !important;
+}
+
+/* Filter form row alignment */
+
+#reconciliationForm .row {
+    row-gap: 0.2rem;
+}
+
+#reconciliationForm .row > * {
+    min-width: 0;
+}
+
+
+/* ==========================================
+   4. RECONCILIATION INFORMATION
+========================================== */
+
+.reconciliation-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem 1.5rem;
+    width: 100%;
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+    background-color: #f4f6f9;
+    border: 1px solid var(--border-color, #dee2e6);
+    border-radius: 9px;
+}
+
+.reconciliation-meta p {
+    margin: 0;
+    color: var(--text-color, #212529);
+    font-size: 0.93rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.reconciliation-meta strong {
+    color: var(--primary-color);
+    font-weight: 700;
+}
+
+
+/* ==========================================
+   5. RECONCILIATION TABLE
+========================================== */
+
+#reconciliationTable {
+    width: 100%;
+    margin-bottom: 0;
+    vertical-align: middle;
+    border-color: var(--border-color, #dee2e6);
+}
+
+#reconciliationTable thead th {
+    padding: 0.9rem 1rem;
+    background-color: var(--primary-color);
+    color: #ffffff;
+    font-size: 0.9rem;
+    font-weight: 600;
+    vertical-align: middle;
+    white-space: nowrap;
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
+#reconciliationTable tbody th {
+    padding: 0.85rem 1rem;
+    font-weight: 600;
+    color: var(--text-color, #212529);
+    vertical-align: middle;
+}
+
+#reconciliationTable tbody td {
+    padding: 0.85rem 1rem;
+    color: var(--text-color, #212529);
+    font-size: 0.92rem;
+    vertical-align: middle;
+    font-variant-numeric: tabular-nums;
+}
+
+#reconciliationTable tbody tr:hover > * {
+    background-color: #f4f6f9;
+}
+
+#reconciliationTable .amount-cell {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+#reconciliationTable .total-row th,
+#reconciliationTable .total-row td {
+    background-color: #eef2f7;
+    color: var(--primary-color);
+    font-weight: 700;
+    border-top: 2px solid var(--border-color);
+}
+
+
+/* ==========================================
+   6. TABLE RESPONSIVE WRAPPER
+========================================== */
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 7px;
+    -webkit-overflow-scrolling: touch;
+}
+
+.table-responsive #reconciliationTable {
+    min-width: 600px;
+}
+
+
+/* ==========================================
+   7. BALANCE STATUS
+========================================== */
+
+#balanceStatus {
+    display: inline-block;
+    padding: 0.55rem 0.85rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+
+/* ==========================================
+   8. SEARCH INPUT
+========================================== */
+
+#reconciliationSearch {
+    display: block;
+    width: 100%;
+    min-height: 46px;
+    padding: 0.65rem 0.85rem;
+    border: 1px solid var(--border-color, #dee2e6);
+    border-radius: 7px;
+    font-size: 0.95rem;
+    box-shadow: none;
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+#reconciliationSearch:focus {
+    border-color: var(--secondary-color);
+    box-shadow: 0 0 0 0.2rem rgba(69, 123, 157, 0.18);
+    outline: none;
+}
+
+#reconciliationSearch::placeholder {
+    color: #9aa0a6;
+    font-size: 0.9rem;
+}
+
+
+/* ==========================================
+   9. BUTTON INTERACTIONS
+========================================== */
+
+#reconciliationForm button {
+    min-height: 44px;
+    padding: 0.6rem 1.4rem;
+    border-radius: 7px;
+    font-size: 0.93rem;
+    font-weight: 600;
+    transition: background-color 0.2s ease,
+                border-color 0.2s ease,
+                color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+#reconciliationForm button:focus-visible {
+    outline: 3px solid var(--accent-color);
+    outline-offset: 3px;
+}
+
+
+/* ==========================================
+   10. RESPONSIVE DESIGN
+========================================== */
+
+/* Tablets */
+
+@media (max-width: 768px) {
+
+    .page-heading {
+        margin-bottom: 1.4rem;
+    }
+
+    .page-heading .page-title {
+        font-size: 1.6rem;
+    }
+
+    .app-main .dashboard-card .card-body {
+        padding: 1.4rem;
+    }
+
+    .reconciliation-meta {
+        grid-template-columns: 1fr;
+        gap: 0.7rem;
+        padding: 1rem;
+    }
+
+    #reconciliationTable thead th,
+    #reconciliationTable tbody th,
+    #reconciliationTable tbody td {
+        padding: 0.75rem;
+    }
+
+}
+
+
+/* Mobile phones */
+
+@media (max-width: 480px) {
+
+    .page-heading .page-title {
+        font-size: 1.4rem;
+    }
+
+    .page-heading p {
+        font-size: 0.9rem;
+    }
+
+    .app-main .dashboard-card .card-body {
+        padding: 1rem;
+    }
+
+    #reconciliationForm .form-label {
+        font-size: 0.9rem;
+    }
+
+    #reconciliationForm .form-control,
+    #reconciliationForm .form-select {
+        min-height: 44px;
+        font-size: 0.9rem;
+    }
+
+    #reconciliationForm .btn {
+        width: 100%;
+        margin-bottom: 0.6rem;
+    }
+
+    #reconciliationSearch {
+        min-height: 44px;
+    }
+
+    .reconciliation-meta {
+        padding: 0.85rem;
+        font-size: 0.88rem;
+    }
+
+    #reconciliationTable {
+        font-size: 0.88rem;
+    }
+
+    #reconciliationTable thead th,
+    #reconciliationTable tbody th,
+    #reconciliationTable tbody td {
+        padding: 0.65rem;
+    }
+
+}

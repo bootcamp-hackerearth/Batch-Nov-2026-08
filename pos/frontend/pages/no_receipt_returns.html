@@ -1,0 +1,270 @@
+
+<!-- ==========================================
+     RETAILGRID - NO-RECEIPT RETURNS PAGE
+     Content only. Common layout is in index.html.
+========================================== -->
+
+<!-- PAGE HEADING -->
+
+<div class="page-heading mb-4">
+
+    <h1 class="page-title">
+        No-Receipt Return
+    </h1>
+
+    <p class="text-muted">
+        Process a customer return without an original purchase receipt.
+    </p>
+
+</div>
+
+
+<!-- =====================================
+     NO-RECEIPT RETURN FORM
+====================================== -->
+
+<div class="card shadow-sm dashboard-card">
+
+    <div class="card-body p-4">
+
+        <form id="noReceiptReturnForm">
+
+            <!-- CUSTOMER DETAILS -->
+
+            <h5 class="mb-3">
+                Customer Details
+            </h5>
+
+            <div class="mb-3">
+
+                <label for="mobile" class="form-label">
+                    Customer Mobile Number
+                </label>
+
+                <input
+                    type="tel"
+                    class="form-control"
+                    id="mobile"
+                    maxlength="10"
+                    pattern="[6-9][0-9]{9}"
+                    placeholder="Enter 10-digit mobile number"
+                    required
+                >
+
+            </div>
+
+
+            <hr>
+
+
+            <!-- STORE DETAILS -->
+
+            <h5 class="mb-3">
+                Store Details
+            </h5>
+
+            <div class="row">
+
+                <div class="col-12 col-md-6 mb-3">
+
+                    <label for="storeId" class="form-label">
+                        Store ID
+                    </label>
+
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="storeId"
+                        value="STORE001"
+                        required
+                    >
+
+                </div>
+
+                <div class="col-12 col-md-6 mb-3">
+
+                    <label for="tillId" class="form-label">
+                        Till ID
+                    </label>
+
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="tillId"
+                        value="TILL001"
+                        required
+                    >
+
+                </div>
+
+            </div>
+
+
+            <div class="mb-3">
+
+                <label for="businessDate" class="form-label">
+                    Business Date
+                </label>
+
+                <input
+                    type="date"
+                    class="form-control"
+                    id="businessDate"
+                    required
+                >
+
+            </div>
+
+
+            <hr>
+
+
+            <!-- PRODUCT DETAILS -->
+
+            <h5 class="mb-3">
+                Product Details
+            </h5>
+
+            <div class="mb-3">
+
+                <label for="skuId" class="form-label">
+                    Product SKU
+                </label>
+
+                <input
+                    type="text"
+                    class="form-control"
+                    id="skuId"
+                    placeholder="Example: SKU001"
+                    required
+                >
+
+            </div>
+
+
+            <div class="row">
+
+                <div class="col-12 col-md-6 mb-3">
+
+                    <label for="quantity" class="form-label">
+                        Return Quantity
+                    </label>
+
+                    <input
+                        type="number"
+                        class="form-control"
+                        id="quantity"
+                        min="1"
+                        step="1"
+                        value="1"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="col-12 col-md-6 mb-3">
+
+                    <label for="unitPrice" class="form-label">
+                        Unit Price (₹)
+                    </label>
+
+                    <input
+                        type="number"
+                        class="form-control"
+                        id="unitPrice"
+                        min="0.01"
+                        step="0.01"
+                        placeholder="Example: 500.00"
+                        required
+                    >
+
+                </div>
+
+            </div>
+
+
+            <hr>
+
+
+            <!-- MANAGER APPROVAL -->
+
+            <h5 class="mb-3">
+                Manager Approval
+            </h5>
+
+            <p class="text-muted small">
+                Required when the individual return amount is above ₹1,000.
+            </p>
+
+
+            <div class="mb-3">
+
+                <label for="managerId" class="form-label">
+                    Manager ID
+                </label>
+
+                <input
+                    type="text"
+                    class="form-control"
+                    id="managerId"
+                    placeholder="Enter manager ID if required"
+                >
+
+            </div>
+
+
+            <div class="mb-3">
+
+                <label for="managerPin" class="form-label">
+                    Manager PIN
+                </label>
+
+                <input
+                    type="password"
+                    class="form-control"
+                    id="managerPin"
+                    placeholder="Enter manager PIN if required"
+                >
+
+            </div>
+
+
+            <!-- ACTION BUTTONS -->
+
+            <div class="d-flex flex-wrap gap-2">
+
+                <button
+                    type="submit"
+                    class="btn btn-primary">
+
+                    Process No-Receipt Return
+
+                </button>
+
+                <a
+                    href="#dashboard"
+                    class="btn btn-secondary"
+                    data-page="dashboard">
+
+                    Cancel
+
+                </a>
+
+            </div>
+
+        </form>
+
+
+        <!-- RESPONSE MESSAGE -->
+
+        <div
+            id="noReceiptReturnMessage"
+            class="mt-4"
+            role="status"
+            aria-live="polite">
+        </div>
+
+    </div>
+
+</div>
