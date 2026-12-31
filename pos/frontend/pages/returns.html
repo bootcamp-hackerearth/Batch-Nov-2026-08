@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RetailGrid | Returns</title>
+
+    <!-- Bootstrap 5 -->
+    <link rel="stylesheet" href="../vendor/bootstrap/bootstrap.min.css">
+
+    <!-- Shared RetailGrid theme -->
+    <link rel="stylesheet" href="../css/common.css">
+</head>
+<body>
+
+    <!-- Day 32 Assignment 1: responsive navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="../index.html">RetailGrid</a>
+
+            <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse" data-bs-target="#navMenu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navMenu">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="../index.html">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="transactions.html">Transactions</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" aria-current="page"
+                            href="returns.html">Returns</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Day 31 Assignment 1: sidebar + main grid -->
+    <div class="container mt-4">
+        <div class="row g-3">
+
+            <!-- Sidebar -->
+            <nav class="col-12 col-md-4" aria-label="Sidebar navigation">
+                <ul class="list-unstyled bg-dark text-white p-3 mb-0">
+                    <li>
+                        <a class="d-block text-white text-decoration-none p-2"
+                            href="../index.html">Dashboard</a>
+                    </li>
+                    <li>
+                        <a class="d-block text-white text-decoration-none p-2"
+                            href="transactions.html">Transactions</a>
+                    </li>
+                    <li>
+                        <a class="d-block bg-primary text-white text-decoration-none p-2"
+                            aria-current="page" href="returns.html">Returns</a>
+                    </li>
+                    <li>
+                        <a class="d-block text-white text-decoration-none p-2"
+                            href="no_receipt_returns.html">No-Receipt Returns</a>
+                    </li>
+                    <li>
+                        <a class="d-block text-white text-decoration-none p-2"
+                            href="sync.html">Synchronization</a>
+                    </li>
+                    <li>
+                        <a class="d-block text-white text-decoration-none p-2"
+                            href="reconciliation.html">Reconciliation</a>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- Main content -->
+            <main class="col-12 col-md-8">
+                <h1 class="mb-1">Receipt Return</h1>
+                <p class="text-muted">
+                    Process a customer return using the original transaction details.
+                </p>
+
+                <!-- Day 32 Assignment 2: card -->
+                <div class="card mt-4">
+                    <div class="card-body p-4">
+                        <h2 class="h4 card-title mb-1">Receipt Return</h2>
+                        <p class="card-subtitle mb-4 text-muted">
+                            Transaction Details
+                        </p>
+
+                        <!-- Day 32 Assignment 3: form controls -->
+                        <form id="returnForm">
+
+                            <div class="mb-3">
+                                <label class="form-label" for="txn_id">
+                                    Transaction ID
+                                </label>
+                                <input class="form-control" id="txn_id"
+                                    type="text" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label" for="line_no">
+                                    Transaction Line Number
+                                </label>
+                                <input class="form-control" id="line_no"
+                                    type="number" min="1" value="1" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label" for="qty">
+                                    Return Quantity
+                                </label>
+                                <input class="form-control" id="qty"
+                                    type="number" min="1" value="1" required>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label" for="refund_tender">
+                                    Refund Method
+                                </label>
+                                <select class="form-select" id="refund_tender" required>
+                                    <option value="" selected disabled>
+                                        Select payment method
+                                    </option>
+                                    <option value="cash">Cash</option>
+                                    <option value="card">Card</option>
+                                    <option value="upi">UPI</option>
+                                </select>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary">
+                                Process Return
+                            </button>
+                            <button type="reset" id="resetBtn"
+                                class="btn btn-outline-secondary">
+                                Cancel
+                            </button>
+                        </form>
+
+                        <p id="returnMsg" class="mt-3 mb-0"
+                            role="status" aria-live="polite"></p>
+                    </div>
+                </div>
+            </main>
+
+        </div>
+    </div>
+
+    <!-- Bootstrap JS for navbar collapse -->
+    <script src="../vendor/bootstrap/bootstrap.bundle.min.js"></script>
+
+    <!-- Existing return form logic -->
+    <script src="../js/returns.js"></script>
+</body>
+</html>
