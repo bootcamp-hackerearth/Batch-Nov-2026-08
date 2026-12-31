@@ -1,4 +1,3 @@
-
 import os
 from pathlib import Path
 from sqlalchemy.engine import URL
@@ -117,6 +116,12 @@ def no_receipt_returns_page():
 @app.route("/void", methods=["GET"])
 def void_page():
     return render_template("void.html")
+
+
+# Offline Sync page
+@app.route("/sync", methods=["GET"])
+def sync_page():
+    return render_template("sync.html")
 
 
 # ==========================================
