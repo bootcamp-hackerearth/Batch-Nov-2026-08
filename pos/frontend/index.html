@@ -36,8 +36,7 @@
             <nav class="main-navbar">
 
                 <a class="navbar-brand fw-bold"
-                    href="#dashboard"
-                    data-page="dashboard">
+                    href="index.html">
 
                     <span class="brand-icon">RG</span>
 
@@ -103,8 +102,7 @@
 
                 <a class="sidebar-link active"
                     aria-current="page"
-                    href="#dashboard"
-                    data-page="dashboard">
+                    href="index.html">
 
                     <span aria-hidden="true">▦</span>
                     Dashboard
@@ -112,8 +110,7 @@
                 </a>
 
                 <a class="sidebar-link"
-                    href="#transactions"
-                    data-page="transactions">
+                    href="pages/transactions.html">
 
                     <span aria-hidden="true">▤</span>
                     Transactions
@@ -121,8 +118,7 @@
                 </a>
 
                 <a class="sidebar-link"
-                    href="#returns"
-                    data-page="returns">
+                    href="pages/returns.html">
 
                     <span aria-hidden="true">↩</span>
                     Returns
@@ -130,8 +126,7 @@
                 </a>
 
                 <a class="sidebar-link"
-                    href="#no_receipt_returns"
-                    data-page="no_receipt_returns">
+                    href="pages/no_receipt_returns.html">
 
                     <span aria-hidden="true">▣</span>
                     No-Receipt Returns
@@ -139,8 +134,7 @@
                 </a>
 
                 <a class="sidebar-link"
-                    href="#sync"
-                    data-page="sync">
+                    href="pages/sync.html">
 
                     <span aria-hidden="true">⟳</span>
                     Synchronization
@@ -148,8 +142,7 @@
                 </a>
 
                 <a class="sidebar-link"
-                    href="#reconciliation"
-                    data-page="reconciliation">
+                    href="pages/reconciliation.html">
 
                     <span aria-hidden="true">≡</span>
                     Reconciliation
@@ -161,18 +154,61 @@
         </aside>
 
 
-        <!-- DYNAMIC MAIN CONTENT -->
-        <main class="app-main"
-            id="mainContent"
-            tabindex="-1"
-            aria-live="polite">
+        <!-- MAIN CONTENT -->
+        <main class="app-main" id="mainContent">
 
             <section class="page-heading">
+                <h1 class="page-title">POS Dashboard</h1>
+                <p class="text-secondary">
+                    Welcome to POS &amp; In-Store Transaction Management.
+                </p>
+            </section>
 
-                <h1 class="page-title">
-                    Loading Dashboard...
-                </h1>
+            <section class="dashboard-grid">
+                <div class="card dashboard-card">
+                    <div class="card-body">
+                        <h2 class="card-title">Total Transactions</h2>
+                        <p class="dashboard-number" id="totalTransactions">--</p>
+                        <p class="text-secondary mb-0">Transaction records</p>
+                    </div>
+                </div>
 
+                <div class="card dashboard-card">
+                    <div class="card-body">
+                        <h2 class="card-title">Transaction Lines</h2>
+                        <p class="dashboard-number" id="totalTransactionLines">--</p>
+                        <p class="text-secondary mb-0">Total transaction items</p>
+                    </div>
+                </div>
+
+                <div class="card dashboard-card">
+                    <div class="card-body">
+                        <h2 class="card-title">Tenders</h2>
+                        <p class="dashboard-number" id="totalTenders">--</p>
+                        <p class="text-secondary mb-0">Payment records</p>
+                    </div>
+                </div>
+
+                <div class="card dashboard-card">
+                    <div class="card-body">
+                        <h2 class="card-title">Approvals</h2>
+                        <p class="dashboard-number" id="totalApprovals">--</p>
+                        <p class="text-secondary mb-0">Manager approval records</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card dashboard-card quick-actions-card">
+                <div class="card-body">
+                    <h2 class="section-title mb-3">Quick Actions</h2>
+                    <div class="quick-actions-grid">
+                        <a href="pages/transactions.html" class="btn btn-primary">Create Transaction</a>
+                        <a href="pages/returns.html" class="btn btn-outline-primary">Process Return</a>
+                        <a href="pages/no_receipt_returns.html" class="btn btn-outline-primary">No-Receipt Return</a>
+                        <a href="pages/sync.html" class="btn btn-outline-primary">Synchronize Data</a>
+                        <a href="pages/reconciliation.html" class="btn btn-outline-primary">View Reconciliation</a>
+                    </div>
+                </div>
             </section>
 
         </main>
@@ -246,9 +282,6 @@
 
     <!-- BOOTSTRAP JAVASCRIPT -->
     <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
-
-    <!-- COMMON POS JAVASCRIPT -->
-    <script src="js/app.js"></script>
 
 </body>
 

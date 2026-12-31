@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>POS | Create Transaction</title>
+  <link rel="stylesheet" href="../css/common.css">
+  <link rel="stylesheet" href="../css/transactions.css">
+</head>
+<body>
+  <h2>Create Transaction</h2>
+  <p>Select products, add them to the cart and complete the sale.</p>
+
+  <form id="saleForm">
+    <fieldset>
+      <legend>Transaction Details</legend>
+      <label for="store_id">Store ID:</label>
+      <input id="store_id" type="text" required value="S001" placeholder="S001">
+
+      <label for="till_id">Till ID:</label>
+      <input id="till_id" type="text" required value="T01" placeholder="T01">
+
+      <label for="cashier_id">Cashier ID:</label>
+      <input id="cashier_id" type="text" required value="C01" placeholder="C01"><br><br>
+
+      <label for="business_date">Business Date:</label>
+      <input id="business_date" type="date" required>
+
+      <label for="status">Transaction Status:</label>
+      <select id="status">
+        <option value="completed" selected>Completed</option>
+        <option value="open">Open</option>
+      </select>
+
+      <input id="offline" type="checkbox">
+      <label for="offline">Offline transaction</label>
+    </fieldset><br>
+
+    <!-- Product Catalogue / Add Item -->
+    <fieldset>
+      <legend>Add Product to Cart</legend>
+      <label for="sku_id">SKU ID:</label>
+      <input id="sku_id" type="text" required minlength="2" value="01" placeholder="01">
+
+      <label for="unit_price">Unit Price (Rs):</label>
+      <input id="unit_price" type="number" required min="0.01" step="0.01" value="1180.00">
+
+      <label for="qty">Qty:</label>
+      <input id="qty" type="number" required min="1" value="1">
+
+      <label for="disc">Discount %:</label>
+      <input id="disc" type="number" min="0" max="100" value="0">
+
+      <label for="tax_rate">Tax %:</label>
+      <select id="tax_rate" required>
+        <option value="5">5%</option>
+        <option value="12">12%</option>
+        <option value="18" selected>18%</option>
+        <option value="28">28%</option>
+      </select>
+
+      <button type="button" id="addBtn">Add to Cart</button>
+    </fieldset><br>
+
+    <!-- Shopping Cart -->
+    <fieldset>
+      <legend>Shopping Cart</legend>
+      <table border="1" cellpadding="6" width="100%">
+        <thead>
+          <tr>
+            <th>Line</th>
+            <th>SKU ID</th>
+            <th>Unit Price</th>
+            <th>Qty</th>
+            <th>Discount %</th>
+            <th>Tax %</th>
+            <th>Line Total</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="cartBody">
+          <tr><td colspan="8">Your cart is empty. Add products above.</td></tr>
+        </tbody>
+      </table>
+    </fieldset><br>
+
+    <!-- Payment Details -->
+    <fieldset>
+      <legend>Payment Details</legend>
+      <label for="method">Payment Method:</label>
+      <select id="method" required>
+        <option value="cash" selected>Cash</option>
+        <option value="card">Card</option>
+        <option value="upi">UPI</option>
+        <option value="gift_card">Gift Card</option>
+      </select>
+
+      <label for="amount">Payment Amount (Rs):</label>
+      <input id="amount" type="number" required min="0.01" step="0.01" placeholder="Enter payment amount">
+
+      <label for="reference">Payment Reference:</label>
+      <input id="reference" type="text" placeholder="Required for card, UPI and gift card">
+    </fieldset><br>
+
+    <!-- Manager Approval -->
+    <fieldset>
+      <legend>Manager Approval (if line discount &gt; 10% or total &gt; 15%)</legend>
+      <label for="manager_id">Manager ID:</label>
+      <input id="manager_id" type="text" placeholder="M01">
+
+      <label for="manager_pin">Manager PIN:</label>
+      <input id="manager_pin" type="password" placeholder="1234">
+
+      <label for="reason_code">Reason Code:</label>
+      <select id="reason_code">
+        <option value="">Select reason</option>
+        <option value="price_match">Price Match</option>
+        <option value="damaged">Damaged</option>
+        <option value="loyalty_goodwill">Loyalty Goodwill</option>
+        <option value="other">Other</option>
+      </select>
+    </fieldset><br>
+
+    <!-- Transaction Summary -->
+    <fieldset>
+      <legend>Transaction Summary</legend>
+      <p>Subtotal: Rs.<span id="subTotal">0.00</span></p>
+      <p>Discount: Rs.<span id="discTotal">0.00</span></p>
+      <p>Tax: Rs.<span id="taxTotal">0.00</span></p>
+      <p><strong>Grand Total: Rs.<span id="grandTotal">0.00</span></strong></p>
+    </fieldset><br>
+
+    <button type="submit">Submit Transaction</button>
+    <button type="reset" id="resetBtn">Reset Form</button>
+    <a href="dashboard.html">Back to Dashboard</a>
+  </form>
+
+  <p id="saleMsg"></p>
+
+  <!-- Transaction History -->
+  <fieldset>
+    <legend>Transaction History</legend>
+    <table border="1" cellpadding="6" width="100%">
+      <thead>
+        <tr>
+          <th>Transaction ID</th>
+          <th>Business Date</th>
+          <th>Cashier</th>
+          <th>Grand Total</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="historyBody">
+        <tr><td colspan="5">No transactions created in this session yet.</td></tr>
+      </tbody>
+    </table>
+  </fieldset>
+
+  <script src="../js/transactions.js"></script>
+</body>
+</html>
