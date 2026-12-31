@@ -1,0 +1,12 @@
+Accessibility & HTML Review
+
+Checks:
+
+Keyboard: Tab/Enter reaches every input, button, link
+<label for="id"> on all form inputs
+Sufficient colour contrast
+:focus outline never removed
+alt text on images; clear error/success messages
+
+
+RET-CP-02: transactions.html and returns.html pass — labels on all inputs, clear status messages.

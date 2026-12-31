@@ -1,0 +1,8 @@
+Pages: S3-T02_hands_on.html, S3-T05_hands_on.html, transactions.html
+
+Checked: Tab navigation, <label for> on all inputs, contrast, focus visibility
+
+Fixes / Confirmed:
+
+transactions.html: all inputs labelled; tab order correct (Add to Cart → Submit → Reset → Back)
+Added aria-live="polite" + clear status text on #saleMsg / #returnMsg for screen reader announcements
