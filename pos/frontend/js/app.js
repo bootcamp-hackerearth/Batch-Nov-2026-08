@@ -5,6 +5,20 @@
 ========================================== */
 
 window.API_BASE_URL = "http://127.0.0.1:5000/api/v1";
+window.apiFetch = function (url, options = {}) {
+    const token = sessionStorage.getItem("posAccessToken");
+
+    const headers = new Headers(options.headers || {});
+
+    if (token) {
+        headers.set("Authorization", `Bearer ${token}`);
+    }
+
+    return fetch(url, {
+        ...options,
+        headers
+    });
+};
 
 const API_BASE_URL = window.API_BASE_URL;
 

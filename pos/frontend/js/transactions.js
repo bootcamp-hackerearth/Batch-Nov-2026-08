@@ -5,7 +5,7 @@
    TRANSACTION HISTORY AND VOID
 ========================================== */
 
-const API_BASE_URL = "http://127.0.0.1:5000/api/v1";
+// const API_BASE_URL = "http://127.0.0.1:5000/api/v1";
 
 const form = document.getElementById("transactionForm");
 
@@ -1196,9 +1196,8 @@ async function loadTransactionHistory(page = 1) {
 
     try {
 
-        const response = await fetch(
-            `${API_BASE_URL}/transactions?page=${page}&per_page=${HISTORY_PAGE_SIZE}`
-        );
+        const response = await window.apiFetch(
+             `${window.API_BASE_URL}/transactions?page=${page}&per_page=${HISTORY_PAGE_SIZE}`);
 
         const data = await response.json();
 
@@ -1218,8 +1217,9 @@ async function loadTransactionHistory(page = 1) {
         ) {
 
             throw new Error(
-                "Unexpected transaction history response."
-            );
+                data.message ||
+                data.error ||
+                `Unable to load transaction history. Status: ${response.status}`);
 
         }
 
@@ -1382,10 +1382,9 @@ async function viewTransactionDetails(txnId) {
 
     try {
 
-        const response = await fetch(
-            `${API_BASE_URL}/transactions/${encodeURIComponent(txnId)}`
-        );
-
+        const response = await window.apiFetch(
+    `${window.API_BASE_URL}/transactions/${encodeURIComponent(txnId)}`
+);
         const data = await response.json();
 
         if (!response.ok) {
