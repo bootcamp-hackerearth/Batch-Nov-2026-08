@@ -1,0 +1,123 @@
+
+<section class="returns-page">
+
+    <div class="page-heading mb-4">
+        <h2>Product Returns</h2>
+        <p class="text-muted">
+            Process product returns using an existing transaction ID.
+        </p>
+    </div>
+
+    <div class="card return-card">
+        <div class="card-body">
+
+            <h5 class="card-title mb-4">Return Details</h5>
+
+            <form id="returnForm">
+
+                <!-- Transaction ID -->
+                <div class="mb-3">
+                    <label for="returnTxnId" class="form-label">
+                        Transaction ID
+                    </label>
+
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="returnTxnId"
+                        placeholder="Enter transaction ID"
+                        required
+                    >
+                </div>
+
+                <div class="row">
+
+                    <!-- Line Number -->
+                    <div class="col-md-6 mb-3">
+                        <label for="returnLineNo" class="form-label">
+                            Product Line Number
+                        </label>
+
+                        <input
+                            type="number"
+                            class="form-control"
+                            id="returnLineNo"
+                            min="1"
+                            step="1"
+                            placeholder="Example: 1"
+                            required
+                        >
+                    </div>
+
+                    <!-- Quantity -->
+                    <div class="col-md-6 mb-3">
+                        <label for="returnQty" class="form-label">
+                            Return Quantity
+                        </label>
+
+                        <input
+                            type="number"
+                            class="form-control"
+                            id="returnQty"
+                            min="1"
+                            step="1"
+                            placeholder="Enter quantity"
+                            required
+                        >
+                    </div>
+
+                </div>
+
+                <!-- Refund Method -->
+                <div class="mb-4">
+                    <label for="refundMethod" class="form-label">
+                        Refund Method
+                    </label>
+
+                    <select
+                        class="form-select"
+                        id="refundMethod"
+                        required
+                    >
+                        <option value="">Select refund method</option>
+                        <option value="cash">Cash</option>
+                        <option value="card">Card</option>
+                        <option value="upi">UPI</option>
+                        <option value="gift_card">Gift Card</option>
+                    </select>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="d-flex gap-2">
+
+                    <button
+                        type="submit"
+                        class="btn btn-warning"
+                        id="returnButton"
+                    >
+                        Process Return
+                    </button>
+
+                    <button
+                        type="reset"
+                        class="btn btn-outline-secondary"
+                    >
+                        Clear
+                    </button>
+
+                </div>
+
+                <!-- Status Message -->
+                <div
+                    id="returnStatus"
+                    class="mt-4"
+                    role="status"
+                    aria-live="polite"
+                ></div>
+
+            </form>
+
+        </div>
+    </div>
+
+</section>

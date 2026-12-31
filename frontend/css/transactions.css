@@ -1,0 +1,161 @@
+
+/* ==========================================
+   RETAILGRID - TRANSACTIONS PAGE
+========================================== */
+
+.transaction-container {
+    width: 100%;
+    max-width: none;
+    margin: 15px 0 25px;
+}
+
+.transaction-card {
+    width: 100%;
+    border: 1px solid var(--border-color);
+    border-radius: 9px;
+    overflow: hidden;
+}
+
+.transaction-card .card-body {
+    padding: 16px;
+}
+
+.transaction-card .section-title {
+    color: var(--secondary-color);
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.transaction-card .form-label {
+    color: var(--text-color);
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.transaction-card .form-control,
+.transaction-card .form-select {
+    min-height: 38px;
+    border-color: var(--border-color);
+    font-size: 0.9rem;
+}
+
+.transaction-card .form-control:focus,
+.transaction-card .form-select:focus {
+    border-color: var(--secondary-color);
+    box-shadow: 0 0 0 0.2rem rgba(109, 40, 217, 0.12);
+}
+
+.transaction-card input[readonly] {
+    background-color: #f8f8fb;
+}
+
+.transaction-card input:disabled {
+    cursor: not-allowed;
+}
+
+.transaction-card .form-check-label {
+    font-size: 0.85rem;
+    color: var(--text-color);
+}
+
+/* Shopping cart */
+
+#cartItems td,
+.transaction-card table th {
+    font-size: 0.85rem;
+    vertical-align: middle;
+}
+
+.transaction-card table th {
+    white-space: nowrap;
+    background-color: #f8f7fc;
+    font-weight: 600;
+}
+
+#cartItems .remove-cart-item {
+    white-space: nowrap;
+}
+
+/* Transaction summary */
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 5px;
+    font-size: 0.88rem;
+}
+
+.grand-total-row {
+    font-size: 1rem;
+    color: var(--primary-color);
+    padding-top: 3px;
+}
+
+.transaction-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.transaction-actions .btn {
+    min-height: 38px;
+    font-size: 0.88rem;
+}
+
+#transactionMessage {
+    overflow-wrap: anywhere;
+}
+
+/* Keyboard accessibility */
+
+.transaction-container button:focus-visible,
+.transaction-container input:focus-visible,
+.transaction-container select:focus-visible {
+    outline: 3px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
+/* Tablet */
+
+@media (max-width: 768px) {
+    .transaction-card .card-body {
+        padding: 13px;
+    }
+
+    .transaction-actions {
+        align-items: stretch;
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 520px) {
+    .transaction-actions {
+        flex-direction: column;
+    }
+
+    .transaction-actions .btn {
+        width: 100%;
+    }
+
+    .transaction-card .card-body {
+        padding: 12px;
+    }
+}
+
+
+#voidTransactionSection {
+    max-width: 850px;
+}
+
+#voidTransactionSection .btn-danger {
+    min-height: 38px;
+}
+
+#voidTransactionMessage {
+    overflow-wrap: anywhere;
+}

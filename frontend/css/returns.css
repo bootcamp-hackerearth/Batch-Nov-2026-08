@@ -1,0 +1,58 @@
+
+.returns-page {
+    padding: 1rem;
+}
+
+.returns-page .page-heading h2 {
+    color: var(--text-color);
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+}
+
+.returns-page .page-heading p {
+    margin-bottom: 0;
+}
+
+.return-card {
+    max-width: 850px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.return-card .card-title {
+    color: var(--text-color);
+    font-weight: 600;
+}
+
+.return-card .form-label {
+    font-weight: 500;
+    color: var(--text-color);
+}
+
+.return-card .form-control,
+.return-card .form-select {
+    min-height: 42px;
+}
+
+.return-card button {
+    min-width: 120px;
+}
+
+#returnStatus {
+    font-weight: 500;
+}
+
+@media (max-width: 576px) {
+    .returns-page {
+        padding: 0.5rem;
+    }
+
+    .return-card .card-body {
+        padding: 1rem;
+    }
+
+    .return-card button {
+        min-width: auto;
+    }
+}

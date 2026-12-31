@@ -1,0 +1,263 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+        content="RetailGrid POS Central - Point of Sale and In-Store Transaction Management">
+
+    <title>RetailGrid | Dashboard</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link rel="stylesheet"
+        href="vendor/bootstrap/bootstrap.min.css">
+
+    <!-- Common CSS -->
+    <link rel="stylesheet"
+        href="css/common.css">
+
+    <!-- Page-specific CSS -->
+    <link rel="stylesheet"
+        href="css/dashboard.css"
+        id="pageStylesheet">
+
+</head>
+
+<body>
+
+    <div class="app-layout">
+
+        <!-- HEADER -->
+        <header class="app-header">
+
+            <nav class="main-navbar">
+
+                <a class="navbar-brand fw-bold"
+                    href="#dashboard"
+                    data-page="dashboard">
+
+                    <span class="brand-icon">RG</span>
+
+                    <span>RetailGrid</span>
+
+                </a>
+
+                <div class="header-actions">
+
+                    <span class="badge rounded-pill bg-success"
+                        id="connectionBadge">
+                        Checking...
+                    </span>
+
+                    <div class="header-user">
+
+                        <div class="user-avatar"
+                            aria-hidden="true">
+                            <span>U</span>
+                        </div>
+
+                        <div class="user-details">
+
+                            <span class="user-name"
+                                id="userName">
+                                User
+                            </span>
+
+                            <span class="user-role"
+                                id="userRole">
+                                Employee
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <button type="button"
+                        class="btn btn-outline-danger btn-sm"
+                        id="logoutButton">
+
+                        <span aria-hidden="true">↪</span>
+                        Logout
+
+                    </button>
+
+                </div>
+
+            </nav>
+
+        </header>
+
+
+        <!-- SIDEBAR -->
+        <aside class="app-sidebar">
+
+            <h2 class="sidebar-heading">
+                MAIN MENU
+            </h2>
+
+            <nav class="sidebar-navigation"
+                aria-label="Main navigation">
+
+                <a class="sidebar-link active"
+                    aria-current="page"
+                    href="#dashboard"
+                    data-page="dashboard">
+
+                    <span aria-hidden="true">▦</span>
+                    Dashboard
+
+                </a>
+
+                <a class="sidebar-link"
+                    href="#transactions"
+                    data-page="transactions">
+
+                    <span aria-hidden="true">▤</span>
+                    Transactions
+
+                </a>
+
+                <a class="sidebar-link"
+                    href="#returns"
+                    data-page="returns">
+
+                    <span aria-hidden="true">↩</span>
+                    Returns
+
+                </a>
+
+                <a class="sidebar-link"
+                    href="#no_receipt_returns"
+                    data-page="no_receipt_returns">
+
+                    <span aria-hidden="true">▣</span>
+                    No-Receipt Returns
+
+                </a>
+
+                <a class="sidebar-link"
+                    href="#sync"
+                    data-page="sync">
+
+                    <span aria-hidden="true">⟳</span>
+                    Synchronization
+
+                </a>
+
+                <a class="sidebar-link"
+                    href="#reconciliation"
+                    data-page="reconciliation">
+
+                    <span aria-hidden="true">≡</span>
+                    Reconciliation
+
+                </a>
+
+            </nav>
+
+        </aside>
+
+
+        <!-- DYNAMIC MAIN CONTENT -->
+        <main class="app-main"
+            id="mainContent"
+            tabindex="-1"
+            aria-live="polite">
+
+            <section class="page-heading">
+
+                <h1 class="page-title">
+                    Loading Dashboard...
+                </h1>
+
+            </section>
+
+        </main>
+
+
+        <!-- FOOTER -->
+        <footer class="site-footer">
+
+            <p>
+                &copy; 2026 RetailGrid.
+                All rights reserved.
+            </p>
+
+        </footer>
+
+    </div>
+
+
+    <!-- FLOATING HELP BUTTON -->
+    <button
+        type="button"
+        class="floating-help-button"
+        id="openHelpModal"
+        aria-label="Open help information">
+
+        Help ?
+
+    </button>
+
+
+    <!-- HELP MODAL -->
+    <div class="modal-overlay"
+        id="helpModal"
+        hidden>
+
+        <div class="modal-content-box"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modalTitle"
+            aria-describedby="modalDescription"
+            tabindex="-1">
+
+            <button
+                type="button"
+                class="modal-close-button"
+                id="closeHelpModal"
+                aria-label="Close help window">
+
+                &times;
+
+            </button>
+
+            <h2 id="modalTitle">
+                RetailGrid Help
+            </h2>
+
+            <p id="modalDescription">
+
+                Welcome to RetailGrid POS Central!
+
+                Use the sidebar to navigate between transactions,
+                returns, synchronization and reconciliation.
+
+            </p>
+
+            <button
+                type="button"
+                class="btn btn-primary"
+                id="modalOkButton">
+
+                Got it
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- BOOTSTRAP JAVASCRIPT -->
+    <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
+
+    <!-- COMMON POS JAVASCRIPT -->
+    <script src="js/app.js"></script>
+
+</body>
+
+</html>

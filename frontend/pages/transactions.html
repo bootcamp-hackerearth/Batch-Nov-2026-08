@@ -1,0 +1,454 @@
+
+<section class="page-heading">
+    <h1 class="page-title">Create Transaction</h1>
+    <p>Add items to the cart and complete the sale.</p>
+</section>
+
+<div class="transaction-container">
+
+    <form id="transactionForm">
+
+        <!-- Transaction Details -->
+        <div class="card transaction-card mb-3">
+            <div class="card-body">
+                <h2 class="section-title">Transaction Details</h2>
+
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <label class="form-label" for="storeId">Store ID</label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="storeId"
+                            value="S001"
+                            readonly
+                        >
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label" for="tillId">Till ID</label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="tillId"
+                            value="T01"
+                            readonly
+                        >
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label" for="cashierId">
+                            Cashier ID *
+                        </label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="cashierId"
+                            name="cashier_id"
+                            placeholder="Example: CASHIER001"
+                            maxlength="50"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label" for="businessDate">
+                            Business Date
+                        </label>
+                        <input
+                            type="date"
+                            class="form-control"
+                            id="businessDate"
+                            readonly
+                        >
+                    </div>
+
+                    <div class="col-md-6 d-flex align-items-end">
+                        <div class="form-check mb-2">
+                            <input
+                                class="form-check-input"
+                                type="checkbox"
+                                id="offlineTransaction"
+                                disabled
+                            >
+                            <label
+                                class="form-check-label"
+                                for="offlineTransaction"
+                            >
+                                Offline transaction (not enabled here)
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Item -->
+        <div class="card transaction-card mb-3">
+            <div class="card-body">
+                <h2 class="section-title">Add Item</h2>
+
+                <div class="row g-2 align-items-end">
+
+                    <div class="col-lg-3 col-md-6">
+                        <label class="form-label" for="newSkuId">
+                            SKU ID *
+                        </label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="newSkuId"
+                            placeholder="Enter SKU ID"
+                            maxlength="100"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-lg-2 col-md-6">
+                        <label class="form-label" for="newItemPrice">
+                            Unit Price (₹) *
+                        </label>
+                        <input
+                            type="number"
+                            class="form-control"
+                            id="newItemPrice"
+                            min="0.01"
+                            step="0.01"
+                            placeholder="0.00"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-lg-2 col-md-4">
+                        <label class="form-label" for="newItemQty">
+                            Quantity *
+                        </label>
+                        <input
+                            type="number"
+                            class="form-control"
+                            id="newItemQty"
+                            min="1"
+                            step="1"
+                            value="1"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-lg-2 col-md-4">
+                        <label class="form-label" for="newItemDiscount">
+                            Discount %
+                        </label>
+                        <input
+                            type="number"
+                            class="form-control"
+                            id="newItemDiscount"
+                            min="0"
+                            max="10"
+                            step="0.01"
+                            value="0"
+                        >
+                    </div>
+
+                    <div class="col-lg-2 col-md-4">
+                        <label class="form-label" for="newItemTax">
+                            Tax Rate *
+                        </label>
+                        <select
+                            class="form-select"
+                            id="newItemTax"
+                            required
+                        >
+                            <option value="">Select tax</option>
+                            <option value="5">5%</option>
+                            <option value="12" selected>12%</option>
+                            <option value="18">18%</option>
+                            <option value="28">28%</option>
+                        </select>
+                    </div>
+
+                    <div class="col-lg-1 col-md-12">
+                        <button
+                            type="button"
+                            class="btn btn-primary w-100"
+                            id="addItemButton"
+                        >
+                            Add
+                        </button>
+                    </div>
+
+                </div>
+
+                <p class="small text-muted mt-2 mb-0">
+                    Enter product details and add the item to your cart.
+                </p>
+            </div>
+        </div>
+
+        <!-- Shopping Cart -->
+        <div class="card transaction-card mb-3">
+            <div class="card-body">
+                <h2 class="section-title">Shopping Cart</h2>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>SKU ID</th>
+                                <th>Unit Price</th>
+                                <th>Quantity</th>
+                                <th>Discount %</th>
+                                <th>Tax Rate</th>
+                                <th>Line Total</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="cartItems">
+                            <tr id="emptyCartRow">
+                                <td colspan="7" class="text-center text-muted">
+                                    Your cart is empty. Add items above.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Details -->
+        <div class="card transaction-card mb-3">
+            <div class="card-body">
+                <h2 class="section-title">Payment Details</h2>
+
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <label for="paymentMethod" class="form-label">
+                            Payment Method *
+                        </label>
+                        <select
+                            class="form-select"
+                            id="paymentMethod"
+                            required
+                        >
+                            <option value="cash">Cash</option>
+                            <option value="card">Card</option>
+                            <option value="upi">UPI</option>
+                            <option value="gift_card">Gift Card</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="paymentAmount" class="form-label">
+                            Payment Amount (₹) *
+                        </label>
+                        <input
+                            type="number"
+                            class="form-control"
+                            id="paymentAmount"
+                            min="0.01"
+                            step="0.01"
+                            placeholder="Enter payment amount"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="paymentReference" class="form-label">
+                            Payment Reference
+                        </label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="paymentReference"
+                            placeholder="Required for card, UPI and gift card"
+                            maxlength="100"
+                        >
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Manager Approval -->
+        <div class="card transaction-card mb-3">
+            <div class="card-body">
+                <h2 class="section-title">Manager Approval</h2>
+
+                <p class="text-secondary small">
+                    Required when the discount exceeds the permitted limits.
+                </p>
+
+                <div class="row g-2">
+                    <div class="col-md-6">
+                        <label for="managerId" class="form-label">
+                            Manager ID
+                        </label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="managerId"
+                            placeholder="Enter manager ID"
+                        >
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="approvalReason" class="form-label">
+                            Reason Code
+                        </label>
+                        <select
+                            class="form-select"
+                            id="approvalReason"
+                        >
+                            <option value="">Select reason</option>
+                            <option value="price_match">Price Match</option>
+                            <option value="damaged">Damaged Product</option>
+                            <option value="loyalty_goodwill">Loyalty Goodwill</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transaction Summary -->
+        <div class="card transaction-card mb-3">
+            <div class="card-body">
+                <h2 class="section-title">Transaction Summary</h2>
+
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span id="summarySubtotal">₹0.00</span>
+                </div>
+
+                <div class="summary-row">
+                    <span>Discount</span>
+                    <span id="summaryDiscount">₹0.00</span>
+                </div>
+
+                <div class="summary-row">
+                    <span>Tax (estimated)</span>
+                    <span id="summaryTax">₹0.00</span>
+                </div>
+
+                <hr>
+
+                <div class="summary-row grand-total-row">
+                    <strong>Grand Total (estimated)</strong>
+                    <strong id="summaryGrandTotal">₹0.00</strong>
+                </div>
+
+                <small class="text-muted">
+                    The backend calculates and confirms the final transaction total.
+                </small>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="transaction-actions">
+            <button
+                type="submit"
+                class="btn btn-primary"
+                id="submitTransactionButton"
+            >
+                Submit Transaction
+            </button>
+
+            <button
+                type="reset"
+                class="btn btn-outline-secondary"
+                id="resetTransactionButton"
+            >
+                Reset Form
+            </button>
+
+            <button
+                type="button"
+                class="btn btn-outline-primary"
+                id="backToDashboardButton"
+            >
+                Back to Dashboard
+            </button>
+        </div>
+
+    </form>
+
+    <div
+        id="transactionMessage"
+        class="alert mt-3"
+        role="status"
+        aria-live="polite"
+        hidden
+    ></div>
+
+</div>
+
+
+
+<!-- Void Transaction Action -->
+<div id="voidTransactionSection" class="card transaction-card mt-3" hidden>
+    <div class="card-body">
+
+        <h2 class="section-title">Transaction Actions</h2>
+
+        <p class="text-muted small">
+            You can void this transaction if it is eligible.
+        </p>
+
+        <div class="mb-3">
+            <label for="voidManagerId" class="form-label">
+                Manager ID *
+            </label>
+            <input
+                type="text"
+                class="form-control"
+                id="voidManagerId"
+                required
+                placeholder="Enter manager ID"
+            >
+        </div>
+
+        <div class="mb-3">
+            <label for="voidManagerPin" class="form-label">
+                Manager PIN *
+            </label>
+            <input
+                type="password"
+                class="form-control"
+                id="voidManagerPin"
+                required
+                autocomplete="off"
+                placeholder="Enter manager PIN"
+            >
+        </div>
+
+        <div class="mb-3">
+            <label for="voidReasonCode" class="form-label">
+                Reason Code *
+            </label>
+            <input
+                type="text"
+                class="form-control"
+                id="voidReasonCode"
+                required
+                maxlength="100"
+                placeholder="Enter reason code"
+            >
+        </div>
+
+        <button
+            type="button"
+            class="btn btn-danger"
+            id="voidTransactionButton"
+        >
+            Void Transaction
+        </button>
+
+        <div
+            id="voidTransactionMessage"
+            class="mt-3"
+            role="status"
+            aria-live="polite"
+            hidden
+        ></div>
+
+    </div>
+</div>
