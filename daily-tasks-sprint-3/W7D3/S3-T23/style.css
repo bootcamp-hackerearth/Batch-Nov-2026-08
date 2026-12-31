@@ -1,0 +1,335 @@
+
+/* =================================
+   1. GLOBAL STYLES
+================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f7f5ff;
+    color: #333;
+    line-height: 1.5;
+}
+
+.dashboard {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.header {
+    background-color: #4b12a8;
+    color: white;
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.logo h1 {
+    font-size: 20px;
+}
+
+.logo-icon {
+    background-color: white;
+    color: #4b12a8;
+    padding: 8px;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.profile-icon {
+    background-color: #a78bfa;
+    padding: 8px;
+    border-radius: 50%;
+}
+
+/* =================================
+   2. MOBILE-FIRST SIDEBAR
+================================= */
+
+.sidebar {
+    background-color: white;
+    padding: 12px;
+    border-bottom: 1px solid #e9ddff;
+}
+
+.sidebar h2 {
+    font-size: 12px;
+    color: #777;
+    margin-bottom: 10px;
+}
+
+.sidebar nav {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 5px;
+}
+
+.sidebar nav a {
+    text-decoration: none;
+    color: #555;
+    padding: 10px 14px;
+    border-radius: 7px;
+    font-size: 14px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.sidebar nav a.active,
+.sidebar nav a:hover {
+    background-color: #4b12a8;
+    color: white;
+}
+
+/* =================================
+   3. MAIN CONTENT
+================================= */
+
+.main-content {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    padding: 20px 15px;
+}
+
+.welcome {
+    margin-bottom: 20px;
+}
+
+.welcome h2 {
+    font-size: 22px;
+    color: #4b12a8;
+}
+
+.welcome p {
+    color: #777;
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+/* =================================
+   4. STATISTICS CARDS
+================================= */
+
+.stats {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background-color: white;
+    padding: 20px;
+    border-radius: 10px;
+    border-left: 5px solid #6d28d9;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    min-width: 0;
+}
+
+.stat-card h3 {
+    font-size: 15px;
+    color: #555;
+}
+
+.stat-card .number {
+    font-size: 30px;
+    font-weight: bold;
+    color: #4b12a8;
+    margin: 8px 0;
+}
+
+.stat-card span {
+    font-size: 12px;
+    color: #888;
+}
+
+/* =================================
+   5. RECENT ACTIVITIES
+================================= */
+
+.activity-section h2 {
+    font-size: 20px;
+    color: #4b12a8;
+    margin-bottom: 15px;
+}
+
+.activity-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+}
+
+.activity-card {
+    background-color: white;
+    padding: 15px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.activity-avatar {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background-color: #e9ddff;
+    color: #4b12a8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
+.activity-card h3 {
+    font-size: 14px;
+}
+
+.activity-card p {
+    font-size: 13px;
+    color: #666;
+}
+
+.activity-card span {
+    font-size: 11px;
+    color: #999;
+}
+
+/* =================================
+   6. FOOTER
+================================= */
+
+.footer {
+    background-color: #4b12a8;
+    color: white;
+    text-align: center;
+    padding: 15px;
+    font-size: 12px;
+}
+
+/* =================================
+   7. TABLET - 768px
+================================= */
+
+@media screen and (min-width: 768px) {
+
+    .sidebar nav {
+        flex-wrap: wrap;
+        overflow-x: visible;
+    }
+
+    .main-content {
+        padding: 25px;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .activity-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+/* =================================
+   8. DESKTOP - 1024px
+================================= */
+
+@media screen and (min-width: 1024px) {
+
+    .dashboard {
+        display: grid;
+        grid-template-columns: 230px minmax(0, 1fr);
+        grid-template-rows: 70px minmax(0, 1fr) auto;
+        min-height: 100vh;
+    }
+
+    .header {
+        grid-column: 1 / -1;
+        grid-row: 1;
+        padding: 0 30px;
+    }
+
+    .sidebar {
+        grid-column: 1;
+        grid-row: 2;
+        border-right: 1px solid #e9ddff;
+        border-bottom: none;
+        padding: 25px 15px;
+    }
+
+    .sidebar nav {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        overflow: visible;
+    }
+
+    .sidebar nav a {
+        display: block;
+        width: 100%;
+    }
+
+    .main-content {
+        grid-column: 2;
+        grid-row: 2;
+        padding: 30px;
+    }
+
+    .stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .activity-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .footer {
+        grid-column: 1 / -1;
+        grid-row: 3;
+    }
+
+}
+
+/* =================================
+   9. LARGE DESKTOP
+================================= */
+
+@media screen and (min-width: 1280px) {
+
+    .main-content {
+        padding: 35px 40px;
+    }
+
+    .welcome h2 {
+        font-size: 26px;
+    }
+
+    .stat-card {
+        padding: 25px;
+    }
+
+}
