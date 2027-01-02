@@ -1,0 +1,9 @@
+[run]
+source = pos.central
+omit =
+    */test_*.py
+    */conftest.py
+
+[report]
+show_missing = True
+skip_covered = True
