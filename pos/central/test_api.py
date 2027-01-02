@@ -35,7 +35,7 @@ def transaction_payload(status="completed"):
             {
                 "seq": 1,
                 "method": "cash",
-                "amount": "100.00"
+                "amount": "105.00"
             }
         ]
 
@@ -65,7 +65,7 @@ def test_create_transaction_success(client):
     assert response.is_json
     assert response.json["txn_id"] == txn_id
     assert response.json["status"] == "completed"
-    assert response.json["grand_total"] == "100.00"
+    assert response.json["grand_total"] == "105.00"
 
 
 def test_create_transaction_missing_idempotency_key(client):
@@ -174,7 +174,7 @@ def test_patch_open_transaction(client):
     assert response.status_code == 200
     assert response.is_json
     assert response.json["status"] == "open"
-    assert response.json["grand_total"] == "200.00"
+    assert response.json["grand_total"] == "210.00"
 
 
 # --------------------------------------------------
@@ -487,7 +487,7 @@ def sync_payload(txn_id=None):
             {
                 "seq": 1,
                 "method": "cash",
-                "amount": "100.00"
+                "amount": "105.00"
             }
         ]
     }
@@ -721,8 +721,8 @@ def test_reconciliation_sales_summary(client):
     assert data["store_id"] == "STORE001"
     assert data["till_id"] == "TILL001"
     assert data["transaction_count"] == 1
-    assert data["sales_total"] == "100.00"
-    assert data["tender_total"] == "100.00"
+    assert data["sales_total"] == "105.00"
+    assert data["tender_total"] == "105.00"
     assert data["refund_total"] == "0.00"
     assert data["difference"] == "0.00"
     assert data["balanced"] is True

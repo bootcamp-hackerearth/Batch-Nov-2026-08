@@ -1,10 +1,19 @@
 
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
-from datetime import date, datetime
-from uuid import UUID, uuid4
+from datetime import date, datetime, timedelta
+from uuid import uuid4
+
+from pos.central.models import (
+    Txn,
+    TxnLine,
+    Tender,
+    ApprovalLog,
+    ReturnLine,
+    NoReceiptReturn,
+    Product
+)
 
 from pos.central.extensions import db
-from pos.central.models import Txn, TxnLine, Tender, ApprovalLog,ReturnLine,NoReceiptReturn
 
 
 # ==================================================
@@ -18,9 +27,11 @@ class TransactionValidationError(Exception):
 class TenderMismatchError(Exception):
     """Raised when tender total differs from grand total."""
 
+
 class ReturnValidationError(Exception):
     """Raised when a receipt return violates a business rule."""
-    
+
+
 class NoReceiptReturnLimitError(Exception):
     """Raised when the daily no-receipt return limit is exceeded."""
 
@@ -76,18 +87,67 @@ def to_decimal(value, field_name):
 
 
 def money_round(value):
-    """Round money to two decimal places."""
+    """Round monetary values to two decimal places."""
 
-    return value.quantize(
+    return Decimal(str(value)).quantize(
         TWO_PLACES,
         rounding=ROUND_HALF_UP
     )
 
 
 # ==================================================
-# TRANSACTION VALIDATION
+# PRODUCT CATALOGUE PRICE VALIDATION
 # ==================================================
 
+def apply_catalogue_prices(lines):
+    """
+    Replace submitted prices and tax rates with
+    trusted values from the product catalogue.
+    """
+
+    if not isinstance(lines, list):
+        raise TransactionValidationError(
+            "lines must be a list"
+        )
+
+    verified_lines = []
+
+    for line in lines:
+
+        if not isinstance(line, dict):
+            raise TransactionValidationError(
+                "Each transaction line must be an object"
+            )
+
+        sku_id = line.get("sku_id")
+
+        if not isinstance(sku_id, str) or not sku_id.strip():
+            raise TransactionValidationError(
+                "sku_id must be a non-empty string"
+            )
+
+        product = db.session.get(Product, sku_id.strip())
+
+        if product is None or not product.is_active:
+            raise TransactionValidationError(
+                f"Product {sku_id} not found or inactive"
+            )
+
+        verified_line = {
+            **line,
+            "sku_id": product.sku_id,
+            "unit_price": product.unit_price,
+            "tax_rate": product.tax_rate
+        }
+
+        verified_lines.append(verified_line)
+
+    return verified_lines
+
+
+# ==================================================
+# TRANSACTION VALIDATION
+# ==================================================
 
 def validate_transaction_payload(data):
     """Validate open or completed transaction request data."""
@@ -154,6 +214,7 @@ def validate_transaction_payload(data):
     line_numbers = set()
 
     for line in data["lines"]:
+
         if not isinstance(line, dict):
             raise TransactionValidationError(
                 "Each transaction line must be an object"
@@ -188,7 +249,9 @@ def validate_transaction_payload(data):
             )
 
         if line_no in line_numbers:
-            raise TransactionValidationError("Duplicate line_no")
+            raise TransactionValidationError(
+                "Duplicate line_no"
+            )
 
         line_numbers.add(line_no)
 
@@ -206,7 +269,9 @@ def validate_transaction_payload(data):
             or isinstance(tax_rate, bool)
             or tax_rate not in ALLOWED_TAX_RATES
         ):
-            raise TransactionValidationError("Invalid tax rate")
+            raise TransactionValidationError(
+                "Invalid tax rate"
+            )
 
         if not isinstance(line["sku_id"], str) or not line["sku_id"].strip():
             raise TransactionValidationError(
@@ -236,6 +301,7 @@ def validate_transaction_payload(data):
     tender_sequences = set()
 
     for tender in tenders:
+
         if not isinstance(tender, dict):
             raise TransactionValidationError(
                 "Each tender must be an object"
@@ -281,6 +347,7 @@ def validate_transaction_payload(data):
             )
 
         if tender["method"] in {"card", "upi", "gift_card"}:
+
             reference = tender.get("reference")
 
             if not isinstance(reference, str) or not reference.strip():
@@ -292,9 +359,8 @@ def validate_transaction_payload(data):
 
 
 # ==================================================
-# TOTAL CALCULATION
+# TRANSACTION TOTAL CALCULATION
 # ==================================================
-
 
 def calculate_transaction_totals(lines):
     """
@@ -314,6 +380,7 @@ def calculate_transaction_totals(lines):
     calculated_lines = []
 
     for line in lines:
+
         qty = line["qty"]
 
         unit_price = to_decimal(
@@ -340,14 +407,12 @@ def calculate_transaction_totals(lines):
             gross_amount - discount_amount
         )
 
-        # Exclusive tax: calculate tax on discounted amount
         tax_amount = money_round(
             line_total
             * Decimal(tax_rate)
             / Decimal("100")
         )
 
-        # Add tax to the discounted amount
         final_line_total = money_round(
             line_total + tax_amount
         )
@@ -375,12 +440,14 @@ def calculate_transaction_totals(lines):
     grand_total = money_round(grand_total)
 
     if subtotal > 0:
+
         total_discount_pct = (
             discount_total / subtotal
         ) * Decimal("100")
 
         if total_discount_pct > TOTAL_DISCOUNT_LIMIT:
             requires_manager_approval = True
+
     else:
         total_discount_pct = Decimal("0")
 
@@ -419,6 +486,12 @@ def validate_tenders(tenders, grand_total):
         )
 
     return True
+
+
+# ==================================================
+# SAVE TRANSACTION
+# ==================================================
+
 def save_transaction(txn_id, data, totals, manager_approval=None):
     """Save an open or completed transaction and related records."""
 
@@ -448,6 +521,7 @@ def save_transaction(txn_id, data, totals, manager_approval=None):
     db.session.flush()
 
     for line in totals["lines"]:
+
         db.session.add(
             TxnLine(
                 txn_id=txn_id,
@@ -455,7 +529,8 @@ def save_transaction(txn_id, data, totals, manager_approval=None):
                 sku_id=line["sku_id"],
                 qty=line["qty"],
                 unit_price=to_decimal(
-                    line["unit_price"], "unit_price"
+                    line["unit_price"],
+                    "unit_price"
                 ),
                 line_discount_pct=to_decimal(
                     line["line_discount_pct"],
@@ -467,19 +542,22 @@ def save_transaction(txn_id, data, totals, manager_approval=None):
         )
 
     for tender in data.get("tenders", []):
+
         db.session.add(
             Tender(
                 txn_id=txn_id,
                 seq=tender["seq"],
                 method=tender["method"],
                 amount=to_decimal(
-                    tender["amount"], "tender amount"
+                    tender["amount"],
+                    "tender amount"
                 ),
                 reference=tender.get("reference"),
             )
         )
 
     if manager_approval:
+
         db.session.add(
             ApprovalLog(
                 id=str(uuid4()),
@@ -492,14 +570,20 @@ def save_transaction(txn_id, data, totals, manager_approval=None):
 
     try:
         db.session.commit()
+
     except Exception:
         db.session.rollback()
         raise
 
     return transaction
 
+
+# ==================================================
+# RECEIPT RETURN
+# ==================================================
+
 def create_receipt_return(txn_id, data):
-    from uuid import uuid4
+    """Create a return against an existing transaction."""
 
     if not isinstance(data, dict):
         raise TransactionValidationError(
@@ -520,6 +604,7 @@ def create_receipt_return(txn_id, data):
         )
 
     method = refund_tender.get("method")
+
     if method not in ALLOWED_TENDER_METHODS:
         raise TransactionValidationError(
             "Invalid refund tender method"
@@ -541,19 +626,21 @@ def create_receipt_return(txn_id, data):
         raise ReturnValidationError(
             "Receipt return is allowed only within 30 days"
         )
+
     seen_line_numbers = set()
     return_id = str(uuid4())
     refund_amount = Decimal("0.00")
     requested_quantities = {}
 
-    # Store quantities returned before this request.
     previous_returned_quantities = {}
 
     for original_line in transaction.lines:
+
         previous_qty = (
             db.session.query(
                 db.func.coalesce(
-                    db.func.sum(ReturnLine.qty_returned), 0
+                    db.func.sum(ReturnLine.qty_returned),
+                    0
                 )
             )
             .filter_by(
@@ -568,6 +655,7 @@ def create_receipt_return(txn_id, data):
         ] = previous_qty
 
     for item in lines:
+
         if not isinstance(item, dict):
             raise TransactionValidationError(
                 "Each return line must be an object"
@@ -602,7 +690,8 @@ def create_receipt_return(txn_id, data):
         seen_line_numbers.add(line_no)
 
         original_line = db.session.get(
-            TxnLine, (txn_id, line_no)
+            TxnLine,
+            (txn_id, line_no)
         )
 
         if original_line is None:
@@ -611,8 +700,9 @@ def create_receipt_return(txn_id, data):
             )
 
         already_returned = previous_returned_quantities.get(
-    line_no, 0
-       )
+            line_no,
+            0
+        )
 
         remaining_qty = original_line.qty - already_returned
 
@@ -641,30 +731,18 @@ def create_receipt_return(txn_id, data):
             )
         )
 
-    # Check whether every original line has been fully returned.
     all_lines_returned = True
 
     for original_line in transaction.lines:
+
         previous_qty = previous_returned_quantities.get(
-            original_line.line_no
+            original_line.line_no,
+            0
         )
 
-        if previous_qty is None:
-            previous_qty = (
-                db.session.query(
-                    db.func.coalesce(
-                        db.func.sum(ReturnLine.qty_returned), 0
-                    )
-                )
-                .filter_by(
-                    original_txn_id=txn_id,
-                    line_no=original_line.line_no
-                )
-                .scalar()
-            )
-
         current_return_qty = requested_quantities.get(
-            original_line.line_no, 0
+            original_line.line_no,
+            0
         )
 
         total_returned = previous_qty + current_return_qty
@@ -681,6 +759,7 @@ def create_receipt_return(txn_id, data):
 
     try:
         db.session.commit()
+
     except Exception:
         db.session.rollback()
         raise
@@ -690,7 +769,16 @@ def create_receipt_return(txn_id, data):
         "refund_amount": money_round(refund_amount),
     }
 
-def create_no_receipt_return(data, manager_approval=None):
+
+# ==================================================
+# NO-RECEIPT RETURN
+# ==================================================
+
+def create_no_receipt_return(
+    data,
+    manager_approval=None,
+    processed_by=None
+):
     """Create a no-receipt return and enforce daily limits."""
 
     if not isinstance(data, dict):
@@ -698,16 +786,14 @@ def create_no_receipt_return(data, manager_approval=None):
             "Request body must be a JSON object"
         )
 
-    mobile = data.get("mobile")
+    # Employee ID is required for audit tracking.
+    if not isinstance(processed_by, str) or not processed_by.strip():
+        raise TransactionValidationError(
+            "Authenticated employee ID is required"
+        )
 
-    if (
-        not isinstance(mobile, str)
-        or len(mobile) != 10
-        or not mobile.isdigit()
-        or mobile[0] not in "6789"
-    ):
-        
-      mobile = data.get("mobile")
+    # Validate mobile number.
+    mobile = data.get("mobile")
 
     if (
         not isinstance(mobile, str)
@@ -719,6 +805,7 @@ def create_no_receipt_return(data, manager_approval=None):
             "Mobile must be a valid 10-digit Indian mobile number"
         )
 
+    # Validate store and till information.
     store_id = data.get("store_id")
     till_id = data.get("till_id")
     business_date_value = data.get("business_date")
@@ -740,31 +827,7 @@ def create_no_receipt_return(data, manager_approval=None):
 
     try:
         business_date = date.fromisoformat(business_date_value)
-    except ValueError:
-        raise TransactionValidationError(
-            "Invalid business_date. Use YYYY-MM-DD format"
-        )
 
-    till_id = data.get("till_id")
-    business_date_value = data.get("business_date")
-
-    if not isinstance(store_id, str) or not store_id.strip():
-        raise TransactionValidationError(
-            "store_id is required"
-        )
-
-    if not isinstance(till_id, str) or not till_id.strip():
-        raise TransactionValidationError(
-            "till_id is required"
-        )
-
-    if not isinstance(business_date_value, str):
-        raise TransactionValidationError(
-            "business_date must be in YYYY-MM-DD format"
-        )
-
-    try:
-        business_date = date.fromisoformat(business_date_value)
     except ValueError:
         raise TransactionValidationError(
             "Invalid business_date. Use YYYY-MM-DD format"
@@ -780,6 +843,17 @@ def create_no_receipt_return(data, manager_approval=None):
     return_id = str(uuid4())
     refund_amount = Decimal("0.00")
     return_records = []
+
+    # Record the authenticated employee and approver.
+    approved_by = None
+
+    if manager_approval:
+        approved_by = manager_approval.get("manager_id")
+
+        if not isinstance(approved_by, str) or not approved_by.strip():
+            raise TransactionValidationError(
+                "Invalid manager approval identity"
+            )
 
     for line_no, item in enumerate(lines, start=1):
 
@@ -829,6 +903,8 @@ def create_no_receipt_return(data, manager_approval=None):
                 store_id=store_id.strip(),
                 till_id=till_id.strip(),
                 business_date=business_date,
+                processed_by=processed_by.strip(),
+                approved_by=approved_by,
             )
         )
 
@@ -836,9 +912,14 @@ def create_no_receipt_return(data, manager_approval=None):
 
     # Calculate this mobile number's returns for today.
     today = date.today()
-    start_of_day = datetime.combine(today, datetime.min.time())
+
+    start_of_day = datetime.combine(
+        today,
+        datetime.min.time()
+    )
+
     start_of_next_day = datetime.combine(
-        today.fromordinal(today.toordinal() + 1),
+        today + timedelta(days=1),
         datetime.min.time()
     )
 
@@ -869,6 +950,7 @@ def create_no_receipt_return(data, manager_approval=None):
 
     # Returns above Rs. 1000 require manager approval.
     if refund_amount > Decimal("1000.00"):
+
         if not manager_approval:
             raise NoReceiptReturnApprovalError(
                 "Manager approval required for returns above Rs. 1000"
@@ -878,12 +960,13 @@ def create_no_receipt_return(data, manager_approval=None):
         db.session.add_all(return_records)
 
         if manager_approval:
+
             db.session.add(
                 ApprovalLog(
                     id=str(uuid4()),
                     txn_id=None,
                     action="return_no_receipt",
-                    manager_id=manager_approval["manager_id"],
+                    manager_id=approved_by,
                     reason_code="no_receipt_return_over_1000",
                 )
             )
@@ -898,4 +981,6 @@ def create_no_receipt_return(data, manager_approval=None):
         "return_id": return_id,
         "refund_amount": str(refund_amount),
         "mobile": mobile,
+        "processed_by": processed_by.strip(),
+        "approved_by": approved_by,
     }

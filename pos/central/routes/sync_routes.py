@@ -3,6 +3,7 @@ from uuid import UUID
 
 from flask import Blueprint, jsonify, request
 from sqlalchemy.exc import IntegrityError
+from pos.central.services.role_required import role_required
 
 from pos.central.extensions import db
 from pos.central.models import Txn
@@ -27,6 +28,7 @@ MAX_SYNC_BATCH_SIZE = 500
 
 
 @sync_bp.post("/sync")
+@role_required("admin", "manager", "cashier")
 def synchronize_transactions():
     """Receive and synchronize a batch of offline transactions."""
 

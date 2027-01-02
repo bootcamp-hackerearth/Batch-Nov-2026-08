@@ -1,19 +1,33 @@
 
 import hmac
-from datetime import date
+from datetime import date, datetime
 from uuid import UUID, uuid4
+from pos.central.models.user import User
 
-from flask import Blueprint, current_app, jsonify, request
+from flask import (
+    Blueprint,
+    current_app,
+    jsonify,
+    request,
+    g,
+)
+from pos.central.models.no_receipt_return import NoReceiptReturn
+
 from sqlalchemy.exc import IntegrityError
 
 from pos.central.extensions import db
+
 from pos.central.models import (
     Txn,
     TxnLine,
     Tender,
     ApprovalLog,
 )
+
+from pos.central.services.role_required import role_required
+
 from pos.central.services.transaction_service import (
+    apply_catalogue_prices,
     TransactionValidationError,
     TenderMismatchError,
     ReturnValidationError,
@@ -32,8 +46,38 @@ transaction_bp = Blueprint(
 )
 
 
+# ==================================================
+# COMMON ROLE AND OWNERSHIP HELPERS
+# ==================================================
+
+def is_cashier():
+    return g.current_user.role == "cashier"
+
+
+def can_access_transaction(transaction):
+    """
+    Admin and Manager can access all transactions.
+    Cashiers can access only their own transactions.
+    """
+
+    if not is_cashier():
+        return True
+
+    return transaction.cashier_id == g.current_user.cashier_id
+
+
+def transaction_not_accessible():
+    return jsonify({
+        "error": "Transaction not found"
+    }), 404
+
+
+# ==================================================
+# MANAGER APPROVAL VALIDATION
+# ==================================================
+
 def validate_manager_approval(data, totals):
-    """Validate manager approval when a discount override is required."""
+    """Validate authenticated manager approval for discount overrides."""
 
     if not totals["requires_manager_approval"]:
         return None, None
@@ -46,7 +90,15 @@ def validate_manager_approval(data, totals):
             403
         )
 
-    manager_id = approval.get("manager_id")
+    # A cashier cannot approve their own discount override.
+    if g.current_user.role not in {"admin", "manager"}:
+        return None, (
+            jsonify({
+                "error": "Only an Admin or Manager can approve this discount"
+            }),
+            403
+        )
+
     manager_pin = approval.get("manager_pin")
     reason_code = approval.get("reason_code")
 
@@ -59,9 +111,7 @@ def validate_manager_approval(data, totals):
         )
 
     if (
-        not isinstance(manager_id, str)
-        or not manager_id.strip()
-        or not isinstance(reason_code, str)
+        not isinstance(reason_code, str)
         or not reason_code.strip()
         or not isinstance(manager_pin, str)
         or not hmac.compare_digest(manager_pin, configured_pin)
@@ -71,11 +121,16 @@ def validate_manager_approval(data, totals):
             403
         )
 
+    # Use the authenticated user's ID instead of trusting request data.
     return {
-        "manager_id": manager_id,
-        "reason_code": reason_code,
+        "manager_id": g.current_user.user_id,
+        "reason_code": reason_code.strip(),
     }, None
 
+
+# ==================================================
+# TRANSACTION RESPONSE
+# ==================================================
 
 def transaction_response(transaction):
     """Build a consistent transaction response."""
@@ -129,15 +184,16 @@ def transaction_response(transaction):
 # ==================================================
 
 @transaction_bp.post("")
+@role_required("admin", "manager", "cashier")
 def create_transaction():
-#Idempotency-Key validation
+
     txn_id = request.headers.get("Idempotency-Key")
 
     if not txn_id:
         return jsonify({
             "error": "Idempotency-Key header is required"
         }), 400
-#UUID validation
+
     try:
         txn_id = str(UUID(txn_id))
     except (ValueError, TypeError, AttributeError):
@@ -146,8 +202,11 @@ def create_transaction():
         }), 400
 
     existing = db.session.get(Txn, txn_id)
-#Duplicate transaction check
+
     if existing:
+        if not can_access_transaction(existing):
+            return transaction_not_accessible()
+
         return jsonify({
             "txn_id": existing.txn_id,
             "status": existing.status,
@@ -155,16 +214,29 @@ def create_transaction():
             "grand_total": str(existing.grand_total),
             "tax_total": str(existing.tax_total),
         }), 200
-#Receive and validate transaction data
+
     data = request.get_json(silent=True)
 
     try:
+        if not isinstance(data, dict):
+            raise TransactionValidationError(
+                "Request body must be a JSON object"
+            )
+
+        # Cashier ID must come from the authenticated account.
+        if is_cashier():
+            data["cashier_id"] = g.current_user.cashier_id
+
+        data["lines"] = apply_catalogue_prices(
+            data.get("lines")
+        )
+
         validate_transaction_payload(data)
 
         date.fromisoformat(data["business_date"])
 
         status = data.get("status", "completed")
-#Calculate totals and validate payment
+
         totals = calculate_transaction_totals(data["lines"])
 
         if status == "completed":
@@ -172,7 +244,7 @@ def create_transaction():
                 data["tenders"],
                 totals["grand_total"]
             )
-#Manager approval
+
         manager_approval = None
 
         if status == "completed":
@@ -182,13 +254,13 @@ def create_transaction():
 
             if error_response:
                 return error_response
-#Handle validation errors
+
     except TenderMismatchError as error:
         return jsonify({"error": str(error)}), 422
 
     except (TransactionValidationError, ValueError, TypeError) as error:
         return jsonify({"error": str(error)}), 400
-#Save the transaction
+
     try:
         transaction = save_transaction(
             txn_id,
@@ -196,13 +268,16 @@ def create_transaction():
             totals,
             manager_approval
         )
-#Database error handling
+
     except IntegrityError:
         db.session.rollback()
 
         existing = db.session.get(Txn, txn_id)
 
         if existing:
+            if not can_access_transaction(existing):
+                return transaction_not_accessible()
+
             return jsonify({
                 "txn_id": existing.txn_id,
                 "status": existing.status,
@@ -210,6 +285,7 @@ def create_transaction():
             }), 200
 
         current_app.logger.exception("Transaction integrity error")
+
         return jsonify({
             "error": "Database constraint violation"
         }), 400
@@ -217,6 +293,7 @@ def create_transaction():
     except Exception:
         db.session.rollback()
         current_app.logger.exception("Failed to save transaction")
+
         return jsonify({
             "error": "Unable to save transaction"
         }), 500
@@ -228,11 +305,242 @@ def create_transaction():
 
 
 # ==================================================
+# LIST TRANSACTIONS
+# GET /api/v1/transactions
+# ==================================================
+
+
+# ==================================================
+# LIST TRANSACTIONS AND NO-RECEIPT RETURNS
+# GET /api/v1/transactions
+# ==================================================
+
+@transaction_bp.get("")
+@role_required("admin", "manager", "cashier")
+def list_transactions():
+    """Retrieve sales and no-receipt returns with pagination."""
+
+    try:
+        page = int(request.args.get("page", 1))
+        per_page = int(request.args.get("per_page", 20))
+
+        if page < 1 or per_page < 1:
+            return jsonify({
+                "error": "Page and per_page must be positive numbers"
+            }), 400
+
+        per_page = min(per_page, 100)
+
+        # ------------------------------------------
+        # 1. Fetch user information
+        # ------------------------------------------
+
+        users = User.query.all()
+
+        users_by_id = {
+            user.user_id: user
+            for user in users
+        }
+
+        users_by_cashier_id = {
+            user.cashier_id: user
+            for user in users
+            if user.cashier_id
+        }
+
+        # ------------------------------------------
+        # 2. Fetch normal transactions
+        # ------------------------------------------
+
+        txn_query = Txn.query
+
+        if is_cashier():
+            txn_query = txn_query.filter_by(
+                cashier_id=g.current_user.cashier_id
+            )
+
+        transactions = txn_query.all()
+
+        history_records = []
+
+        for txn in transactions:
+
+            cashier_user = users_by_cashier_id.get(
+                txn.cashier_id
+            )
+
+            employee_name = (
+                cashier_user.username
+                if cashier_user
+                else txn.cashier_id
+            )
+
+            history_records.append({
+                "type": "sale",
+                "txn_id": txn.txn_id,
+                "return_id": None,
+                "store_id": txn.store_id,
+                "till_id": txn.till_id,
+                "cashier_id": txn.cashier_id,
+                "employee_name": employee_name,
+                "business_date": txn.business_date.isoformat(),
+                "status": txn.status,
+                "amount": str(txn.grand_total),
+                "subtotal": str(txn.subtotal),
+                "discount_total": str(txn.discount_total),
+                "tax_total": str(txn.tax_total),
+                "grand_total": str(txn.grand_total),
+                "offline": txn.offline,
+                "synced_at": (
+                    txn.synced_at.isoformat()
+                    if txn.synced_at else None
+                ),
+            })
+
+        # ------------------------------------------
+        # 3. Fetch no-receipt returns
+        # ------------------------------------------
+
+        return_query = NoReceiptReturn.query
+
+        if is_cashier():
+            return_query = return_query.filter_by(
+                processed_by=g.current_user.user_id
+            )
+
+        return_rows = return_query.all()
+
+        # ------------------------------------------
+        # 4. Group return rows by return_id
+        # ------------------------------------------
+
+        grouped_returns = {}
+
+        for item in return_rows:
+
+            processed_user = users_by_id.get(
+                item.processed_by
+            )
+
+            employee_name = (
+                processed_user.username
+                if processed_user
+                else item.processed_by
+            )
+
+            if item.return_id not in grouped_returns:
+
+                grouped_returns[item.return_id] = {
+                    "type": "no_receipt_return",
+                    "txn_id": None,
+                    "return_id": item.return_id,
+                    "store_id": item.store_id,
+                    "till_id": item.till_id,
+                    "cashier_id": (
+                        processed_user.cashier_id
+                        if processed_user
+                        and processed_user.cashier_id
+                        else item.processed_by
+                    ),
+                    "processed_by": item.processed_by,
+                    "employee_name": employee_name,
+                    "approved_by": item.approved_by,
+                    "mobile": item.mobile,
+                    "business_date": (
+                        item.business_date.isoformat()
+                    ),
+                    "status": "Returned",
+                    "amount": 0,
+                    "refund_amount": 0,
+                    "total_quantity": 0,
+                    "offline": False,
+                    "synced_at": None,
+                }
+
+            grouped_returns[item.return_id]["amount"] += (
+                item.refund_amount
+            )
+
+            grouped_returns[item.return_id]["refund_amount"] += (
+                item.refund_amount
+            )
+
+            grouped_returns[item.return_id]["total_quantity"] += (
+                item.qty_returned
+            )
+
+        # ------------------------------------------
+        # 5. Add grouped returns to history
+        # ------------------------------------------
+
+        for return_record in grouped_returns.values():
+
+            return_record["amount"] = str(
+                return_record["amount"]
+            )
+
+            return_record["refund_amount"] = str(
+                return_record["refund_amount"]
+            )
+
+            history_records.append(return_record)
+
+        # ------------------------------------------
+        # 6. Sort combined history
+        # ------------------------------------------
+
+        history_records.sort(
+            key=lambda record: (
+                record["business_date"],
+                record["txn_id"] or record["return_id"]
+            ),
+            reverse=True
+        )
+
+        # ------------------------------------------
+        # 7. Apply pagination
+        # ------------------------------------------
+
+        total = len(history_records)
+
+        start = (page - 1) * per_page
+        end = start + per_page
+
+        paginated_records = history_records[start:end]
+
+        return jsonify({
+            "transactions": paginated_records,
+            "pagination": {
+                "page": page,
+                "per_page": per_page,
+                "total": total,
+                "total_pages": (
+                    (total + per_page - 1) // per_page
+                ),
+            }
+        }), 200
+
+    except ValueError:
+        return jsonify({
+            "error": "page and per_page must be valid integers"
+        }), 400
+
+    except Exception:
+        current_app.logger.exception(
+            "Failed to retrieve transaction history"
+        )
+
+        return jsonify({
+            "error": "Unable to retrieve transaction history"
+        }), 500
+
+# ==================================================
 # READ TRANSACTION
 # GET /api/v1/transactions/<txn_id>
 # ==================================================
 
 @transaction_bp.get("/<txn_id>")
+@role_required("admin", "manager", "cashier")
 def get_transaction(txn_id):
 
     try:
@@ -242,17 +550,19 @@ def get_transaction(txn_id):
 
     transaction = db.session.get(Txn, txn_id)
 
-    if transaction is None:
-        return jsonify({"error": "Transaction not found"}), 404
+    if transaction is None or not can_access_transaction(transaction):
+        return transaction_not_accessible()
 
     return jsonify(transaction_response(transaction)), 200
 
 
 # ==================================================
 # UPDATE TRANSACTION
-# PATCH /api/v1/transactions/<txn_id>
+# PUT/PATCH /api/v1/transactions/<txn_id>
 # ==================================================
-@transaction_bp.route("/<txn_id>",methods=["PUT", "PATCH"])
+
+@transaction_bp.route("/<txn_id>", methods=["PUT", "PATCH"])
+@role_required("admin", "manager", "cashier")
 def update_transaction(txn_id):
 
     try:
@@ -262,8 +572,8 @@ def update_transaction(txn_id):
 
     transaction = db.session.get(Txn, txn_id)
 
-    if transaction is None:
-        return jsonify({"error": "Transaction not found"}), 404
+    if transaction is None or not can_access_transaction(transaction):
+        return transaction_not_accessible()
 
     if transaction.status != "open":
         return jsonify({
@@ -277,7 +587,12 @@ def update_transaction(txn_id):
             "error": "Request body must be a non-empty JSON object"
         }), 400
 
-    allowed_fields = {"lines", "tenders", "status", "manager_approval"}
+    allowed_fields = {
+        "lines",
+        "tenders",
+        "status",
+        "manager_approval"
+    }
 
     unknown_fields = set(data.keys()) - allowed_fields
 
@@ -321,6 +636,10 @@ def update_transaction(txn_id):
         candidate["manager_approval"] = data["manager_approval"]
 
     try:
+        candidate["lines"] = apply_catalogue_prices(
+            candidate["lines"]
+        )
+
         validate_transaction_payload(candidate)
 
         totals = calculate_transaction_totals(candidate["lines"])
@@ -341,12 +660,11 @@ def update_transaction(txn_id):
         else:
             manager_approval = None
 
-        # Replace old transaction lines.
         db.session.query(TxnLine).filter_by(
-            txn_id=txn_id).delete(synchronize_session="fetch")
+            txn_id=txn_id
+        ).delete(synchronize_session="fetch")
 
         db.session.flush()
-       
 
         for line in totals["lines"]:
             db.session.add(
@@ -362,9 +680,9 @@ def update_transaction(txn_id):
                 )
             )
 
-        # Replace old tenders.
         db.session.query(Tender).filter_by(
-            txn_id=txn_id).delete(synchronize_session="fetch")
+            txn_id=txn_id
+        ).delete(synchronize_session="fetch")
 
         db.session.flush()
 
@@ -387,9 +705,8 @@ def update_transaction(txn_id):
 
         if new_status == "completed":
             transaction.synced_at = (
-                None if transaction.offline else __import__(
-                    "datetime"
-                ).datetime.utcnow()
+                None if transaction.offline
+                else datetime.utcnow()
             )
 
             if manager_approval:
@@ -416,7 +733,10 @@ def update_transaction(txn_id):
     except Exception:
         db.session.rollback()
         current_app.logger.exception("Failed to update transaction")
-        return jsonify({"error": "Unable to update transaction"}), 500
+
+        return jsonify({
+            "error": "Unable to update transaction"
+        }), 500
 
     db.session.refresh(transaction)
 
@@ -432,6 +752,7 @@ def update_transaction(txn_id):
 # ==================================================
 
 @transaction_bp.delete("/<txn_id>")
+@role_required("admin", "manager", "cashier")
 def delete_transaction(txn_id):
 
     try:
@@ -441,8 +762,8 @@ def delete_transaction(txn_id):
 
     transaction = db.session.get(Txn, txn_id)
 
-    if transaction is None:
-        return jsonify({"error": "Transaction not found"}), 404
+    if transaction is None or not can_access_transaction(transaction):
+        return transaction_not_accessible()
 
     if transaction.status != "open":
         return jsonify({
@@ -456,7 +777,10 @@ def delete_transaction(txn_id):
     except Exception:
         db.session.rollback()
         current_app.logger.exception("Failed to cancel transaction")
-        return jsonify({"error": "Unable to cancel transaction"}), 500
+
+        return jsonify({
+            "error": "Unable to cancel transaction"
+        }), 500
 
     return jsonify({
         "txn_id": txn_id,
@@ -471,12 +795,18 @@ def delete_transaction(txn_id):
 # ==================================================
 
 @transaction_bp.post("/<txn_id>/returns")
+@role_required("admin", "manager", "cashier")
 def process_receipt_return(txn_id):
 
     try:
         txn_id = str(UUID(txn_id))
     except (ValueError, TypeError, AttributeError):
         return jsonify({"error": "Invalid transaction ID"}), 400
+
+    transaction = db.session.get(Txn, txn_id)
+
+    if transaction is None or not can_access_transaction(transaction):
+        return transaction_not_accessible()
 
     data = request.get_json(silent=True)
 
@@ -495,7 +825,10 @@ def process_receipt_return(txn_id):
     except Exception:
         db.session.rollback()
         current_app.logger.exception("Failed to process receipt return")
-        return jsonify({"error": "Unable to process return"}), 500
+
+        return jsonify({
+            "error": "Unable to process return"
+        }), 500
 
     return jsonify(result), 201
 
@@ -506,6 +839,7 @@ def process_receipt_return(txn_id):
 # ==================================================
 
 @transaction_bp.post("/<txn_id>/void")
+@role_required("admin", "manager")
 def void_transaction(txn_id):
 
     try:
@@ -535,7 +869,6 @@ def void_transaction(txn_id):
             "error": "Manager approval details are required"
         }), 403
 
-    manager_id = data.get("manager_id")
     manager_pin = data.get("manager_pin")
     reason_code = data.get("reason_code")
     configured_pin = current_app.config.get("MANAGER_PIN")
@@ -546,14 +879,15 @@ def void_transaction(txn_id):
         }), 403
 
     if (
-        not isinstance(manager_id, str)
-        or not manager_id.strip()
-        or not isinstance(reason_code, str)
+        not isinstance(reason_code, str)
         or not reason_code.strip()
         or not isinstance(manager_pin, str)
         or not hmac.compare_digest(manager_pin, configured_pin)
     ):
         return jsonify({"error": "Invalid manager approval"}), 403
+
+    # Use the authenticated Admin/Manager identity.
+    manager_id = g.current_user.user_id
 
     try:
         transaction.status = "voided"
@@ -564,7 +898,7 @@ def void_transaction(txn_id):
                 txn_id=txn_id,
                 action="void",
                 manager_id=manager_id,
-                reason_code=reason_code,
+                reason_code=reason_code.strip(),
             )
         )
 
@@ -573,12 +907,15 @@ def void_transaction(txn_id):
     except Exception:
         db.session.rollback()
         current_app.logger.exception("Failed to void transaction")
-        return jsonify({"error": "Unable to void transaction"}), 500
+
+        return jsonify({
+            "error": "Unable to void transaction"
+        }), 500
 
     return jsonify({
         "txn_id": txn_id,
         "status": "voided",
         "message": "Transaction voided successfully",
         "manager_id": manager_id,
-        "reason_code": reason_code,
+        "reason_code": reason_code.strip(),
     }), 200

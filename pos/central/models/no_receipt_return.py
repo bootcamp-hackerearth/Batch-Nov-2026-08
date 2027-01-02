@@ -1,5 +1,6 @@
 
-from sqlalchemy import CheckConstraint, func
+from sqlalchemy import CheckConstraint, ForeignKey, func
+
 from pos.central.extensions import db
 
 
@@ -50,6 +51,22 @@ class NoReceiptReturn(db.Model):
     business_date = db.Column(
         db.Date,
         nullable=False
+    )
+
+    # Employee who processed the return
+    processed_by = db.Column(
+        db.String(50),
+        ForeignKey("user.user_id"),
+        nullable=True,
+        index=True
+    )
+
+    # Manager/Admin who approved the return
+    approved_by = db.Column(
+        db.String(50),
+        ForeignKey("user.user_id"),
+        nullable=True,
+        index=True
     )
 
     created_at = db.Column(

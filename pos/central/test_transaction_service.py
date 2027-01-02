@@ -9,6 +9,7 @@ from pos.central.services.transaction_service import (
 )
 
 
+
 def test_transaction_calculation():
 
     lines = [
@@ -26,10 +27,11 @@ def test_transaction_calculation():
 
     assert result["subtotal"] == Decimal("2360.00")
     assert result["discount_total"] == Decimal("236.00")
-    assert result["grand_total"] == Decimal("2124.00")
-    assert result["tax_total"] == Decimal("324.00")
+    assert result["tax_total"] == Decimal("382.32")
+    assert result["grand_total"] == Decimal("2506.32")
 
     print("T-01 calculation passed!")
+
 
 
 def test_tender_validation():
