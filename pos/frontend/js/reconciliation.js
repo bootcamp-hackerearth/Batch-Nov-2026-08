@@ -1,20 +1,18 @@
+
+"use strict";
+
 /* ==========================================
-   POS CENTRAL
+   RETAILGRID
    SPRINT 3 - RECONCILIATION JAVASCRIPT
 ========================================== */
 
-document.addEventListener("DOMContentLoaded", () => {
-
-    // ======================================
-    // 1. API CONFIGURATION
-    // ======================================
+(function () {
 
     const API_URL =
-        "http://127.0.0.1:5000/api/v1/reconciliation";
-
+        `${window.API_BASE_URL}/reconciliation`;
 
     // ======================================
-    // 2. GET HTML ELEMENTS
+    // 1. GET HTML ELEMENTS
     // ======================================
 
     const reconciliationForm =
@@ -38,59 +36,55 @@ document.addEventListener("DOMContentLoaded", () => {
     const noSearchResults =
         document.getElementById("noSearchResults");
 
+    // Make sure the reconciliation page is loaded.
+    if (
+        !reconciliationForm ||
+        !message ||
+        !results ||
+        !loadButton ||
+        !searchInput ||
+        !tableBody ||
+        !noSearchResults
+    ) {
+        console.error("Reconciliation page elements not found.");
+        return;
+    }
 
-    // Stores the latest API response for client-side searching.
     let reconciliationData = null;
-
-    // Stores the debounce timer.
     let searchTimer = null;
 
-
     // ======================================
-    // 3. DISPLAY API MESSAGE
+    // 2. DISPLAY MESSAGE
     // ======================================
 
     function showMessage(text, type = "danger") {
 
         message.className = `alert alert-${type}`;
-
         message.textContent = text;
-
     }
-
 
     function hideMessage() {
 
         message.className = "alert d-none";
-
         message.textContent = "";
-
     }
 
-
     // ======================================
-    // 4. FORMAT CURRENCY
+    // 3. FORMAT CURRENCY
     // ======================================
 
     function formatCurrency(amount) {
 
-        return Number(amount).toLocaleString("en-IN", {
-
+        return Number(amount || 0).toLocaleString("en-IN", {
             style: "currency",
-
             currency: "INR",
-
             minimumFractionDigits: 2,
-
             maximumFractionDigits: 2
-
         });
-
     }
 
-
     // ======================================
-    // 5. CREATE TABLE ROW
+    // 4. CREATE TABLE ROW
     // ======================================
 
     function createTableRow(label, value, isTotal = false) {
@@ -102,276 +96,210 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         const heading = document.createElement("th");
-
         heading.scope = "row";
-
         heading.textContent = label;
 
-
         const amountCell = document.createElement("td");
-
         amountCell.classList.add("amount-cell");
-
         amountCell.textContent = formatCurrency(value);
 
-
         row.appendChild(heading);
-
         row.appendChild(amountCell);
 
         return row;
-
     }
 
-
     // ======================================
-    // 6. DISPLAY RECONCILIATION TABLE
+    // 5. DISPLAY RECONCILIATION
     // ======================================
 
     function displayReconciliation(data) {
 
         tableBody.replaceChildren();
 
-
         const rows = [
-
             {
                 label: "Sales Total",
                 value: data.sales_total
             },
-
             {
                 label: "Receipt Refund Total",
                 value: data.receipt_refund_total
             },
-
             {
                 label: "No-Receipt Refund Total",
                 value: data.no_receipt_refund_total
             },
-
             {
                 label: "Total Refund",
                 value: data.refund_total
             },
-
             {
                 label: "Tender Total",
                 value: data.tender_total
             },
-
             {
                 label: "Change Given",
                 value: data.change_given
             },
-
             {
                 label: "Net Sales",
                 value: data.net_sales,
                 total: true
             },
-
             {
                 label: "Net Tenders",
                 value: data.net_tenders,
                 total: true
             },
-
             {
                 label: "Difference",
                 value: data.difference,
                 total: true
             }
-
         ];
-
 
         rows.forEach(item => {
 
-            const row = createTableRow(
-                item.label,
-                item.value,
-                item.total
+            tableBody.appendChild(
+                createTableRow(
+                    item.label,
+                    item.value,
+                    item.total
+                )
             );
-
-            tableBody.appendChild(row);
-
         });
 
-
-        // Update store and till information.
+        // Update reconciliation information.
         document.getElementById("resultStoreId").textContent =
-            data.store_id;
+            data.store_id ?? "—";
 
         document.getElementById("resultTillId").textContent =
-            data.till_id;
+            data.till_id ?? "—";
 
         document.getElementById("resultBusinessDate").textContent =
-            data.business_date;
+            data.business_date ?? "—";
 
         document.getElementById("transactionCount").textContent =
-            data.transaction_count;
+            data.transaction_count ?? 0;
 
-
-        // Display balance status.
+        // Update balance status.
         const balanceStatus =
             document.getElementById("balanceStatus");
 
+        if (balanceStatus) {
 
-        if (data.balanced === true) {
+            if (data.balanced === true) {
 
-            balanceStatus.textContent = "Balanced";
+                balanceStatus.textContent = "Balanced";
+                balanceStatus.className = "badge bg-success";
 
-            balanceStatus.className = "badge bg-success";
+            } else {
 
-        } else {
-
-            balanceStatus.textContent = "Not Balanced";
-
-            balanceStatus.className = "badge bg-danger";
-
+                balanceStatus.textContent = "Not Balanced";
+                balanceStatus.className = "badge bg-danger";
+            }
         }
 
-
-        // Show result section.
         results.hidden = false;
 
-        // Clear previous search.
         searchInput.value = "";
-
         noSearchResults.classList.add("d-none");
-
     }
 
-
     // ======================================
-    // 7. FETCH RECONCILIATION DATA
+    // 6. LOAD RECONCILIATION DATA
     // ======================================
 
-    reconciliationForm.addEventListener(
-        "submit",
-        async event => {
+    reconciliationForm.addEventListener("submit", async event => {
 
-            event.preventDefault();
+        event.preventDefault();
 
-            hideMessage();
+        hideMessage();
 
-            reconciliationForm.classList.add("was-validated");
+        reconciliationForm.classList.add("was-validated");
 
+        if (!reconciliationForm.checkValidity()) {
 
-            // HTML5 validation.
-            if (!reconciliationForm.checkValidity()) {
+            showMessage(
+                "Please enter the store ID, till ID and business date.",
+                "danger"
+            );
 
-                showMessage(
-                    "Please enter the store ID, till ID and business date.",
-                    "danger"
-                );
+            reconciliationForm.reportValidity();
+            return;
+        }
 
-                reconciliationForm.reportValidity();
+        const storeId =
+            document.getElementById("storeId").value.trim();
 
-                return;
+        const tillId =
+            document.getElementById("tillId").value.trim();
 
-            }
+        const businessDate =
+            document.getElementById("businessDate").value;
 
+        const params = new URLSearchParams({
+            store_id: storeId,
+            till_id: tillId,
+            date: businessDate
+        });
 
-            const storeId =
-                document.getElementById("storeId").value.trim();
+        const requestUrl = `${API_URL}?${params.toString()}`;
 
-            const tillId =
-                document.getElementById("tillId").value.trim();
+        loadButton.disabled = true;
+        loadButton.textContent = "Loading...";
 
-            const businessDate =
-                document.getElementById("businessDate").value;
+        try {
 
-
-            // Build query parameters.
-            const params = new URLSearchParams({
-
-                store_id: storeId,
-
-                till_id: tillId,
-
-                date: businessDate
-
+            const response = await window.apiFetch(requestUrl, {
+                method: "GET",
+                headers: {
+                    "Accept": "application/json"
+                }
             });
 
+            const data = await response.json();
 
-            const requestUrl = `${API_URL}?${params.toString()}`;
+            if (!response.ok) {
 
-
-            loadButton.disabled = true;
-
-            loadButton.textContent = "Loading...";
-
-
-            try {
-
-                const response = await fetch(requestUrl, {
-
-                    method: "GET",
-
-                    headers: {
-
-                        "Accept": "application/json"
-
-                    }
-
-                });
-
-
-                const data = await response.json();
-
-
-                if (!response.ok) {
-
-                    throw new Error(
-                        data.error || "Unable to load reconciliation data."
-                    );
-
-                }
-
-
-                reconciliationData = data;
-
-                displayReconciliation(data);
-
-                showMessage(
-                    "Reconciliation data loaded successfully.",
-                    "success"
+                throw new Error(
+                    data.error ||
+                    "Unable to load reconciliation data."
                 );
-
-            } catch (error) {
-
-                console.error(
-                    "Reconciliation API error:",
-                    error
-                );
-
-                reconciliationData = null;
-
-                results.hidden = true;
-
-                showMessage(
-                    error.message ||
-                    "Unable to connect to the POS backend.",
-                    "danger"
-                );
-
-            } finally {
-
-                loadButton.disabled = false;
-
-                loadButton.textContent =
-                    "Load Reconciliation";
-
             }
 
-        }
-    );
+            reconciliationData = data;
 
+            displayReconciliation(data);
+
+            showMessage(
+                "Reconciliation data loaded successfully.",
+                "success"
+            );
+
+        } catch (error) {
+
+            console.error("Reconciliation API error:", error);
+
+            reconciliationData = null;
+            results.hidden = true;
+
+            showMessage(
+                error.message ||
+                "Unable to connect to the POS backend.",
+                "danger"
+            );
+
+        } finally {
+
+            loadButton.disabled = false;
+            loadButton.textContent = "Load Reconciliation";
+        }
+    });
 
     // ======================================
-    // 8. SEARCH / FILTER TABLE
+    // 7. SEARCH RECONCILIATION TABLE
     // ======================================
 
     function filterReconciliationTable() {
@@ -383,42 +311,32 @@ document.addEventListener("DOMContentLoaded", () => {
         const searchText =
             searchInput.value.trim().toLowerCase();
 
-
         const rows = [
             ...tableBody.querySelectorAll("tr")
         ];
 
-
         let visibleCount = 0;
-
 
         rows.forEach(row => {
 
-            const rowText =
-                row.textContent.toLowerCase();
-
             const matches =
-                rowText.includes(searchText);
+                row.textContent.toLowerCase().includes(searchText);
 
             row.hidden = !matches;
 
             if (matches) {
                 visibleCount++;
             }
-
         });
-
 
         noSearchResults.classList.toggle(
             "d-none",
             visibleCount !== 0
         );
-
     }
 
-
     // ======================================
-    // 9. DEBOUNCE SEARCH - 300 MS
+    // 8. DEBOUNCED SEARCH
     // ======================================
 
     searchInput.addEventListener("input", () => {
@@ -426,12 +344,10 @@ document.addEventListener("DOMContentLoaded", () => {
         clearTimeout(searchTimer);
 
         searchTimer = setTimeout(() => {
-
             filterReconciliationTable();
-
         }, 300);
-
     });
 
+    console.log("RetailGrid reconciliation page initialized.");
 
-});
+})();

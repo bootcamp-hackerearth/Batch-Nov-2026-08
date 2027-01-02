@@ -2,8 +2,7 @@
 // ========================================
 // POS CENTRAL - RECEIPT RETURN
 // ========================================
-
-const API_BASE_URL = "/api/v1";
+const RETURNS_API_BASE_URL = "http://127.0.0.1:5000/api/v1";
 
 // Get the return form
 const returnForm = document.getElementById("returnForm");
@@ -70,19 +69,43 @@ returnForm.addEventListener("submit", async function (event) {
         submitButton.textContent = "Processing...";
 
         // Send POST request to Flask API
+        // Get JWT access token from localStorage
+        const token = sessionStorage.getItem("posAccessToken");
+
+        // Check whether the user is logged in
+        if (!token) {
+            throw new Error("Please login first. Authentication token not found.");
+        }
+
+        // Send POST request to Flask API
         const response = await fetch(
-            `${API_BASE_URL}/transactions/${encodeURIComponent(txnId)}/returns`,
+            `${RETURNS_API_BASE_URL}/transactions/${encodeURIComponent(txnId)}/returns`,
             {
                 method: "POST",
                 headers: {
-                    "Content-Type": "application/json"
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
                 },
                 body: JSON.stringify(requestBody)
             }
         );
 
         // Read API response
-        const data = await response.json();
+       const responseText = await response.text();
+
+        let data = {};
+
+        try {
+            data = responseText ? JSON.parse(responseText) : {};
+        } catch {
+            throw new Error("Server returned an invalid response.");
+        }
+
+        if (!response.ok) {
+            throw new Error(
+                data.message || data.error || `HTTP Error: ${response.status}`
+            );
+        }
 
         if (!response.ok) {
             throw new Error(

@@ -5,147 +5,153 @@
    RETAILGRID - DASHBOARD JS
 ========================================== */
 
-const DASHBOARD_API_URL = `${window.API_BASE_URL}/dashboard/summary`;
+(function () {
 
+    const DASHBOARD_API_URL =
+        `${window.API_BASE_URL}/dashboard/summary`;
 
-/* ==========================================
-   UPDATE DASHBOARD API STATUS
-========================================== */
+    /* ==========================================
+       UPDATE DASHBOARD API STATUS
+    ========================================== */
 
-async function updateDashboardAPIStatus() {
-    const apiStatus = document.getElementById("apiStatus");
+    async function updateDashboardAPIStatus() {
 
-    if (!apiStatus) {
-        return;
-    }
+        const apiStatus = document.getElementById("apiStatus");
 
-    try {
-        const response = await fetch(`${window.API_BASE_URL}/health`);
-
-        if (!response.ok) {
-            throw new Error("Backend is unavailable.");
-        }
-
-        apiStatus.textContent = "API is running";
-
-        // Green success message
-        apiStatus.className = "alert alert-success";
-
-    } catch (error) {
-        console.error("Dashboard API status error:", error);
-
-        apiStatus.textContent = "API is not responding";
-
-        // Red error message
-        apiStatus.className = "alert alert-danger";
-    }
-}
-
-
-/* ==========================================
-   LOAD DASHBOARD SUMMARY
-========================================== */
-
-async function loadDashboardSummary() {
-    const token = sessionStorage.getItem("posAccessToken");
-
-    if (!token) {
-        return;
-    }
-
-    try {
-        const response = await fetch(DASHBOARD_API_URL, {
-            method: "GET",
-            headers: {
-                "Authorization": `Bearer ${token}`,
-                "Content-Type": "application/json"
-            }
-        });
-
-        if (response.status === 401) {
-            sessionStorage.removeItem("posAccessToken");
-            sessionStorage.removeItem("posUser");
-
-            window.location.href = "pages/login.html";
+        if (!apiStatus) {
             return;
         }
 
-        if (!response.ok) {
-            throw new Error("Unable to load dashboard summary.");
+        try {
+
+            const response = await fetch(
+                `${window.API_BASE_URL}/health`
+            );
+
+            if (!response.ok) {
+                throw new Error("Backend is unavailable.");
+            }
+
+            apiStatus.textContent = "API is running";
+            apiStatus.className = "alert alert-success";
+
+        } catch (error) {
+
+            console.error("Dashboard API status error:", error);
+
+            apiStatus.textContent = "API is not responding";
+            apiStatus.className = "alert alert-danger";
+        }
+    }
+
+    /* ==========================================
+       LOAD DASHBOARD SUMMARY
+    ========================================== */
+
+    async function loadDashboardSummary() {
+
+        const token = sessionStorage.getItem("posAccessToken");
+
+        if (!token) {
+            return;
         }
 
-        const result = await response.json();
+        try {
 
-        // Supports APIs that return either the summary directly
-        // or inside a "data" property.
-        const summary = result.data || result;
+            const response = await window.apiFetch(
+                DASHBOARD_API_URL,
+                {
+                    method: "GET",
+                    headers: {
+                        "Content-Type": "application/json"
+                    }
+                }
+            );
 
-        updateDashboardCard(
-            "totalTransactions",
-            summary.total_transactions
-        );
+            if (response.status === 401) {
 
-        updateDashboardCard(
-            "totalTransactionLines",
-            summary.total_transaction_lines
-        );
+                sessionStorage.removeItem("posAccessToken");
+                sessionStorage.removeItem("posUser");
 
-        updateDashboardCard(
-            "totalTenders",
-            summary.total_tenders
-        );
+                window.location.href = "pages/login.html";
+                return;
+            }
 
-        updateDashboardCard(
-            "totalApprovals",
-            summary.total_approvals
-        );
+            if (!response.ok) {
+                throw new Error("Unable to load dashboard summary.");
+            }
 
-    } catch (error) {
-        console.error("Dashboard summary error:", error);
+            const result = await response.json();
 
-        updateDashboardCard("totalTransactions", "—");
-        updateDashboardCard("totalTransactionLines", "—");
-        updateDashboardCard("totalTenders", "—");
-        updateDashboardCard("totalApprovals", "—");
-    }
-}
+            const summary = result.data || result;
 
+            updateDashboardCard(
+                "totalTransactions",
+                summary.total_transactions
+            );
 
-/* ==========================================
-   UPDATE DASHBOARD CARD
-========================================== */
+            updateDashboardCard(
+                "totalTransactionLines",
+                summary.total_transaction_lines
+            );
 
-function updateDashboardCard(elementId, value) {
-    const element = document.getElementById(elementId);
+            updateDashboardCard(
+                "totalTenders",
+                summary.total_tenders
+            );
 
-    if (!element) {
-        return;
-    }
+            updateDashboardCard(
+                "totalApprovals",
+                summary.total_approvals
+            );
 
-    element.textContent =
-        value !== undefined && value !== null ? value : 0;
-}
+        } catch (error) {
 
+            console.error("Dashboard summary error:", error);
 
-/* ==========================================
-   INITIALIZE DASHBOARD
-========================================== */
-
-async function initializeDashboard() {
-    const dashboardContent =
-        document.getElementById("totalTransactions");
-
-    // Avoid running dashboard functions on other pages.
-    if (!dashboardContent) {
-        return;
+            updateDashboardCard("totalTransactions", "—");
+            updateDashboardCard("totalTransactionLines", "—");
+            updateDashboardCard("totalTenders", "—");
+            updateDashboardCard("totalApprovals", "—");
+        }
     }
 
-    await Promise.all([
-        updateDashboardAPIStatus(),
-        loadDashboardSummary()
-    ]);
-}
+    /* ==========================================
+       UPDATE DASHBOARD CARD
+    ========================================== */
 
+    function updateDashboardCard(elementId, value) {
 
-// app.js loads this file after dashboard.html is inserted.
-initializeDashboard();
+        const element = document.getElementById(elementId);
+
+        if (!element) {
+            return;
+        }
+
+        element.textContent =
+            value !== undefined && value !== null ? value : 0;
+    }
+
+    /* ==========================================
+       INITIALIZE DASHBOARD
+    ========================================== */
+
+    async function initializeDashboard() {
+
+        const dashboardContent =
+            document.getElementById("totalTransactions");
+
+        if (!dashboardContent) {
+            return;
+        }
+
+        await Promise.all([
+            updateDashboardAPIStatus(),
+            loadDashboardSummary()
+        ]);
+    }
+
+    // app.js loads this file after dashboard.html is inserted.
+    initializeDashboard();
+
+})();

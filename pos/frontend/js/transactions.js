@@ -5,7 +5,6 @@
    TRANSACTION HISTORY AND VOID
 ========================================== */
 
-// const API_BASE_URL = "http://127.0.0.1:5000/api/v1";
 
 const form = document.getElementById("transactionForm");
 
@@ -33,6 +32,87 @@ let transactionTotals = {
     grandTotal: 0,
     requiresApproval: false
 };
+
+// ==========================================
+// OFFLINE TRANSACTION STORAGE
+// Shared with sync.js
+// ==========================================
+
+const OFFLINE_DB_NAME = "RetailGridPOS";
+const OFFLINE_DB_VERSION = 1;
+const OFFLINE_STORE_NAME = "offlineTransactions";
+
+function openOfflineDatabase() {
+
+    return new Promise((resolve, reject) => {
+
+        const request = indexedDB.open(
+            OFFLINE_DB_NAME,
+            OFFLINE_DB_VERSION
+        );
+
+        request.onupgradeneeded = event => {
+
+            const db = event.target.result;
+
+            if (!db.objectStoreNames.contains(OFFLINE_STORE_NAME)) {
+
+                db.createObjectStore(OFFLINE_STORE_NAME, {
+                    keyPath: "txn_id"
+                });
+
+            }
+
+        };
+
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+
+    });
+
+}
+
+async function saveOfflineTransaction(payload) {
+
+    const database = await openOfflineDatabase();
+
+    return new Promise((resolve, reject) => {
+
+        const transaction = database.transaction(
+            OFFLINE_STORE_NAME,
+            "readwrite"
+        );
+
+        const record = {
+            ...payload,
+
+            sync_status: "pending",
+
+            sync_error: null,
+
+            created_at: new Date().toISOString()
+        };
+
+        transaction.objectStore(OFFLINE_STORE_NAME).add(record);
+
+        transaction.oncomplete = () => {
+            database.close();
+            resolve(record);
+        };
+
+        transaction.onerror = () => {
+            database.close();
+            reject(transaction.error);
+        };
+
+        transaction.onabort = () => {
+            database.close();
+            reject(transaction.error);
+        };
+
+    });
+
+}
 
 
 // ==========================================
@@ -783,6 +863,12 @@ function validateManagerApproval() {
 // 17. SUBMIT TRANSACTION
 // ==========================================
 
+
+// ==========================================
+// 17. SUBMIT TRANSACTION
+// ONLINE OR SAVE OFFLINE
+// ==========================================
+
 form.addEventListener("submit", async function (event) {
 
     event.preventDefault();
@@ -792,9 +878,7 @@ form.addEventListener("submit", async function (event) {
     if (!form.checkValidity()) {
 
         form.classList.add("was-validated");
-
         form.reportValidity();
-
         return;
 
     }
@@ -822,9 +906,7 @@ form.addEventListener("submit", async function (event) {
     }
 
     if (!validateManagerApproval()) {
-
         return;
-
     }
 
     const status =
@@ -851,56 +933,71 @@ form.addEventListener("submit", async function (event) {
 
     const payload = buildPayload();
 
-    submitButton.disabled = true;
+    // Generate the transaction ID only once.
+    // The same ID must be reused during retries.
+    payload.txn_id = crypto.randomUUID();
 
-    submitButton.textContent = "Submitting...";
+    const isOffline =
+        document.getElementById("offline").checked;
+
+    payload.offline = isOffline;
+
+    submitButton.disabled = true;
+    submitButton.textContent = isOffline
+        ? "Saving Offline..."
+        : "Submitting...";
 
     try {
 
-        const response = await fetch(
-            `${API_BASE_URL}/transactions`,
-            {
+        if (isOffline) {
 
-                method: "POST",
+            await saveOfflineTransaction({
+                ...payload,
+                grand_total: transactionTotals.grandTotal
+            });
 
-                headers: {
-
-                    "Content-Type": "application/json",
-
-                    "Idempotency-Key": crypto.randomUUID()
-
-                },
-
-                body: JSON.stringify(payload)
-
-            }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-
-            throw new Error(
-                data.message ||
-                data.error ||
-                JSON.stringify(data)
+            showMessage(
+                `Offline transaction saved successfully. ID: ${payload.txn_id}. Open the Sync page to synchronize it.`,
+                "success"
             );
 
+        } else {
+
+            const response = await window.apiFetch(
+                `${window.API_BASE_URL}/transactions`,
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Idempotency-Key": payload.txn_id
+                    },
+
+                    body: JSON.stringify(payload)
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+
+                throw new Error(
+                    data.message ||
+                    data.error ||
+                    "Unable to create transaction."
+                );
+
+            }
+
+            showMessage(
+                data.message ||
+                `Transaction submitted successfully. ID: ${data.txn_id || payload.txn_id}`,
+                "success"
+            );
+
+            await loadTransactionHistory(1);
+
         }
-
-        showMessage(
-            data.message ||
-            `Transaction submitted successfully. Transaction ID: ${data.txn_id || "Created"}`,
-            "success"
-        );
-
-        console.log(
-            "Transaction response:",
-            data
-        );
-
-        // Refresh transaction history after successful creation.
-        await loadTransactionHistory(1);
 
         form.reset();
 
@@ -919,25 +1016,22 @@ form.addEventListener("submit", async function (event) {
 
     } catch (error) {
 
-        console.error(
-            "Transaction API error:",
-            error
-        );
+        console.error("Transaction submission error:", error);
 
         showMessage(
-            "Transaction failed: " + error.message,
+            `Transaction failed: ${error.message}`,
             "danger"
         );
 
     } finally {
 
         submitButton.disabled = false;
-
         submitButton.textContent = "Submit Transaction";
 
     }
 
 });
+
 
 
 // ==========================================
@@ -1292,47 +1386,117 @@ function renderTransactionHistory(transactions) {
 
     historyBody.innerHTML = "";
 
-    if (transactions.length === 0) {
+    if (!Array.isArray(transactions) || transactions.length === 0) {
 
         historyBody.innerHTML = `
             <tr>
-                <td colspan="6"
-                    class="text-center text-secondary">
-
-                    No previous transactions available.
-
+                <td colspan="7" class="text-center text-secondary">
+                    No previous transaction history available.
                 </td>
             </tr>
         `;
 
         return;
-
     }
 
     transactions.forEach(transaction => {
 
         const row = document.createElement("tr");
 
+        const isReturn =
+            transaction.type === "no_receipt_return" ||
+            (!transaction.txn_id && Boolean(transaction.return_id));
+
+        // ------------------------------------------
+        // ID
+        // ------------------------------------------
+
         const idCell = document.createElement("td");
 
-        idCell.textContent = transaction.txn_id;
+        idCell.textContent = isReturn
+            ? (transaction.return_id || "—")
+            : (transaction.txn_id || "—");
+
+        // ------------------------------------------
+        // Date
+        // ------------------------------------------
 
         const dateCell = document.createElement("td");
 
-        dateCell.textContent = transaction.business_date;
+        dateCell.textContent =
+            transaction.business_date || "—";
 
-        const cashierCell = document.createElement("td");
+        // ------------------------------------------
+        // Employee
+        // ------------------------------------------
 
-        cashierCell.textContent = transaction.cashier_id;
+        const employeeCell = document.createElement("td");
 
-        const totalCell = document.createElement("td");
+        employeeCell.textContent =
+            transaction.employee_name ||
+            transaction.cashier_id ||
+            transaction.processed_by ||
+            "—";
 
-        totalCell.textContent =
-            `₹${money(transaction.grand_total)}`;
+        // ------------------------------------------
+        // Type
+        // ------------------------------------------
+
+        const typeCell = document.createElement("td");
+
+        const typeBadge = document.createElement("span");
+
+        typeBadge.className = isReturn
+            ? "badge bg-warning text-dark"
+            : "badge bg-primary";
+
+        typeBadge.textContent = isReturn
+            ? "No-receipt Return"
+            : "Sale";
+
+        typeCell.appendChild(typeBadge);
+
+        // ------------------------------------------
+        // Amount
+        // ------------------------------------------
+
+        const amountCell = document.createElement("td");
+
+        const amount = isReturn
+            ? (
+                transaction.refund_amount ??
+                transaction.amount ??
+                0
+            )
+            : (
+                transaction.grand_total ??
+                transaction.amount ??
+                0
+            );
+
+        amountCell.textContent = `₹${money(amount)}`;
+
+        if (isReturn) {
+            amountCell.classList.add("text-danger");
+        }
+
+        // ------------------------------------------
+        // Status
+        // ------------------------------------------
 
         const statusCell = document.createElement("td");
 
-        statusCell.textContent = transaction.status;
+        statusCell.textContent =
+            transaction.status ||
+            (isReturn ? "Returned" : "—");
+
+      
+
+      
+
+        // ------------------------------------------
+        // Actions
+        // ------------------------------------------
 
         const actionCell = document.createElement("td");
 
@@ -1347,17 +1511,37 @@ function renderTransactionHistory(transactions) {
 
         viewButton.addEventListener("click", () => {
 
-            viewTransactionDetails(transaction.txn_id);
+            if (isReturn) {
+
+                viewTransactionDetails(
+                    transaction.return_id,
+                    true
+                );
+
+            } else {
+
+                viewTransactionDetails(
+                    transaction.txn_id,
+                    false
+                );
+
+            }
 
         });
 
         actionCell.appendChild(viewButton);
 
+
+        // ------------------------------------------
+        // Append all columns
+        // ------------------------------------------
+
         row.append(
             idCell,
             dateCell,
-            cashierCell,
-            totalCell,
+            employeeCell,
+            typeCell,
+            amountCell,
             statusCell,
             actionCell
         );
@@ -1373,29 +1557,36 @@ function renderTransactionHistory(transactions) {
 // 24. VIEW INDIVIDUAL TRANSACTION DETAILS
 // ==========================================
 
-async function viewTransactionDetails(txnId) {
+async function viewTransactionDetails(id, isReturn = false) {
 
     transactionDetails.classList.remove("d-none");
 
     transactionDetailsContent.textContent =
-        "Loading transaction details...";
+        isReturn
+            ? "Loading no-receipt return details..."
+            : "Loading transaction details...";
 
     try {
 
-        const response = await window.apiFetch(
-    `${window.API_BASE_URL}/transactions/${encodeURIComponent(txnId)}`
-);
+        // Select API endpoint based on record type
+        const endpoint = isReturn
+            ? `${window.API_BASE_URL}/returns/no-receipt/${encodeURIComponent(id)}`
+            : `${window.API_BASE_URL}/transactions/${encodeURIComponent(id)}`;
+
+        const response = await window.apiFetch(endpoint);
+
         const data = await response.json();
 
         if (!response.ok) {
 
             throw new Error(
                 data.error ||
-                "Unable to load transaction details."
+                "Unable to load details."
             );
 
         }
 
+        // Display details in the existing Transaction Details section
         transactionDetailsContent.textContent =
             JSON.stringify(data, null, 2);
 
@@ -1477,3 +1668,78 @@ calculateTotals();
 loadProducts();
 
 loadTransactionHistory(1);
+
+// ==========================================
+// VIEW NO-RECEIPT RETURN DETAILS
+// ==========================================
+
+async function viewNoReceiptReturnDetails(returnId) {
+
+    try {
+
+        const token = sessionStorage.getItem("posAccessToken");
+
+        if (!token) {
+            alert("Please login again.");
+            return;
+        }
+
+        const response = await fetch(
+            `${NO_RECEIPT_API_BASE_URL}/returns/no-receipt/${encodeURIComponent(returnId)}`,
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": `Bearer ${token}`,
+                    "Content-Type": "application/json"
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.error || "Unable to load return details."
+            );
+        }
+
+        const details = data.return || data;
+
+        const lines = Array.isArray(details.lines)
+            ? details.lines
+            : [];
+
+        const itemDetails = lines.length
+            ? lines.map(item =>
+                `SKU: ${item.sku_id}\n` +
+                `Quantity: ${item.qty_returned}\n` +
+                `Refund: ₹${money(item.refund_amount)}`
+            ).join("\n\n")
+            : "No item details available.";
+
+        alert(
+            `NO-RECEIPT RETURN DETAILS\n\n` +
+            `Return ID: ${details.return_id || returnId}\n` +
+            `Employee: ${details.employee_name || "—"}\n` +
+            `Mobile: ${details.mobile || "—"}\n` +
+            `Store: ${details.store_id || "—"}\n` +
+            `Till: ${details.till_id || "—"}\n` +
+            `Business Date: ${details.business_date || "—"}\n` +
+            `Total Quantity: ${details.total_quantity ?? "—"}\n` +
+            `Refund Amount: ₹${money(details.refund_amount || 0)}\n` +
+            `Status: ${details.status || "Returned"}\n\n` +
+            `ITEM DETAILS\n\n${itemDetails}`
+        );
+
+    } catch (error) {
+
+        console.error(
+            "No-receipt return details error:",
+            error
+        );
+
+        alert(error.message);
+
+    }
+
+}

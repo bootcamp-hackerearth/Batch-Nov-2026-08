@@ -1,40 +1,63 @@
 
+"use strict";
+
 /* ==========================================
-   POS CENTRAL
-   SPRINT 3 - SYNCHRONIZATION JAVASCRIPT
+   RETAILGRID - OFFLINE SYNCHRONIZATION
+   Dynamically loaded by app.js
 ========================================== */
 
-document.addEventListener("DOMContentLoaded", () => {
+(function () {
 
-    const API_URL = "http://127.0.0.1:5000/api/v1/sync";
+    // ======================================
+    // CONFIGURATION
+    // ======================================
 
-    const syncForm = document.getElementById("syncForm");
-    const productContainer = document.getElementById("productContainer");
+    const DB_NAME = "RetailGridPOS";
+    const DB_VERSION = 1;
+    const STORE_NAME = "offlineTransactions";
+    const BATCH_SIZE = 500;
 
-    const addProductBtn = document.getElementById("addProductBtn");
-    const syncButton = document.getElementById("syncButton");
-    const paymentMethod = document.getElementById("paymentMethod");
-    const paymentReference = document.getElementById("paymentReference");
+    let database = null;
+    let transactions = [];
+    let isSynchronizing = false;
+
+
+    // ======================================
+    // 1. GET PAGE ELEMENTS
+    // ======================================
 
     const syncMessage = document.getElementById("syncMessage");
+    const transactionsBody = document.getElementById("syncTransactionsBody");
+
+    const pendingCount = document.getElementById("pendingCount");
+    const syncedCount = document.getElementById("syncedCount");
+    const failedCount = document.getElementById("failedCount");
+
+    const syncAllBtn = document.getElementById("syncAllBtn");
+    const retryFailedBtn = document.getElementById("retryFailedBtn");
+    const refreshSyncBtn = document.getElementById("refreshSyncBtn");
+
+    const statusFilter = document.getElementById("syncStatusFilter");
+
+    const emptyMessage = document.getElementById("syncEmptyMessage");
+
+    const detailsSection = document.getElementById("syncDetailsSection");
+    const detailsContent = document.getElementById("syncDetailsContent");
+    const closeDetailsBtn = document.getElementById("closeSyncDetailsBtn");
+
     const syncResults = document.getElementById("syncResults");
 
-    const approvalWarning = document.getElementById("approvalWarning");
+    const resultSyncedCount = document.getElementById("resultSyncedCount");
+    const resultDuplicateCount = document.getElementById("resultDuplicateCount");
+    const resultRejectedCount = document.getElementById("resultRejectedCount");
+    const rejectedList = document.getElementById("rejectedList");
 
 
-    // ======================================
-    // 1. SET DEFAULT BUSINESS DATE
-    // ======================================
-
-    const today = new Date();
-
-    const localDate = [
-        today.getFullYear(),
-        String(today.getMonth() + 1).padStart(2, "0"),
-        String(today.getDate()).padStart(2, "0")
-    ].join("-");
-
-    document.getElementById("businessDate").value = localDate;
+    // Stop if this script is loaded without the Sync page.
+    if (!transactionsBody || !syncMessage) {
+        console.warn("RetailGrid Sync page elements were not found.");
+        return;
+    }
 
 
     // ======================================
@@ -43,307 +66,67 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function showMessage(message, type = "success") {
 
-        syncMessage.className = `alert alert-${type}`;
         syncMessage.textContent = message;
-
-        syncMessage.scrollIntoView({
-            behavior: "smooth",
-            block: "nearest"
-        });
+        syncMessage.className = `alert alert-${type}`;
+        syncMessage.classList.remove("d-none");
 
     }
 
 
     function hideMessage() {
 
-        syncMessage.className = "alert d-none";
         syncMessage.textContent = "";
+        syncMessage.className = "alert d-none";
 
     }
 
 
     // ======================================
-    // 3. FORMAT CURRENCY
+    // 3. OPEN INDEXEDDB
     // ======================================
 
-    function formatCurrency(amount) {
+    function openDatabase() {
 
-        return Number(amount).toLocaleString("en-IN", {
-            style: "currency",
-            currency: "INR"
-        });
+        return new Promise((resolve, reject) => {
 
-    }
-
-
-    // ======================================
-    // 4. GET PRODUCT ROWS
-    // ======================================
-
-    function getProductRows() {
-
-        return [...productContainer.querySelectorAll(".product-row")];
-
-    }
-
-
-    // ======================================
-    // 5. UPDATE LINE NUMBERS
-    // ======================================
-
-    function updateLineNumbers() {
-
-        const rows = getProductRows();
-
-        rows.forEach((row, index) => {
-
-            row.querySelector(".line-no").value = index + 1;
-
-            row.querySelector(".remove-product").disabled =
-                rows.length === 1;
-
-        });
-
-    }
-
-
-    // ======================================
-    // 6. CALCULATE TRANSACTION TOTALS
-    // ======================================
-
-    function calculateTotals() {
-
-        let subtotal = 0;
-        let discountTotal = 0;
-        let taxTotal = 0;
-
-        let requiresApproval = false;
-
-        const rows = getProductRows();
-
-        rows.forEach(row => {
-
-            const qty = Number(row.querySelector(".qty").value) || 0;
-
-            const unitPrice =
-                Number(row.querySelector(".unit-price").value) || 0;
-
-            const discount =
-                Number(row.querySelector(".discount").value) || 0;
-
-            const taxRate =
-                Number(row.querySelector(".tax-rate").value) || 0;
-
-            const lineSubtotal = qty * unitPrice;
-
-            const lineDiscount = lineSubtotal * discount / 100;
-
-            const taxableAmount = lineSubtotal - lineDiscount;
-
-            const lineTax = taxableAmount * taxRate / 100;
-
-            const lineTotal = taxableAmount + lineTax;
-
-            subtotal += lineSubtotal;
-            discountTotal += lineDiscount;
-            taxTotal += lineTax;
-
-            if (discount > 10) {
-                requiresApproval = true;
+            if (!window.indexedDB) {
+                reject(new Error("IndexedDB is not supported by this browser."));
+                return;
             }
 
-            row.querySelector(".line-total").textContent =
-                `Line Total: ${formatCurrency(lineTotal)}`;
+            const request = indexedDB.open(DB_NAME, DB_VERSION);
 
-        });
+            request.onupgradeneeded = event => {
 
+                const db = event.target.result;
 
-        const grandTotal = subtotal - discountTotal + taxTotal;
+                if (!db.objectStoreNames.contains(STORE_NAME)) {
 
-        const discountPercentage = subtotal > 0
-            ? (discountTotal / subtotal) * 100
-            : 0;
+                    db.createObjectStore(STORE_NAME, {
+                        keyPath: "txn_id"
+                    });
 
-        if (discountPercentage > 15) {
-            requiresApproval = true;
-        }
+                }
 
+            };
 
-        document.getElementById("subtotal").textContent =
-            formatCurrency(subtotal);
+            request.onsuccess = () => {
 
-        document.getElementById("discountTotal").textContent =
-            formatCurrency(discountTotal);
+                resolve(request.result);
 
-        document.getElementById("taxTotal").textContent =
-            formatCurrency(taxTotal);
+            };
 
-        document.getElementById("grandTotal").textContent =
-            formatCurrency(grandTotal);
+            request.onerror = () => {
 
-        document.getElementById("discountPercentage").textContent =
-            `Total discount: ${discountPercentage.toFixed(2)}%`;
+                reject(request.error || new Error("Unable to open IndexedDB."));
 
+            };
 
-        document.getElementById("paymentAmount").value =
-            grandTotal > 0 ? grandTotal.toFixed(2) : "";
+            request.onblocked = () => {
 
-
-        approvalWarning.classList.toggle(
-            "d-none",
-            !requiresApproval
-        );
-
-
-        return {
-            subtotal,
-            discountTotal,
-            taxTotal,
-            grandTotal,
-            requiresApproval
-        };
-
-    }
-
-
-    // ======================================
-    // 7. ADD PRODUCT ROW
-    // ======================================
-
-    addProductBtn.addEventListener("click", () => {
-
-        const firstRow = getProductRows()[0];
-
-        const newRow = firstRow.cloneNode(true);
-
-        newRow.querySelector(".line-no").value = "";
-
-        newRow.querySelector(".sku-id").value = "";
-
-        newRow.querySelector(".qty").value = "1";
-
-        newRow.querySelector(".unit-price").value = "";
-
-        newRow.querySelector(".discount").value = "0";
-
-        newRow.querySelector(".tax-rate").value = "5";
-
-        newRow.querySelector(".line-total").textContent =
-            "Line Total: ₹0.00";
-
-        newRow.querySelector(".remove-product").disabled = false;
-
-        productContainer.appendChild(newRow);
-
-        updateLineNumbers();
-
-        calculateTotals();
-
-    });
-
-
-    // ======================================
-    // 8. REMOVE PRODUCT ROW
-    // ======================================
-
-    productContainer.addEventListener("click", event => {
-
-        if (event.target.classList.contains("remove-product")) {
-
-            const rows = getProductRows();
-
-            if (rows.length > 1) {
-
-                event.target.closest(".product-row").remove();
-
-                updateLineNumbers();
-
-                calculateTotals();
-
-            }
-
-        }
-
-    });
-
-
-    // ======================================
-    // 9. RECALCULATE WHEN INPUT CHANGES
-    // ======================================
-
-    productContainer.addEventListener("input", () => {
-
-        calculateTotals();
-
-    });
-
-    productContainer.addEventListener("change", () => {
-
-        calculateTotals();
-
-    });
-
-
-    // ======================================
-    // 10. PAYMENT REFERENCE VALIDATION
-    // ======================================
-
-    function validatePaymentReference() {
-
-        const method = paymentMethod.value;
-
-        const needsReference = method !== "cash";
-
-        paymentReference.required = needsReference;
-
-        if (needsReference) {
-
-            paymentReference.placeholder =
-                "Enter payment reference";
-
-        } else {
-
-            paymentReference.placeholder =
-                "Not required for cash";
-
-        }
-
-    }
-
-    paymentMethod.addEventListener(
-        "change",
-        validatePaymentReference
-    );
-
-
-    // ======================================
-    // 11. BUILD TRANSACTION LINES
-    // ======================================
-
-    function buildTransactionLines() {
-
-        return getProductRows().map((row, index) => {
-
-            return {
-
-                line_no: index + 1,
-
-                sku_id: row.querySelector(".sku-id")
-                    .value.trim(),
-
-                qty: Number(row.querySelector(".qty").value),
-
-                unit_price: Number(
-                    row.querySelector(".unit-price").value
-                ).toFixed(2),
-
-                line_discount_pct: Number(
-                    row.querySelector(".discount").value
-                ).toFixed(2),
-
-                tax_rate: Number(
-                    row.querySelector(".tax-rate").value
-                )
+                reject(new Error(
+                    "Offline database is blocked. Close other RetailGrid tabs and try again."
+                ));
 
             };
 
@@ -353,78 +136,372 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     // ======================================
-    // 12. SUBMIT SYNCHRONIZATION
+    // 4. READ ALL TRANSACTIONS
     // ======================================
 
-    syncForm.addEventListener("submit", async event => {
+    function getAllTransactions() {
 
-        event.preventDefault();
+        return new Promise((resolve, reject) => {
 
-        hideMessage();
-
-        syncForm.classList.add("was-validated");
-
-        // HTML5 validation
-        if (!syncForm.checkValidity()) {
-
-            showMessage(
-                "Please complete all required fields correctly.",
-                "danger"
+            const transaction = database.transaction(
+                STORE_NAME,
+                "readonly"
             );
 
-            syncForm.reportValidity();
+            const store = transaction.objectStore(STORE_NAME);
+            const request = store.getAll();
 
+            request.onsuccess = () => {
+
+                resolve(request.result || []);
+
+            };
+
+            request.onerror = () => {
+
+                reject(request.error);
+
+            };
+
+        });
+
+    }
+
+
+    // ======================================
+    // 5. UPDATE TRANSACTION
+    // ======================================
+
+    function updateTransaction(record) {
+
+        return new Promise((resolve, reject) => {
+
+            const transaction = database.transaction(
+                STORE_NAME,
+                "readwrite"
+            );
+
+            transaction.objectStore(STORE_NAME).put(record);
+
+            transaction.oncomplete = () => resolve();
+
+            transaction.onerror = () => {
+                reject(transaction.error);
+            };
+
+            transaction.onabort = () => {
+                reject(transaction.error);
+            };
+
+        });
+
+    }
+
+
+    // ======================================
+    // 6. FORMAT CURRENCY
+    // ======================================
+
+    function formatCurrency(value) {
+
+        return Number(value || 0).toLocaleString("en-IN", {
+            style: "currency",
+            currency: "INR"
+        });
+
+    }
+
+
+    // ======================================
+    // 7. UPDATE SUMMARY COUNTS
+    // ======================================
+
+    function updateSummary() {
+
+        const pending = transactions.filter(
+            item => !item.sync_status || item.sync_status === "pending"
+        ).length;
+
+        const synced = transactions.filter(
+            item => item.sync_status === "synced"
+        ).length;
+
+        const failed = transactions.filter(
+            item => item.sync_status === "failed"
+        ).length;
+
+        pendingCount.textContent = pending;
+        syncedCount.textContent = synced;
+        failedCount.textContent = failed;
+
+    }
+
+
+    // ======================================
+    // 8. DISPLAY TRANSACTIONS
+    // ======================================
+
+    function renderTransactions() {
+
+        transactionsBody.replaceChildren();
+
+        const filter = statusFilter.value;
+
+        const filtered = transactions.filter(item => {
+
+            const status = item.sync_status || "pending";
+
+            return filter === "all" || status === filter;
+
+        });
+
+        emptyMessage.classList.toggle(
+            "d-none",
+            filtered.length > 0
+        );
+
+        if (filtered.length === 0) {
+
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+
+            cell.colSpan = 7;
+            cell.className = "text-center text-secondary";
+            cell.textContent = "No transactions found.";
+
+            row.appendChild(cell);
+            transactionsBody.appendChild(row);
+
+            updateSummary();
             return;
 
         }
 
 
-        // Check numeric product values
-        const rows = getProductRows();
+        filtered.forEach(item => {
 
-        for (const row of rows) {
+            const row = document.createElement("tr");
 
-            const qty = Number(row.querySelector(".qty").value);
+            // Transaction ID
+            const idCell = document.createElement("td");
+            idCell.textContent = item.txn_id || "-";
 
-            const price = Number(
-                row.querySelector(".unit-price").value
+            // Business Date
+            const dateCell = document.createElement("td");
+            dateCell.textContent = item.business_date || "-";
+
+            // Cashier
+            const cashierCell = document.createElement("td");
+            cashierCell.textContent = item.cashier_id || "-";
+
+            // Amount
+            const amountCell = document.createElement("td");
+
+            amountCell.textContent = formatCurrency(
+                item.grand_total
             );
 
-            const discount = Number(
-                row.querySelector(".discount").value
-            );
+            // Status
+            const statusCell = document.createElement("td");
+            const badge = document.createElement("span");
 
-            if (
-                !Number.isInteger(qty) ||
-                qty < 1 ||
-                !Number.isFinite(price) ||
-                price <= 0 ||
-                !Number.isFinite(discount) ||
-                discount < 0 ||
-                discount > 100
-            ) {
+            const status = item.sync_status || "pending";
 
-                showMessage(
-                    "Check product quantity, price and discount values.",
-                    "danger"
-                );
+            if (status === "synced") {
 
-                return;
+                badge.className = "badge bg-success";
+
+            } else if (status === "failed") {
+
+                badge.className = "badge bg-danger";
+
+            } else {
+
+                badge.className = "badge bg-warning text-dark";
 
             }
 
-        }
+            badge.textContent = status;
+
+            statusCell.appendChild(badge);
+
+            // Message
+            const messageCell = document.createElement("td");
+
+            messageCell.textContent = item.sync_error || "-";
+
+            // Actions
+            const actionsCell = document.createElement("td");
+
+            const viewButton = document.createElement("button");
+
+            viewButton.type = "button";
+            viewButton.className = "btn btn-sm btn-outline-primary me-1";
+            viewButton.textContent = "View Details";
+
+            viewButton.addEventListener("click", () => {
+
+                showDetails(item);
+
+            });
+
+            actionsCell.appendChild(viewButton);
 
 
-        // Calculate totals
-        const totals = calculateTotals();
+            // Individual Sync Button
+            if (status === "pending" || status === "failed") {
+
+                const syncButton = document.createElement("button");
+
+                syncButton.type = "button";
+                syncButton.className = "btn btn-sm btn-primary mt-1";
+                syncButton.textContent = "Sync";
+                syncButton.disabled = isSynchronizing;
+
+                syncButton.addEventListener("click", async () => {
+
+                    await synchronizeBatch([item]);
+
+                });
+
+                actionsCell.appendChild(syncButton);
+
+            }
+
+            row.append(
+                idCell,
+                dateCell,
+                cashierCell,
+                amountCell,
+                statusCell,
+                messageCell,
+                actionsCell
+            );
+
+            transactionsBody.appendChild(row);
+
+        });
+
+        updateSummary();
+
+    }
 
 
-        // Sync endpoint rejects transactions requiring approval
-        if (totals.requiresApproval) {
+    // ======================================
+    // 9. VIEW TRANSACTION DETAILS
+    // ======================================
+
+    function showDetails(item) {
+
+        detailsContent.textContent = JSON.stringify(
+            item,
+            null,
+            2
+        );
+
+        detailsSection.hidden = false;
+
+        detailsSection.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+
+    }
+
+
+    // ======================================
+    // 10. LOAD TRANSACTIONS
+    // ======================================
+
+    async function loadTransactions() {
+
+        try {
+
+            transactions = await getAllTransactions();
+
+            renderTransactions();
+
+        } catch (error) {
+
+            console.error("IndexedDB loading error:", error);
 
             showMessage(
-                "Synchronization stopped: manager approval is required for this discount.",
+                "Unable to load offline transactions: " + error.message,
+                "danger"
+            );
+
+        }
+
+    }
+
+
+    // ======================================
+    // 11. UPDATE BUTTON STATES
+    // ======================================
+
+    function updateButtonStates() {
+
+        syncAllBtn.disabled = isSynchronizing;
+        retryFailedBtn.disabled = isSynchronizing;
+        refreshSyncBtn.disabled = isSynchronizing;
+
+        if (isSynchronizing) {
+            syncAllBtn.textContent = "Synchronizing...";
+        } else {
+            syncAllBtn.textContent = "Sync All Pending";
+        }
+
+    }
+
+
+    // ======================================
+    // 12. SHOW SYNC RESULTS
+    // ======================================
+
+    function displaySyncResults(result) {
+
+        const synced = result.synced || [];
+        const duplicates = result.duplicates || [];
+        const rejected = result.rejected || [];
+
+        resultSyncedCount.textContent = synced.length;
+
+        resultDuplicateCount.textContent = duplicates.length;
+
+        resultRejectedCount.textContent = rejected.length;
+
+        rejectedList.replaceChildren();
+
+        rejected.forEach(item => {
+
+            const listItem = document.createElement("li");
+
+            listItem.textContent =
+                `${item.txn_id || "Unknown ID"}: ${item.reason || "Rejected"}`;
+
+            rejectedList.appendChild(listItem);
+
+        });
+
+        syncResults.hidden = false;
+
+    }
+
+
+    // ======================================
+    // 13. SYNCHRONIZE A BATCH
+    // ======================================
+
+    async function synchronizeBatch(batch) {
+
+        if (isSynchronizing) {
+            return;
+        }
+
+        if (!batch.length) {
+
+            showMessage(
+                "There are no transactions to synchronize.",
                 "warning"
             );
 
@@ -432,13 +509,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         }
 
-
-        // Sync API validates tender totals.
-        // Open transactions cannot be submitted with a payment tender.
-        if (document.getElementById("transactionStatus").value !== "completed") {
+        if (batch.length > BATCH_SIZE) {
 
             showMessage(
-                "Please select Completed. This synchronization form sends completed transactions with payment details.",
+                "A maximum of 500 transactions can be synchronized at once.",
                 "warning"
             );
 
@@ -446,11 +520,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         }
 
-
-        if (totals.grandTotal <= 0) {
+        if (typeof window.apiFetch !== "function") {
 
             showMessage(
-                "The transaction total must be greater than zero.",
+                "API helper is unavailable. Check your script loading order.",
                 "danger"
             );
 
@@ -458,155 +531,138 @@ document.addEventListener("DOMContentLoaded", () => {
 
         }
 
-
-        // Generate UUID
-        const transactionId = crypto.randomUUID();
-
-
-        // Build transaction object
-        const transaction = {
-
-            txn_id: transactionId,
-
-            status: "completed",
-
-            store_id: document.getElementById("storeId")
-                .value.trim(),
-
-            till_id: document.getElementById("tillId")
-                .value.trim(),
-
-            cashier_id: document.getElementById("cashierId")
-                .value.trim(),
-
-            business_date: document.getElementById("businessDate")
-                .value,
-
-            offline: true,
-
-            lines: buildTransactionLines(),
-
-            tenders: [
-
-                {
-
-                    seq: 1,
-
-                    method: paymentMethod.value,
-
-                    amount: totals.grandTotal.toFixed(2),
-
-                    ...(paymentMethod.value !== "cash"
-                        ? {
-                            reference: paymentReference.value.trim()
-                        }
-                        : {})
-
-                }
-
-            ]
-
-        };
-
-
-        // Backend expects an object containing transactions array
-        const requestBody = {
-
-            transactions: [transaction]
-
-        };
-
-
-        // Disable button during request
-        syncButton.disabled = true;
-
-        syncButton.textContent = "Synchronizing...";
-
+        isSynchronizing = true;
+        updateButtonStates();
+        hideMessage();
 
         try {
 
-            const response = await fetch(API_URL, {
+            const payload = {
 
-                method: "POST",
+                transactions: batch.map(item => {
 
-                headers: {
+                    const {
+                        sync_status,
+                        sync_error,
+                        created_at,
+                        updated_at,
+                        synced_at,
+                        ...transaction
+                    } = item;
 
-                    "Content-Type": "application/json"
+                    return transaction;
 
-                },
+                })
 
-                body: JSON.stringify(requestBody)
-
-            });
+            };
 
 
-            const result = await response.json();
+            // Send transactions to Flask backend
+            const response = await window.apiFetch(
+                `${window.API_BASE_URL}/sync`,
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify(payload)
+                }
+            );
+
+
+            let result;
+
+            try {
+
+                result = await response.json();
+
+            } catch (error) {
+
+                throw new Error(
+                    "The server returned an invalid response."
+                );
+
+            }
 
 
             if (!response.ok) {
 
                 throw new Error(
-                    result.error || "Synchronization failed."
+                    result.error || "Synchronization request failed."
                 );
 
             }
 
 
-            // Display actual backend summary
-            const summary = result.summary || {};
+            const syncedIds = new Set(result.synced || []);
 
-            document.getElementById("syncedCount").textContent =
-                summary.synced ?? 0;
+            const duplicateIds = new Set(result.duplicates || []);
 
-            document.getElementById("duplicateCount").textContent =
-                summary.duplicates ?? 0;
-
-            document.getElementById("rejectedCount").textContent =
-                summary.rejected ?? 0;
-
-
-            // Display rejected transaction reasons
-            const rejectedList =
-                document.getElementById("rejectedList");
-
-            rejectedList.replaceChildren();
+            const rejectedMap = new Map(
+                (result.rejected || []).map(item => [
+                    item.txn_id,
+                    item.reason || "Transaction rejected."
+                ])
+            );
 
 
-            (result.rejected || []).forEach(item => {
+            // Update each local transaction
+            for (const item of batch) {
 
-                const listItem = document.createElement("li");
+                if (syncedIds.has(item.txn_id)) {
 
-                listItem.textContent =
-                    `${item.txn_id || "Unknown ID"}: ${item.reason}`;
+                    item.sync_status = "synced";
+                    item.sync_error = null;
+                    item.synced_at = new Date().toISOString();
 
-                rejectedList.appendChild(listItem);
+                } else if (duplicateIds.has(item.txn_id)) {
 
-            });
+                    item.sync_status = "synced";
+
+                    item.sync_error =
+                        "Already exists in central database.";
+
+                    item.synced_at = new Date().toISOString();
+
+                } else if (rejectedMap.has(item.txn_id)) {
+
+                    item.sync_status = "failed";
+
+                    item.sync_error = rejectedMap.get(item.txn_id);
+
+                } else {
+
+                    item.sync_status = "failed";
+
+                    item.sync_error =
+                        "No result returned by the server.";
+
+                }
+
+                await updateTransaction(item);
+
+            }
 
 
-            syncResults.hidden = false;
+            displaySyncResults(result);
+
+            await loadTransactions();
 
 
-            // Display overall result
-            if (summary.synced > 0) {
+            if ((result.rejected || []).length > 0) {
 
                 showMessage(
-                    `Successfully synchronized ${summary.synced} transaction(s).`,
-                    "success"
-                );
-
-            } else if (summary.duplicates > 0) {
-
-                showMessage(
-                    "Transaction already exists in the central database.",
+                    "Synchronization completed with rejected transactions. Review the failure reasons.",
                     "warning"
                 );
 
             } else {
 
                 showMessage(
-                    "No transactions were synchronized. Check the rejected details.",
-                    "warning"
+                    "Synchronization request completed successfully.",
+                    "success"
                 );
 
             }
@@ -615,64 +671,204 @@ document.addEventListener("DOMContentLoaded", () => {
 
             console.error("Synchronization error:", error);
 
+            // Keep the transaction locally for retry.
+            for (const item of batch) {
+
+                item.sync_status = "failed";
+
+                item.sync_error =
+                    error.message || "Network error";
+
+                try {
+
+                    await updateTransaction(item);
+
+                } catch (storageError) {
+
+                    console.error(
+                        "Unable to update local transaction:",
+                        storageError
+                    );
+
+                }
+
+            }
+
+            await loadTransactions();
+
             showMessage(
-                error.message ||
-                "Unable to connect to the POS backend.",
+                error.message || "Unable to synchronize transactions.",
                 "danger"
             );
 
         } finally {
 
-            syncButton.disabled = false;
+            isSynchronizing = false;
+            updateButtonStates();
 
-            syncButton.textContent =
-                "Synchronize Transaction";
+            renderTransactions();
 
         }
 
+    }
+
+
+    // ======================================
+    // 14. SYNC ALL PENDING
+    // ======================================
+
+    async function syncAllPending() {
+
+        const pending = transactions.filter(
+            item => !item.sync_status || item.sync_status === "pending"
+        );
+
+        if (!pending.length) {
+
+            showMessage(
+                "No pending transactions are available.",
+                "warning"
+            );
+
+            return;
+
+        }
+
+        for (
+            let index = 0;
+            index < pending.length;
+            index += BATCH_SIZE
+        ) {
+
+            const batch = pending.slice(
+                index,
+                index + BATCH_SIZE
+            );
+
+            await synchronizeBatch(batch);
+
+        }
+
+    }
+
+
+    // ======================================
+    // 15. RETRY FAILED TRANSACTIONS
+    // ======================================
+
+    async function retryFailedTransactions() {
+
+        const failed = transactions.filter(
+            item => item.sync_status === "failed"
+        );
+
+        if (!failed.length) {
+
+            showMessage(
+                "No failed transactions are available.",
+                "warning"
+            );
+
+            return;
+
+        }
+
+        for (
+            let index = 0;
+            index < failed.length;
+            index += BATCH_SIZE
+        ) {
+
+            const batch = failed.slice(
+                index,
+                index + BATCH_SIZE
+            );
+
+            await synchronizeBatch(batch);
+
+        }
+
+    }
+
+
+    // ======================================
+    // 16. EVENT LISTENERS
+    // ======================================
+
+    closeDetailsBtn.addEventListener("click", () => {
+
+        detailsSection.hidden = true;
+
+    });
+
+
+    syncAllBtn.addEventListener("click", async () => {
+
+        await syncAllPending();
+
+    });
+
+
+    retryFailedBtn.addEventListener("click", async () => {
+
+        await retryFailedTransactions();
+
+    });
+
+
+    refreshSyncBtn.addEventListener("click", async () => {
+
+        hideMessage();
+
+        await loadTransactions();
+
+        showMessage(
+            "Offline transactions refreshed.",
+            "success"
+        );
+
+    });
+
+
+    statusFilter.addEventListener("change", () => {
+
+        renderTransactions();
+
     });
 
 
     // ======================================
-    // 13. RESET FORM
+    // 17. INITIALIZE SYNC PAGE
     // ======================================
 
-    syncForm.addEventListener("reset", () => {
+    async function initializeSyncPage() {
 
-        setTimeout(() => {
+        try {
 
-            syncForm.classList.remove("was-validated");
+            database = await openDatabase();
 
-            hideMessage();
+            await loadTransactions();
 
-            syncResults.hidden = true;
+        } catch (error) {
 
-            approvalWarning.classList.add("d-none");
+            console.error(
+                "Sync initialization error:",
+                error
+            );
 
-            // Keep exactly one product row
-            const rows = getProductRows();
+            showMessage(
+                "Unable to open offline storage: " + error.message,
+                "danger"
+            );
 
-            rows.slice(1).forEach(row => row.remove());
+        }
 
-            updateLineNumbers();
-
-            validatePaymentReference();
-
-            calculateTotals();
-
-        }, 0);
-
-    });
+    }
 
 
-    // ======================================
-    // 14. INITIALIZE PAGE
-    // ======================================
+    // Run immediately because app.js loads this
+    // script after the page fragment is inserted.
+    initializeSyncPage();
 
-    updateLineNumbers();
 
-    validatePaymentReference();
-
-    calculateTotals();
-
-});
+})();

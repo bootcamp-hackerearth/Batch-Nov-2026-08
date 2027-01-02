@@ -1,200 +1,333 @@
 
-// ========================================
-// POS CENTRAL - NO-RECEIPT RETURN
-// ========================================
+"use strict";
 
-const API_BASE_URL = "/api/v1";
+/* ==========================================
+   RETAILGRID - NO-RECEIPT RETURNS
+========================================== */
 
-const returnForm = document.getElementById(
-    "noReceiptReturnForm"
-);
+(function () {
 
-const returnMessage = document.getElementById(
-    "noReceiptReturnMessage"
-);
+    // ======================================
+    // 1. GET HTML ELEMENTS
+    // ======================================
 
-// Set today's date as the default business date.
-const today = new Date();
-const localDate = new Date(
-    today.getTime() - today.getTimezoneOffset() * 60000
-).toISOString().split("T")[0];
+    const returnForm =
+        document.getElementById("noReceiptReturnForm");
 
-document.getElementById("businessDate").value = localDate;
+    const returnMessage =
+        document.getElementById("noReceiptReturnMessage");
 
+    const businessDateInput =
+        document.getElementById("businessDate");
 
-// Listen for form submission
-returnForm.addEventListener("submit", async function (event) {
-
-    event.preventDefault();
-
-    returnMessage.innerHTML = "";
-
-    // Get form values
-    const mobile = document.getElementById("mobile").value.trim();
-    const storeId = document.getElementById("storeId").value.trim();
-    const tillId = document.getElementById("tillId").value.trim();
-    const businessDate = document.getElementById("businessDate").value;
-
-    const skuId = document.getElementById("skuId").value.trim();
-    const quantity = Number(document.getElementById("quantity").value);
-    const unitPrice = Number(document.getElementById("unitPrice").value);
-
-    const managerId = document.getElementById("managerId").value.trim();
-    const managerPin = document.getElementById("managerPin").value;
-
-    // Basic validation
-    if (!/^[6-9][0-9]{9}$/.test(mobile)) {
-        showMessage(
-            "Enter a valid 10-digit Indian mobile number.",
-            "danger"
-        );
+    // Stop if this page is not currently loaded.
+    if (!returnForm || !returnMessage || !businessDateInput) {
+        console.error("No-Receipt Returns page elements not found.");
         return;
     }
 
-    if (!storeId || !tillId || !businessDate || !skuId) {
-        showMessage(
-            "Please fill in all required fields.",
-            "danger"
-        );
-        return;
+    const submitButton =
+        returnForm.querySelector('button[type="submit"]');
+
+    // ======================================
+    // 2. SET TODAY'S BUSINESS DATE
+    // ======================================
+
+    function getLocalDate() {
+
+        const today = new Date();
+
+        return new Date(
+            today.getTime() -
+            today.getTimezoneOffset() * 60000
+        ).toISOString().split("T")[0];
     }
 
-    if (!Number.isInteger(quantity) || quantity < 1) {
-        showMessage(
-            "Quantity must be a positive whole number.",
-            "danger"
-        );
-        return;
+    const localDate = getLocalDate();
+
+    businessDateInput.value = localDate;
+
+    // ======================================
+    // 3. DISPLAY MESSAGE
+    // ======================================
+
+    function showMessage(text, type = "danger") {
+
+        returnMessage.replaceChildren();
+
+        const alert = document.createElement("div");
+
+        alert.className = `alert alert-${type}`;
+        alert.textContent = text;
+
+        returnMessage.appendChild(alert);
     }
 
-    if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
-        showMessage(
-            "Unit price must be greater than zero.",
-            "danger"
-        );
-        return;
+    function clearMessage() {
+        returnMessage.replaceChildren();
     }
 
-    // Calculate estimated amount for approval guidance.
-    const estimatedRefund = Math.round(
-        (unitPrice * quantity + Number.EPSILON) * 100
-    ) / 100;
+    // ======================================
+    // 4. FORM SUBMISSION
+    // ======================================
 
-    if (estimatedRefund > 1000 && (!managerId || !managerPin)) {
-        showMessage(
-            "Manager ID and PIN are required for returns above ₹1,000.",
-            "danger"
-        );
-        return;
-    }
+    returnForm.addEventListener("submit", async function (event) {
 
-    if ((managerId && !managerPin) || (!managerId && managerPin)) {
-        showMessage(
-            "Enter both Manager ID and Manager PIN.",
-            "danger"
-        );
-        return;
-    }
+        event.preventDefault();
 
-    const confirmed = confirm(
-        `Process no-receipt return of ₹${estimatedRefund.toFixed(2)}?`
-    );
+        clearMessage();
 
-    if (!confirmed) {
-        return;
-    }
+        // HTML form validation.
+        if (!returnForm.checkValidity()) {
 
-    // Prepare API request
-    const requestBody = {
-        mobile: mobile,
-        store_id: storeId,
-        till_id: tillId,
-        business_date: businessDate,
+            returnForm.classList.add("was-validated");
+            returnForm.reportValidity();
 
-        lines: [
-            {
-                sku_id: skuId,
-                qty: quantity,
-                unit_price: unitPrice.toFixed(2)
-            }
-        ]
-    };
-
-    // Include manager details only when supplied.
-    if (managerId && managerPin) {
-        requestBody.manager_id = managerId;
-        requestBody.manager_pin = managerPin;
-    }
-
-    const submitButton = returnForm.querySelector(
-        'button[type="submit"]'
-    );
-
-    try {
-
-        submitButton.disabled = true;
-        submitButton.textContent = "Processing...";
-
-        const response = await fetch(
-            `${API_BASE_URL}/returns/no-receipt`,
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify(requestBody)
-            }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(
-                data.error || data.message || JSON.stringify(data)
-            );
+            return;
         }
 
-        showMessage(
-            `No-receipt return successful! Refund: ₹${data.refund_amount}. Return ID: ${data.return_id}. Mobile: ${data.mobile}`,
-            "success"
+        // ======================================
+        // 5. GET FORM VALUES
+        // ======================================
+
+        const mobile =
+            document.getElementById("mobile").value.trim();
+
+        const storeId =
+            document.getElementById("storeId").value.trim();
+
+        const tillId =
+            document.getElementById("tillId").value.trim();
+
+        const businessDate =
+            businessDateInput.value;
+
+        const skuId =
+            document.getElementById("skuId").value.trim();
+
+        const quantity =
+            Number(document.getElementById("quantity").value);
+
+        const unitPrice =
+            Number(document.getElementById("unitPrice").value);
+
+        const managerId =
+            document.getElementById("managerId").value.trim();
+
+        const managerPin =
+            document.getElementById("managerPin").value.trim();
+
+        // ======================================
+        // 6. VALIDATION
+        // ======================================
+
+        if (!/^[6-9][0-9]{9}$/.test(mobile)) {
+
+            showMessage(
+                "Enter a valid 10-digit Indian mobile number.",
+                "danger"
+            );
+
+            return;
+        }
+
+        if (!storeId || !tillId || !businessDate || !skuId) {
+
+            showMessage(
+                "Please fill in all required fields.",
+                "danger"
+            );
+
+            return;
+        }
+
+        if (!Number.isInteger(quantity) || quantity < 1) {
+
+            showMessage(
+                "Quantity must be a positive whole number.",
+                "danger"
+            );
+
+            return;
+        }
+
+        if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
+
+            showMessage(
+                "Unit price must be greater than zero.",
+                "danger"
+            );
+
+            return;
+        }
+
+        // Calculate estimated individual return amount.
+        const estimatedRefund = Math.round(
+            (unitPrice * quantity + Number.EPSILON) * 100
+        ) / 100;
+
+        // Manager approval required above ₹1,000.
+        if (estimatedRefund > 1000 && (!managerId || !managerPin)) {
+
+            showMessage(
+                "Manager ID and Manager PIN are required for returns above ₹1,000.",
+                "danger"
+            );
+
+            return;
+        }
+
+        // Both manager fields must be entered together.
+        if ((managerId && !managerPin) || (!managerId && managerPin)) {
+
+            showMessage(
+                "Please enter both Manager ID and Manager PIN.",
+                "danger"
+            );
+
+            return;
+        }
+
+        // ======================================
+        // 7. CONFIRM RETURN
+        // ======================================
+
+        const confirmed = confirm(
+            `Process no-receipt return of ₹${estimatedRefund.toFixed(2)}?`
         );
 
-        returnForm.reset();
+        if (!confirmed) {
+            return;
+        }
 
-        // Restore today's date after resetting the form.
-        document.getElementById("businessDate").value = localDate;
+        // ======================================
+        // 8. PREPARE REQUEST BODY
+        // ======================================
 
-    } catch (error) {
+        const requestBody = {
 
-        showMessage(
-            `Return failed: ${error.message}`,
-            "danger"
-        );
+            mobile: mobile,
 
-        console.error("No-receipt return error:", error);
+            store_id: storeId,
 
-    } finally {
+            till_id: tillId,
 
-        submitButton.disabled = false;
-        submitButton.textContent = "Process No-Receipt Return";
+            business_date: businessDate,
 
-    }
+            lines: [
+                {
+                    sku_id: skuId,
+                    qty: quantity,
+                    unit_price: unitPrice.toFixed(2)
+                }
+            ]
+        };
 
-});
+        if (managerId) {
+            requestBody.manager_id = managerId;
+        }
 
+        if (managerPin) {
+            requestBody.manager_pin = managerPin;
+        }
 
-// ========================================
-// DISPLAY SUCCESS / ERROR MESSAGE
-// ========================================
+        // ======================================
+        // 9. SEND REQUEST TO BACKEND
+        // ======================================
 
-function showMessage(message, type) {
+        const originalButtonText = submitButton.textContent;
 
-    returnMessage.innerHTML = "";
+        try {
 
-    const alert = document.createElement("div");
+            submitButton.disabled = true;
+            submitButton.textContent = "Processing...";
 
-    alert.className = `alert alert-${type}`;
-    alert.textContent = message;
+            const response = await window.apiFetch(
+                `${window.API_BASE_URL}/returns/no-receipt`,
+                {
+                    method: "POST",
 
-    returnMessage.appendChild(alert);
-}
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Accept": "application/json"
+                    },
+
+                    body: JSON.stringify(requestBody)
+                }
+            );
+
+            const responseText = await response.text();
+
+            let data = {};
+
+            try {
+                data = responseText ? JSON.parse(responseText) : {};
+            } catch {
+                throw new Error(
+                    "Server returned an invalid response."
+                );
+            }
+
+            if (!response.ok) {
+
+                if (response.status === 401) {
+                    throw new Error(
+                        "Session expired or unauthorized. Please login again."
+                    );
+                }
+
+                throw new Error(
+                    data.error ||
+                    data.message ||
+                    `Request failed with status ${response.status}.`
+                );
+            }
+
+            // ======================================
+            // 10. SUCCESS RESPONSE
+            // ======================================
+
+            const refundAmount =
+                data.refund_amount !== undefined
+                    ? Number(data.refund_amount).toFixed(2)
+                    : estimatedRefund.toFixed(2);
+
+            const returnId =
+                data.return_id || "Not provided";
+
+            showMessage(
+                `No-receipt return successful! Refund: ₹${refundAmount}. Return ID: ${returnId}.`,
+                "success"
+            );
+
+            // Reset form after successful return.
+            returnForm.reset();
+
+            // Restore today's business date.
+            businessDateInput.value = localDate;
+
+            returnForm.classList.remove("was-validated");
+
+        } catch (error) {
+
+            console.error(
+                "No-receipt return error:",
+                error
+            );
+
+            showMessage(
+                `Return failed: ${error.message}`,
+                "danger"
+            );
+
+        } finally {
+
+            submitButton.disabled = false;
+            submitButton.textContent = originalButtonText;
+        }
+
+    });
+
+    console.log("RetailGrid No-Receipt Returns initialized.");
+
+})();
